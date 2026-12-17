@@ -1,0 +1,16 @@
+{
+  "serial": "reference-device",
+  "sha256": {
+    "test": "15a648ed4c91447ca2f7a7a2ef23d4a0d4f91405394a3a1856a1459526cfafe0",
+    "A": "e44eb9994e50dfa5eaadb171d6b5da5dfe099775de0cc12d12e999f806802f21",
+    "B": "be210865128ebf329e1aacf41c3eb3ce3de7bad79532162c919321c6bdfb7c6f",
+    "X": "ffd138a4ee830a98d7ff3ca005d045fa9136195743d0d50265403b04a3091321"
+  },
+  "order": [
+    "ABX",
+    "BXA",
+    "XAB",
+    "AXB"
+  ],
+  "suite": "short"
+}
