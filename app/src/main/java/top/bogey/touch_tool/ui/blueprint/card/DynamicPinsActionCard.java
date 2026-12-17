@@ -19,6 +19,7 @@ import top.bogey.touch_tool.bean.task.Task;
 import top.bogey.touch_tool.databinding.CardDynamicPinsBinding;
 import top.bogey.touch_tool.ui.blueprint.pin.PinView;
 import top.bogey.touch_tool.utils.DisplayUtil;
+import android.view.View;
 
 @SuppressLint("ViewConstructor")
 public class DynamicPinsActionCard extends ActionCard implements IDynamicPinCard {
@@ -165,8 +166,8 @@ public class DynamicPinsActionCard extends ActionCard implements IDynamicPinCard
     public boolean isEmptyPosition(float x, float y) {
         float scale = getScaleX();
 
-        List<MaterialButton> buttons = Arrays.asList(binding.editButton, binding.lockButton, binding.expandButton, binding.copyButton, binding.removeButton);
-        for (MaterialButton button : buttons) {
+        List<View> buttons = Arrays.asList(binding.editButton, binding.lockButton, binding.expandButton, binding.copyButton, binding.removeButton);
+        for (View button : buttons) {
             PointF pointF = DisplayUtil.getLocationRelativeToView(button, this);
             float px = pointF.x * scale;
             float py = pointF.y * scale;

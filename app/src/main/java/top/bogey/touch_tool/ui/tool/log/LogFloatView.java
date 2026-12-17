@@ -2,21 +2,21 @@ package top.bogey.touch_tool.ui.tool.log;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.RectF;
 import android.text.Editable;
 import android.util.Size;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.widget.ListPopupWindow;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import top.bogey.touch_tool.MainApplication;
 import top.bogey.touch_tool.R;
@@ -29,6 +29,7 @@ import top.bogey.touch_tool.bean.save.setting.SettingSaver;
 import top.bogey.touch_tool.bean.save.task.TaskSaver;
 import top.bogey.touch_tool.bean.task.Task;
 import top.bogey.touch_tool.databinding.FloatLogBinding;
+import top.bogey.touch_tool.ui.custom.ChoiceMenu;
 import top.bogey.touch_tool.utils.AppUtil;
 import top.bogey.touch_tool.utils.DisplayUtil;
 import top.bogey.touch_tool.utils.EAnchor;
@@ -43,9 +44,16 @@ public class LogFloatView extends FrameLayout implements FloatInterface, LogSave
     private final String tag = LogFloatView.class.getName();
 
     private final int minWidth, minHeight;
-    private final int maxWidth, maxHeight;
+    private int maxWidth, maxHeight;
 
-    private Task task;
+    private volatile Task task;
+    // 为布局与绘制留出时间，仍合并同一批写入通知。
+    private static final long REFRESH_DELAY_MS = 48;
+    private final AtomicBoolean refreshPending = new AtomicBoolean();
+    private final Runnable refresh = () -> {
+        refreshPending.set(false);
+        refreshLogs();
+    };
     private int originWidth = 0, originHeight = 0;
     private int width = 0, height = 0;
 
@@ -65,42 +73,35 @@ public class LogFloatView extends FrameLayout implements FloatInterface, LogSave
         this.task = task;
 
         minWidth = (int) DisplayUtil.dp2px(context, 168);
-        minHeight = (int) DisplayUtil.dp2px(context, 128);
-        Size size = DisplayUtil.getScreenSize(context);
-        maxWidth = size.getWidth();
-        maxHeight = (int) (size.getHeight() * 0.8f);
-
+        // 顶部操作、两行搜索工具和列表边距之外，至少露出一条普通日志。
+        minHeight = (int) DisplayUtil.dp2px(context, 168);
         binding = FloatLogBinding.inflate(LayoutInflater.from(context), this, true);
+        updateWindowLimits();
         adapter = new LogFloatViewAdapter();
+        if (task == null) binding.title.setContentDescription(context.getString(R.string.control_log_task));
 
         binding.title.setOnClickListener(v -> {
-            ListPopupWindow popup = new ListPopupWindow(context);
-            ArrayAdapter<String> arrayAdapter = new ArrayAdapter<>(context, R.layout.widget_textview_item);
-            List<Task> tasks = TaskSaver.getInstance().getTasks();
             List<Task> validTasks = new ArrayList<>();
-            tasks.forEach(t -> {
-                if (t.isEnable()) {
-                    validTasks.add(t);
-                    arrayAdapter.add(t.getTitle());
-                }
-            });
-            popup.setAdapter(arrayAdapter);
-            popup.setAnchorView(binding.title);
-            popup.setOnItemClickListener((parent, view, position, id) -> {
+            List<String> names = new ArrayList<>();
+            int selected = -1;
+            for (Task entry : TaskSaver.getInstance().getTasks()) {
+                if (!entry.isEnable()) continue;
+                if (this.task != null && entry.getId().equals(this.task.getId())) selected = validTasks.size();
+                validTasks.add(entry);
+                names.add(entry.getTitle());
+            }
+            ChoiceMenu.show(v, names, selected, position -> {
                 this.task = validTasks.get(position);
+                binding.title.setContentDescription(null);
                 binding.title.setText(this.task.getTitle());
-                adapter.setLogSave(LogSaver.getInstance().getLogSave(this.task.getId()));
-                popup.dismiss();
+                showTaskLogs();
             });
-            popup.setModal(true);
-            popup.show();
-
-            post(() -> DisplayUtil.setListPopupWindowAutoHeight(popup));
         });
 
         binding.closeButton.setOnClickListener(v -> dismiss());
 
         binding.exportButton.setOnClickListener(v -> {
+            adapter.refreshLogs();
             StringBuilder builder = new StringBuilder();
             for (LogInfo log : adapter.getLogs()) {
                 builder.append("[").append(AppUtil.formatDateTime(context, log.getTime(), false, false)).append("] ");
@@ -127,6 +128,7 @@ public class LogFloatView extends FrameLayout implements FloatInterface, LogSave
                 params.height = height;
                 binding.getRoot().setLayoutParams(params);
                 binding.expandButton.setIconResource(R.drawable.icon_zoom_in_map);
+                binding.expandButton.setContentDescription(getContext().getString(R.string.control_collapse_window));
             } else {
                 binding.contentBox.setVisibility(GONE);
                 DisplayUtil.setViewMargin(binding.expandButton, 0, 0, 0, 0);
@@ -136,28 +138,26 @@ public class LogFloatView extends FrameLayout implements FloatInterface, LogSave
                 params.width = binding.expandButton.getWidth();
                 params.height = binding.expandButton.getHeight();
                 binding.getRoot().setLayoutParams(params);
-                binding.expandButton.setIconResource(R.drawable.icon_zoom_out_map);
+                // 收起后只剩一个按钮，用「任务日志」的功能图标，别让人认不出这是什么窗口
+                binding.expandButton.setIconResource(R.drawable.icon_note_stack);
+                binding.expandButton.setContentDescription(getContext().getString(R.string.control_expand_window));
 
             }
             FloatWindow.updateLayoutParam(tag);
         });
 
+        binding.recyclerView.setItemAnimator(null);
         binding.recyclerView.setAdapter(adapter);
 
         if (task != null) {
             binding.title.setText(task.getTitle());
-            adapter.setLogSave(LogSaver.getInstance().getLogSave(task.getId()));
-            binding.recyclerView.scrollToPosition(adapter.getItemCount() - 1);
+            showTaskLogs();
         }
 
         binding.searchEdit.addTextChangedListener(new TextChangedListener() {
             @Override
             public void afterTextChanged(Editable s) {
-                if (adapter.searchIndex >= 0 && adapter.searchIndex < adapter.getItemCount() - 1) {
-                    int index = adapter.searchIndex;
-                    adapter.searchIndex = -1;
-                    adapter.notifyItemChanged(index);
-                }
+                adapter.clearSelection();
             }
         });
 
@@ -175,8 +175,30 @@ public class LogFloatView extends FrameLayout implements FloatInterface, LogSave
         binding.clearButton.setOnClickListener(v -> {
             if (this.task == null) return;
             LogSaver.getInstance().clearLog(this.task.getId());
-            adapter.setLogSave(LogSaver.getInstance().getLogSave(this.task.getId()));
+            showTaskLogs();
         });
+    }
+
+    // 初次打开和旋转都按当前屏幕限制展开尺寸，收起时只更新待恢复的宽高。
+    private void updateWindowLimits() {
+        Size size = DisplayUtil.getScreenSize(getContext());
+        maxWidth = size.getWidth();
+        maxHeight = (int) (size.getHeight() * 0.8f);
+        if (expanded) {
+            ViewGroup.LayoutParams params = binding.getRoot().getLayoutParams();
+            params.width = Math.min(params.width, maxWidth);
+            params.height = Math.min(params.height, maxHeight);
+            binding.getRoot().setLayoutParams(params);
+        } else {
+            width = Math.min(width, maxWidth);
+            height = Math.min(height, maxHeight);
+        }
+    }
+
+    @Override
+    protected void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        updateWindowLimits();
     }
 
     private void searchLog(boolean isNext) {
@@ -184,8 +206,8 @@ public class LogFloatView extends FrameLayout implements FloatInterface, LogSave
         Editable text = binding.searchEdit.getText();
         if (text != null) s = text.toString();
         int index = adapter.searchLog(s, isNext);
-        if (index > 0) binding.recyclerView.scrollToPosition(index);
-        else binding.recyclerView.scrollToPosition(adapter.getItemCount() - 1);
+        if (index >= 0) binding.recyclerView.scrollToPosition(index);
+        else scrollToEnd();
     }
 
     @Override
@@ -252,8 +274,8 @@ public class LogFloatView extends FrameLayout implements FloatInterface, LogSave
                 if (params.height <= 0) params.height = originHeight;
                 params.width += (int) dx;
                 params.height += (int) dy;
-                params.width = Math.clamp(params.width, minWidth, maxWidth);
-                params.height = Math.clamp(params.height, minHeight, maxHeight);
+                params.width = Math.clamp(params.width, Math.min(minWidth, maxWidth), maxWidth);
+                params.height = Math.clamp(params.height, Math.min(minHeight, maxHeight), maxHeight);
                 binding.getRoot().setLayoutParams(params);
                 FloatWindow.updateLayoutParam(tag);
                 lastX = x;
@@ -282,23 +304,49 @@ public class LogFloatView extends FrameLayout implements FloatInterface, LogSave
                 .setLocation(EAnchor.BOTTOM_CENTER, 0, -size.getHeight() / 4)
                 .setExistEditText(true)
                 .show();
-        LogSaver.getInstance().addListener(this);
     }
 
     @Override
     public void dismiss() {
-        LogSaver.getInstance().removeListener(this);
         FloatWindow.dismiss(tag);
     }
 
     @Override
-    public void onNewLog(LogSave logSave, LogInfo log) {
-        if (task == null) return;
-        post(() -> {
-            if (logSave.getKey().equals(task.getId())) {
-                adapter.addLog(logSave, log);
-                binding.recyclerView.scrollToPosition(adapter.getItemCount() - 1);
-            }
-        });
+    protected void onAttachedToWindow() {
+        super.onAttachedToWindow();
+        LogSaver.getInstance().addListener(this);
+        refreshLogs();
+    }
+
+    @Override
+    protected void onDetachedFromWindow() {
+        LogSaver.getInstance().removeListener(this);
+        removeCallbacks(refresh);
+        refreshPending.set(false);
+        super.onDetachedFromWindow();
+    }
+
+    // 合并短时间内的写入，分支线程不直接操作列表。
+    @Override
+    public void onLogsChanged(LogSave save) {
+        Task current = task;
+        if (current == null || !save.getKey().equals(current.getId())) return;
+        if (refreshPending.compareAndSet(false, true)) postDelayed(refresh, REFRESH_DELAY_MS);
+    }
+
+    private void showTaskLogs() {
+        adapter.setLogSave(LogSaver.getInstance().getLogSave(task.getId()));
+        scrollToEnd();
+    }
+
+    // 已经上翻或正在检查针脚时保留阅读位置。
+    private void refreshLogs() {
+        boolean follow = !adapter.hasSelection() && !binding.recyclerView.canScrollVertically(1);
+        adapter.refreshLogs();
+        if (follow) scrollToEnd();
+    }
+
+    private void scrollToEnd() {
+        if (adapter.getItemCount() > 0) binding.recyclerView.scrollToPosition(adapter.getItemCount() - 1);
     }
 }

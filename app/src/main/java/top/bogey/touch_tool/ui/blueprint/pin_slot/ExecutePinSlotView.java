@@ -2,15 +2,16 @@ package top.bogey.touch_tool.ui.blueprint.pin_slot;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.view.LayoutInflater;
 
 import androidx.annotation.NonNull;
 
 import com.google.android.material.shape.CornerFamily;
 import com.google.android.material.shape.ShapeAppearanceModel;
 
+import top.bogey.touch_tool.R;
 import top.bogey.touch_tool.bean.pin.Pin;
 import top.bogey.touch_tool.databinding.PinSlotNormalBinding;
+import top.bogey.touch_tool.ui.blueprint.BlueprintLayoutCache;
 import top.bogey.touch_tool.utils.DisplayUtil;
 
 @SuppressLint("ViewConstructor")
@@ -19,7 +20,7 @@ public class ExecutePinSlotView extends PinSlotView {
 
     public ExecutePinSlotView(@NonNull Context context, Pin pin) {
         super(context, pin);
-        binding = PinSlotNormalBinding.inflate(LayoutInflater.from(context), this, true);
+        binding = PinSlotNormalBinding.bind(BlueprintLayoutCache.attachPart(this, R.layout.pin_slot_normal));
         binding.getRoot().setStrokeColor(getPinColor());
         float cornerSize1 = DisplayUtil.dp2px(context, 4f);
         float cornerSize2 = DisplayUtil.dp2px(context, 8.5f);

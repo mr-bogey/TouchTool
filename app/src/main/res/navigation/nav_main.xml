@@ -3,42 +3,14 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/nav_main"
-    app:startDestination="@id/task">
+    app:startDestination="@id/tab_home">
 
+    <!-- 起始目的地：底部三个 Tab 页由 MainActivity 常驻持有，这里只占位不放界面 -->
     <fragment
-        android:id="@+id/task"
-        android:name="top.bogey.touch_tool.ui.task.TaskView"
-        android:label="@string/task"
-        tools:layout="@layout/view_task">
-        <action
-            android:id="@+id/action_task_to_blueprint"
-            app:destination="@id/blueprint" />
-    </fragment>
+        android:id="@+id/tab_home"
+        android:name="top.bogey.touch_tool.ui.HomeFragment" />
 
-    <fragment
-        android:id="@+id/tool"
-        android:name="top.bogey.touch_tool.ui.tool.ToolView"
-        android:label="@string/tool"
-        tools:layout="@layout/view_tool" >
-        <action
-            android:id="@+id/action_tool_to_modelManagerView"
-            app:destination="@id/modelManagerView" />
-    </fragment>
-
-    <fragment
-        android:id="@+id/setting"
-        android:name="top.bogey.touch_tool.ui.setting.SettingView"
-        android:label="@string/setting"
-        tools:layout="@layout/view_setting">
-        <action
-            android:id="@+id/action_setting_to_settingPlayView"
-            app:destination="@id/setting_play_view"
-            app:enterAnim="@anim/slide_in_right"
-            app:exitAnim="@anim/slide_out_left"
-            app:popEnterAnim="@anim/slide_in_left"
-            app:popExitAnim="@anim/slide_out_right" />
-    </fragment>
-
+    <!-- 任务页 → 蓝图页 -->
     <fragment
         android:id="@+id/blueprint"
         android:name="top.bogey.touch_tool.ui.blueprint.BlueprintView"
@@ -48,13 +20,28 @@
             android:name="taskId"
             app:argType="string" />
     </fragment>
+
+    <!-- 设置页 → 虚拟屏设置页：转场动画挂在目的地上，直接 navigate 也带滑动 -->
     <fragment
         android:id="@+id/setting_play_view"
         android:name="top.bogey.touch_tool.ui.setting.SettingPlayView"
         android:label="view_setting_play_view"
+        app:enterAnim="@anim/slide_in_right"
+        app:exitAnim="@anim/slide_out_left"
+        app:popEnterAnim="@anim/slide_in_left"
+        app:popExitAnim="@anim/slide_out_right"
         tools:layout="@layout/view_setting_play_view" />
+
+    <!-- 工具页 → 模型管理页 -->
     <fragment
         android:id="@+id/modelManagerView"
         android:name="top.bogey.touch_tool.ui.tool.model_manager.ModelManagerView"
         android:label="ModelManagerView" />
+
+    <!-- 工具页 → 已安装插件页 -->
+    <fragment
+        android:id="@+id/installedPluginView"
+        android:name="top.bogey.touch_tool.ui.tool.plugin.InstalledPluginView"
+        android:label="@string/installed_plugin"
+        tools:layout="@layout/view_tool_installed_plugin" />
 </navigation>

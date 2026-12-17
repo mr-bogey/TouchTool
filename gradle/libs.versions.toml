@@ -1,5 +1,6 @@
 [versions]
 appcompat = "1.8.0"
+asyncLayoutInflater = "1.1.0"
 material = "1.14.0"
 nav = "2.10.2"
 agp = "9.4.1"
@@ -25,7 +26,21 @@ hiddenapibypass = "6.2"
 # 端侧模型运行环境
 litert = "2.3.0"
 
+# HTTP 客户端
+okhttp = "4.12.0"
+# zip 压缩/解压
+zip4j = "2.11.5"
+# 条码识别（bundled 版，自带模型，不依赖 Google Play 服务）
+mlkit-barcode = "17.3.0"
+
+# JVM 单元测试
+junit = "4.13.2"
+# 真机测试（G13 动作实例化契约测试）
+androidx-test-runner = "1.6.2"
+androidx-test-ext-junit = "1.2.1"
+
 [libraries]
+asynclayoutinflater = { group = "androidx.asynclayoutinflater", name = "asynclayoutinflater", version.ref = "asyncLayoutInflater" }
 appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 
@@ -46,6 +61,13 @@ tinypinyin = { group = "com.github.promeg", name = "tinypinyin", version.ref = "
 hiddenapibypass = { group = "org.lsposed.hiddenapibypass", name = "hiddenapibypass", version.ref = "hiddenapibypass" }
 
 litert = { group = "com.google.ai.edge.litert", name = "litert", version.ref = "litert" }
+
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+zip4j = { group = "net.lingala.zip4j", name = "zip4j", version.ref = "zip4j" }
+mlkit-barcode = { group = "com.google.mlkit", name = "barcode-scanning", version.ref = "mlkit-barcode" }
+junit = { group = "junit", name = "junit", version.ref = "junit" }
+androidx-test-runner = { group = "androidx.test", name = "runner", version.ref = "androidx-test-runner" }
+androidx-test-ext-junit = { group = "androidx.test.ext", name = "junit", version.ref = "androidx-test-ext-junit" }
 
 [plugins]
 application = { id = "com.android.application", version.ref = "agp" }

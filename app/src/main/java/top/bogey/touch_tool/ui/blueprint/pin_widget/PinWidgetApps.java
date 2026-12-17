@@ -78,13 +78,15 @@ public class PinWidgetApps extends PinWidget<PinApplications> {
                 itemBinding.exclude.setVisibility(commonApplication == null ? GONE : VISIBLE);
                 if (pinBase.size() > 5 && count == 4) {
                     itemBinding.icon.setImageResource(R.drawable.icon_more_horiz);
-                    itemBinding.icon.setImageTintList(ColorStateList.valueOf(DisplayUtil.getAttrColor(getContext(), com.google.android.material.R.attr.colorPrimaryVariant)));
+                    itemBinding.icon.setImageTintList(ColorStateList.valueOf(DisplayUtil.getAttrColor(getContext(), com.google.android.material.R.attr.colorOnSurface)));
                     itemBinding.numberText.setText(String.valueOf(pinBase.size() - count));
                     break;
                 } else {
                     PackageInfo info = TaskInfoSummary.getInstance().getAppInfo(app.getPackageName());
                     if (info == null || info.applicationInfo == null) {
                         itemBinding.icon.setImageResource(R.drawable.icon_help);
+                        itemBinding.icon.setImageTintList(ColorStateList.valueOf(DisplayUtil.getAttrColor(
+                                getContext(), com.google.android.material.R.attr.colorOnSurface)));
                     } else {
                         itemBinding.icon.setImageDrawable(info.applicationInfo.loadIcon(manager));
                     }

@@ -1,7 +1,6 @@
 package top.bogey.touch_tool.ui.tool.task_manager;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,12 +16,11 @@ import java.util.List;
 import java.util.Set;
 
 import top.bogey.touch_tool.R;
+import top.bogey.touch_tool.databinding.ItemFilterChipBinding;
 import top.bogey.touch_tool.bean.pin.pin_objects.PinObject;
 import top.bogey.touch_tool.bean.task.Task;
 import top.bogey.touch_tool.bean.task.Variable;
 import top.bogey.touch_tool.databinding.DialogTaskManagerItemBinding;
-import top.bogey.touch_tool.utils.AppUtil;
-import top.bogey.touch_tool.utils.DisplayUtil;
 
 public class ExportTaskDialogAdapter extends RecyclerView.Adapter<ExportTaskDialogAdapter.ViewHolder> {
     private final List<TaskPackage> taskPackages = new ArrayList<>();
@@ -77,18 +75,10 @@ public class ExportTaskDialogAdapter extends RecyclerView.Adapter<ExportTaskDial
         notifyItemRangeChanged(0, getItemCount());
     }
 
-    public void refreshTasks(List<Task> newTasks) {
-        if (newTasks == null || newTasks.isEmpty()) {
-            int size = taskPackages.size();
-            taskPackages.clear();
-            notifyItemRangeRemoved(0, size);
-            return;
-        }
+    // 搜索只筛选现有任务包，不重复读取引用。
+    public void refreshTasks(List<TaskPackage> packages) {
         taskPackages.clear();
-        for (Task task : newTasks) {
-            taskPackages.add(new TaskPackage(task));
-        }
-        AppUtil.chineseSort(taskPackages, TaskPackage::getTitle);
+        taskPackages.addAll(packages);
         notifyDataSetChanged();
     }
 
@@ -120,25 +110,19 @@ public class ExportTaskDialogAdapter extends RecyclerView.Adapter<ExportTaskDial
             binding.referenceCard.setVisibility(taskPackage.isEmpty() ? View.GONE : View.VISIBLE);
             binding.referenceBox.removeAllViews();
             for (TaskPackage aPackage : taskPackage.getTaskPackages()) {
-                Chip chip = new Chip(context);
+                Chip chip = ItemFilterChipBinding.inflate(LayoutInflater.from(context), binding.referenceBox, false).getRoot();
                 chip.setText(aPackage.getTitle());
-                chip.setCheckable(true);
-                chip.setCheckedIconVisible(true);
                 chip.setChecked(taskReference.isUsageTask(aPackage.getTask()));
                 chip.setChipIconResource(R.drawable.icon_assignment);
-                chip.setChipIconTint(ColorStateList.valueOf(DisplayUtil.getAttrColor(context, androidx.appcompat.R.attr.colorPrimary)));
                 chip.setOnClickListener(v -> chip.setChecked(taskReference.isUsageTask(aPackage.getTask())));
                 binding.referenceBox.addView(chip);
             }
 
             for (Variable var : taskPackage.getVariables()) {
-                Chip chip = new Chip(context);
+                Chip chip = ItemFilterChipBinding.inflate(LayoutInflater.from(context), binding.referenceBox, false).getRoot();
                 chip.setText(var.getTitle());
-                chip.setCheckable(true);
-                chip.setCheckedIconVisible(true);
                 chip.setChecked(taskReference.isUsageVariable(var));
                 chip.setChipIconResource(R.drawable.icon_note_stack);
-                chip.setChipIconTint(ColorStateList.valueOf(DisplayUtil.getAttrColor(context, androidx.appcompat.R.attr.colorPrimary)));
                 chip.setOnClickListener(v -> chip.setChecked(taskReference.isUsageVariable(var)));
                 binding.referenceBox.addView(chip);
             }

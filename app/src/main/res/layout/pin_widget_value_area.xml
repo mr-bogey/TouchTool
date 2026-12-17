@@ -58,6 +58,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/lockButton"
+        android:contentDescription="@string/control_range_lock"
         style="?attr/iconButton"
         android:layout_gravity="center"
         android:backgroundTint="@color/fill_button_background_check"

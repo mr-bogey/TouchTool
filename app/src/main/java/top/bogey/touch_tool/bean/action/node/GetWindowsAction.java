@@ -25,7 +25,8 @@ public class GetWindowsAction extends CalculateAction {
 
     @Override
     public void calculate(TaskRunnable runnable, Pin pin) {
-        for (NodeInfo window : NodeInfo.getWindows()) {
+        // 按任务路由取屏：虚拟屏模式下返回副屏的窗口列表
+        for (NodeInfo window : NodeInfo.getWindows(runnable.requireDisplay())) {
             windowsPin.getValue(PinList.class).add(new PinNode(window));
         }
     }

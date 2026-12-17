@@ -56,7 +56,7 @@ public class YoloDetectAction extends ExecuteAction implements SyncAction {
             PinImage source = getPinValue(runnable, sourcePin);
             bitmap = source.getImage();
         } else {
-            bitmap = service.tryGetScreenShot();
+            bitmap = runnable.tryGetScreenShot();
         }
 
         PinSingleSelect model = getPinValue(runnable, modelPin);

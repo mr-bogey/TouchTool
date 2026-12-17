@@ -2,16 +2,19 @@ package top.bogey.touch_tool.ui.blueprint.pin;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
-import android.view.LayoutInflater;
 import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 
+import top.bogey.touch_tool.R;
 import top.bogey.touch_tool.bean.pin.Pin;
 import top.bogey.touch_tool.databinding.PinTopBinding;
+import top.bogey.touch_tool.ui.blueprint.BlueprintLayoutCache;
 import top.bogey.touch_tool.ui.blueprint.card.ActionCard;
+import android.view.View;
+import top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton;
 
 @SuppressLint("ViewConstructor")
 public class PinTopView extends PinView {
@@ -20,7 +23,7 @@ public class PinTopView extends PinView {
     public PinTopView(@NonNull Context context, ActionCard card, Pin pin) {
         super(context, card, pin, false);
 
-        binding = PinTopBinding.inflate(LayoutInflater.from(context), this, true);
+        binding = PinTopBinding.bind(BlueprintLayoutCache.attachPart(this, R.layout.pin_top));
         init();
     }
 
@@ -35,12 +38,12 @@ public class PinTopView extends PinView {
     }
 
     @Override
-    public Button getDragButton() {
+    public View getDragButton() {
         return binding.dragButton;
     }
 
     @Override
-    public Button getRemoveButton() {
+    public View getRemoveButton() {
         return binding.removeButton;
     }
 
@@ -50,7 +53,7 @@ public class PinTopView extends PinView {
     }
 
     @Override
-    public Button getCopyAndPasteButton() {
+    public BlueprintIconButton getCopyAndPasteButton() {
         return null;
     }
 }

@@ -4,11 +4,9 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.text.Editable;
 import android.view.View;
-import android.widget.ArrayAdapter;
 import android.widget.EditText;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.widget.ListPopupWindow;
 
 import com.google.android.material.button.MaterialButton;
 
@@ -24,8 +22,9 @@ import top.bogey.touch_tool.bean.pin.pin_objects.PinObject;
 import top.bogey.touch_tool.bean.pin.pin_objects.PinType;
 import top.bogey.touch_tool.bean.task.Variable;
 import top.bogey.touch_tool.ui.blueprint.card.ActionCard;
-import top.bogey.touch_tool.utils.DisplayUtil;
+import top.bogey.touch_tool.ui.custom.ChoiceMenu;
 import top.bogey.touch_tool.utils.listener.TextChangedListener;
+import top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton;
 
 @SuppressLint("ViewConstructor")
 public abstract class PinCustomView extends PinView {
@@ -52,71 +51,50 @@ public abstract class PinCustomView extends PinView {
         MaterialButton keyTypeView = getKeyTypeView();
         if (keyTypeView != null) {
             keyTypeView.setOnClickListener(v -> {
-                ListPopupWindow popup = new ListPopupWindow(getContext());
                 List<PinInfo> pinInfoList = new ArrayList<>();
-                ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), R.layout.widget_textview_item);
+                List<String> labels = new ArrayList<>();
                 pinInfoMap.forEach((pinType, infoList) -> infoList.forEach(info -> {
-                    adapter.add(info.getTitle());
+                    labels.add(info.getTitle());
                     pinInfoList.add(info);
                 }));
-                popup.setAdapter(adapter);
-                popup.setAnchorView(keyTypeView);
-                popup.setModal(true);
-                popup.setWidth(DisplayUtil.measureArrayAdapterContentWidth(getContext(), adapter));
-                popup.setOnItemClickListener((parent, view, position, id) -> {
+                ChoiceMenu.show(keyTypeView, labels, position -> {
                     PinInfo pinInfo = pinInfoList.get(position);
                     keyTypeView.setText(pinInfo.getTitle());
                     variable.setKeyPinInfo(pinInfo);
                     pin.setValue(card.getTask(), variable.getValue().copy());
-                    popup.dismiss();
                 });
-                popup.show();
             });
         }
 
         MaterialButton valueTypeView = getValueTypeView();
         if (valueTypeView != null) {
             valueTypeView.setOnClickListener(v -> {
-                ListPopupWindow popup = new ListPopupWindow(getContext());
                 List<PinInfo> pinInfoList = new ArrayList<>();
-                ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), R.layout.widget_textview_item);
+                List<String> labels = new ArrayList<>();
                 pinInfoMap.forEach((pinType, infoList) -> infoList.forEach(info -> {
-                    adapter.add(info.getTitle());
+                    labels.add(info.getTitle());
                     pinInfoList.add(info);
                 }));
-                popup.setAdapter(adapter);
-                popup.setAnchorView(valueTypeView);
-                popup.setModal(true);
-                popup.setWidth(DisplayUtil.measureArrayAdapterContentWidth(getContext(), adapter));
-                popup.setOnItemClickListener((parent, view, position, id) -> {
+                ChoiceMenu.show(valueTypeView, labels, position -> {
                     PinInfo pinInfo = pinInfoList.get(position);
                     valueTypeView.setText(pinInfo.getTitle());
                     variable.setValuePinInfo(pinInfo);
                     pin.setValue(card.getTask(), variable.getValue().copy());
-                    popup.dismiss();
                 });
-                popup.show();
             });
         }
 
         MaterialButton typeView = getTypeView();
         if (typeView != null) {
             typeView.setOnClickListener(v -> {
-                ListPopupWindow popup = new ListPopupWindow(getContext());
                 String[] array = getContext().getResources().getStringArray(R.array.pin_simple_type);
-                ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), R.layout.widget_textview_item, array);
-                popup.setAdapter(adapter);
-                popup.setAnchorView(typeView);
-                popup.setModal(true);
-                popup.setWidth(DisplayUtil.measureArrayAdapterContentWidth(getContext(), adapter));
-                popup.setOnItemClickListener((parent, view, position, id) -> {
+                ChoiceMenu.show(typeView, java.util.Arrays.asList(array), variable.getType().ordinal(), position -> {
                     typeView.setIconResource(ICON_ARRAY[position]);
+                    typeView.setContentDescription(getContext().getString(R.string.control_type_value, array[position]));
                     variable.setType(Variable.VariableType.values()[position]);
                     pin.setValue(card.getTask(), variable.getValue().copy());
                     refreshPin();
-                    popup.dismiss();
                 });
-                popup.show();
             });
         }
 
@@ -129,10 +107,11 @@ public abstract class PinCustomView extends PinView {
             }
         });
 
-        MaterialButton visibleButton = getVisibleButton();
+        BlueprintIconButton visibleButton = getVisibleButton();
         visibleButton.setOnClickListener(v -> {
             pin.setHide(!pin.isHide());
             visibleButton.setIconResource(pin.isHide() ? R.drawable.icon_visibility_off : R.drawable.icon_visibility);
+            visibleButton.setContentDescription(getContext().getString(pin.isHide() ? R.string.control_pin_show : R.string.control_pin_hide));
         });
     }
 
@@ -156,6 +135,7 @@ public abstract class PinCustomView extends PinView {
         MaterialButton typeView = getTypeView();
         if (typeView != null) {
             typeView.setIconResource(ICON_ARRAY[variable.getType().ordinal()]);
+            typeView.setContentDescription(getContext().getString(R.string.control_type_value, getResources().getStringArray(R.array.pin_simple_type)[variable.getType().ordinal()]));
         }
 
         MaterialButton valueTypeView = getValueTypeView();
@@ -165,8 +145,9 @@ public abstract class PinCustomView extends PinView {
             if (valuePinInfo != null) valueTypeView.setText(valuePinInfo.getTitle());
         }
 
-        MaterialButton visibleButton = getVisibleButton();
+        BlueprintIconButton visibleButton = getVisibleButton();
         visibleButton.setIconResource(pin.isHide() ? R.drawable.icon_visibility_off : R.drawable.icon_visibility);
+        visibleButton.setContentDescription(getContext().getString(pin.isHide() ? R.string.control_pin_show : R.string.control_pin_hide));
 
         super.refreshPin();
     }
@@ -179,5 +160,5 @@ public abstract class PinCustomView extends PinView {
 
     public abstract EditText getTitleEdit();
 
-    public abstract MaterialButton getVisibleButton();
+    public abstract BlueprintIconButton getVisibleButton();
 }

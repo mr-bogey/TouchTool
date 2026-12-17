@@ -11,6 +11,11 @@ import top.bogey.touch_tool.bean.action.parent.DynamicPinsAction;
 import top.bogey.touch_tool.bean.pin.Pin;
 import top.bogey.touch_tool.bean.pin.pin_objects.PinAdd;
 import top.bogey.touch_tool.bean.pin.pin_objects.pin_number.PinDouble;
+import top.bogey.touch_tool.bean.pin.pin_objects.pin_number.PinNumber;
+import top.bogey.touch_tool.bean.pin.pin_objects.PinSubType;
+import top.bogey.touch_tool.bean.pin.pin_objects.PinType;
+import top.bogey.touch_tool.service.RuntimeBindings;
+import top.bogey.touch_tool.service.TaskRunnable;
 
 public abstract class DynamicNumberAction extends NumberAction implements DynamicPinsAction {
     private final static Pin morePin = new Pin(new PinDouble(), R.string.pin_number_double);
@@ -25,6 +30,15 @@ public abstract class DynamicNumberAction extends NumberAction implements Dynami
         super(jsonObject);
         reAddPins(morePin);
         reAddPin(addPin);
+    }
+
+    // 常量只读出原始数值。连线、异种数值、空值及非有限数仍执行完整取值和校验。
+    protected final double inputValue(TaskRunnable runnable, Pin pin) {
+        if (RuntimeBindings.DYNAMIC_INPUT_CACHE && !pin.isLinked() && !pin.isOut()
+                && pin.getValue() instanceof PinNumber<?> number && number.getClass() == PinDouble.class
+                && number.getType() == PinType.NUMBER && number.getSubType() == PinSubType.DOUBLE
+                && number.getValue() instanceof Double value && Double.isFinite(value)) return value;
+        return this.<PinNumber<?>>getPinValue(runnable, pin).doubleValue();
     }
 
     @Override

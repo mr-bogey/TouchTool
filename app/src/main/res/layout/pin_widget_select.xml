@@ -6,7 +6,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/spinner"
-        style="?attr/defaultIconButtonOutlined"
+        style="@style/Theme.TouchTool.PinSelect"
         android:layout_width="wrap_content"
         android:layout_height="?attr/iconButtonSize"
         android:minWidth="?attr/iconButtonSize"
@@ -17,28 +17,11 @@
         app:iconGravity="textEnd"
         app:iconPadding="?attr/defaultOffset" />
 
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/editTextBox"
+    <ViewStub
+        android:id="@+id/editOptionsStub"
+        android:layout="@layout/pin_widget_select_options"
         android:layout_width="wrap_content"
         android:layout_height="?attr/iconButtonSize"
-        android:layout_gravity="center_horizontal"
-        android:clipChildren="false"
-        android:hint="@string/pin_string_select_hint"
-        android:minWidth="108dp"
-        android:translationY="-2dp"
-        android:visibility="gone"
-        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Large">
-
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/editText"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:gravity="center"
-            android:inputType="text"
-            android:paddingHorizontal="?attr/defaultPadding"
-            android:paddingVertical="0dp"
-            android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
-
-    </com.google.android.material.textfield.TextInputLayout>
+        android:layout_gravity="center_horizontal" />
 
 </LinearLayout>

@@ -18,7 +18,8 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/pickButton"
-        style="?attr/iconButtonOutlined"
+        android:contentDescription="@string/control_select_many"
+        style="@style/Theme.TouchTool.PinSelect"
         app:icon="@drawable/icon_data_array" />
 
 </LinearLayout>

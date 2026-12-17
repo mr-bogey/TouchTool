@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.Display;
 
 import com.google.gson.JsonObject;
 
@@ -25,7 +26,14 @@ import top.bogey.touch_tool.bean.pin.pin_objects.pin_number.PinInteger;
 import top.bogey.touch_tool.bean.pin.pin_objects.pin_number.PinNumber;
 import top.bogey.touch_tool.bean.pin.pin_objects.pin_string.PinString;
 import top.bogey.touch_tool.service.TaskRunnable;
+import top.bogey.touch_tool.service.display.AmStartCommand;
+import top.bogey.touch_tool.service.display.DisplayCapability;
+import top.bogey.touch_tool.service.display.DisplayFailureReason;
+import top.bogey.touch_tool.service.display.IDisplayService;
+import top.bogey.touch_tool.service.display.TaskDumpParser;
+import top.bogey.touch_tool.service.super_user.CmdResult;
 import top.bogey.touch_tool.utils.AppUtil;
+import top.bogey.touch_tool.utils.app.LaunchEntryResolver;
 
 public class OpenAppAction extends ExecuteAction {
 
@@ -146,15 +154,14 @@ public class OpenAppAction extends ExecuteAction {
         Intent intent;
         if (activityClass == null) {
             if (actionString == null || actionString.isEmpty()) {
-                intent = context.getPackageManager().getLaunchIntentForPackage(packageName);
-                if (intent != null) intent.addCategory(Intent.CATEGORY_LAUNCHER);
+                intent = LaunchEntryResolver.resolve(context, packageName, null);
+                if (intent == null) runnable.addLog("未找到启动入口：" + packageName);
             } else {
                 intent = new Intent(actionString);
                 intent.setPackage(packageName);
             }
         } else {
-            intent = new Intent(Intent.ACTION_MAIN);
-            intent.setClassName(packageName, activityClass);
+            intent = LaunchEntryResolver.resolve(context, packageName, activityClass);
         }
 
         if (intent != null) {
@@ -168,10 +175,82 @@ public class OpenAppAction extends ExecuteAction {
             }
             intent.putExtras(params);
 
-            AppUtil.startActivity(context, intent, bundle);
+            // 虚拟屏模式下由特权通道把包/自定义 Intent 启动到目标屏，失败回退主屏，任务不中断
+            final String targetPackage = packageName;
+            final String targetActivity = activityClass;
+            final String targetAction = actionString;
+            runnable.openAppOnCurrentDisplay(targetPackage, id -> startOnDisplay(runnable, id, targetPackage,
+                            targetActivity, targetAction, intent, params),
+                    () -> AppUtil.startActivity(context, intent, bundle));
         }
 
         executeNext(runnable, outPin);
+    }
+
+    // 启动到虚拟屏：纯包名走 startAppOnDisplay，自定义 Intent 走 am start --display
+    private boolean startOnDisplay(TaskRunnable runnable, int displayId, String packageName,
+                                   String activityClass, String actionString, Intent intent, Bundle params) {
+        IDisplayService displayService = DisplayCapability.displayService();
+        if (displayService == null) return false;
+        boolean customIntent = activityClass != null
+                || (actionString != null && !actionString.isEmpty())
+                || intent.getData() != null
+                || !params.isEmpty();
+        if (customIntent) {
+            // 用户正在主屏用这个 App：不把用户正在看的界面挪走（与纯包名启动同样的检查）
+            if (isPackageInUseOnMain(displayService, packageName)) {
+                runnable.stopForDisplayConflict(packageName);
+                return false;
+            }
+            // ActivityOptions（额外信息 Bundle）无法通过 am 表达，留在主屏路径里用
+            String command = AmStartCommand.build(displayId, intent, params);
+            CmdResult result = displayService.runCommand(command);
+            if (isAmSuccess(result) && runnable.confirmAndTrackApp(displayService, displayId, packageName)) {
+                String activity = intent.getComponent() == null ? activityClass
+                        : intent.getComponent().getClassName();
+                runnable.applyDisplayRotation(packageName, activity);
+                runnable.probeRenderState(packageName);
+                return true;
+            }
+            runnable.addLog("自定义 Intent 在虚拟屏上启动失败，回退主屏：" + packageName);
+            runnable.recordDisplayFailure(DisplayFailureReason.CREATE_FAILED, "自定义 Intent 启动失败");
+            return false;
+        }
+
+        int code = displayService.startApp(displayId, packageName);
+        if (code == IDisplayService.START_OK && runnable.confirmAndTrackApp(displayService, displayId, packageName)) {
+            // A5 方向锁定 + C3 黑屏/拒绝副屏探测：都在启动成功后异步做，不阻塞任务
+            runnable.applyDisplayRotation(packageName, activityClass);
+            runnable.probeRenderState(packageName);
+            return true;
+        }
+        if (code == IDisplayService.START_IN_USE_ON_MAIN) {
+            runnable.stopForDisplayConflict(packageName);
+            return false;
+        }
+        runnable.addLog("在虚拟屏上启动失败（code=" + code + "），回退主屏：" + packageName);
+        runnable.recordDisplayFailure(code == IDisplayService.START_OK ? DisplayFailureReason.CREATE_FAILED
+                : DisplayFailureReason.fromStartCode(code), packageName);
+        return false;
+    }
+
+    // 主屏顶部任务是否就是目标应用：只作粗判，检测不到就当不在用
+    private static boolean isPackageInUseOnMain(IDisplayService displayService, String packageName) {
+        try {
+            CmdResult dump = displayService.runCommand("dumpsys activity activities");
+            if (dump == null || dump.getOutput() == null) return false;
+            return packageName.equals(TaskDumpParser.topVisiblePackage(dump.getOutput(), Display.DEFAULT_DISPLAY));
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    // am start 失败时退出码也可能是 0，按输出里的错误关键字再判一次
+    private static boolean isAmSuccess(CmdResult result) {
+        if (result == null || !result.getResult()) return false;
+        String output = result.getOutput();
+        if (output == null) return true;
+        return !output.contains("Error:") && !output.contains("Exception:") && !output.contains("does not exist");
     }
 
     private void initFlagSelection() {

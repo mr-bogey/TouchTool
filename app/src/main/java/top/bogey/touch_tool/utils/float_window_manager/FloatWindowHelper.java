@@ -21,18 +21,16 @@ import android.view.WindowManager;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 
-import androidx.appcompat.view.ContextThemeWrapper;
-
 import org.lsposed.hiddenapibypass.HiddenApiBypass;
 
 import java.lang.reflect.Field;
 import java.util.List;
 import java.util.Optional;
 
-import top.bogey.touch_tool.R;
 import top.bogey.touch_tool.utils.AppLog;
 import top.bogey.touch_tool.utils.DisplayUtil;
 import top.bogey.touch_tool.utils.EAnchor;
+import top.bogey.touch_tool.utils.ThemeUtil;
 
 public class FloatWindowHelper {
     private final Context context;
@@ -49,7 +47,7 @@ public class FloatWindowHelper {
         this.config = config;
     }
 
-    void createFloatWindow() {
+    boolean createFloatWindow() {
         manager = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
         params = new WindowManager.LayoutParams();
 
@@ -71,24 +69,44 @@ public class FloatWindowHelper {
         params.width = config.width;
         params.height = config.height;
 
-        viewParent = new FloatViewParent(new ContextThemeWrapper(context, R.style.Theme_TouchTool), this);
-        viewParent.setVisibility(View.INVISIBLE);
+        // 现成的窗口内容已有主题，外层容器沿用它，避免在主线程重复生成动态色资源表。
+        // WindowManager 和窗口类型仍取上面的服务上下文。
         View floatView = config.layoutView;
+        Context themed = floatView == null ? ThemeUtil.wrap(context) : floatView.getContext();
+        viewParent = new FloatViewParent(themed, this);
+        viewParent.setVisibility(View.INVISIBLE);
         if (floatView == null) {
             floatView = LayoutInflater.from(viewParent.getContext()).inflate(config.layoutId, viewParent, true);
             config.layoutView = floatView;
         }
         viewParent.addView(floatView);
 
+        // 加窗失败必须往上反馈：以前吞掉异常还把 helper 记进静态表，
+        // 结果窗口不存在但 tags 里留着记录，之后 show() 一律空转，表现为「点了没反应」。
+        // 无障碍 overlay 依赖服务令牌，服务重连期间令牌会失效，
+        // 这时退到 TYPE_APPLICATION_OVERLAY（已申请 SYSTEM_ALERT_WINDOW）保证窗口仍能出来。
+        if (addViewToWindow()) return true;
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            params.type = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+            if (addViewToWindow()) {
+                top.bogey.touch_tool.utils.AppLog.e("悬浮窗", "无障碍 overlay 不可用，已退回应用悬浮窗");
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean addViewToWindow() {
         try {
             manager.addView(viewParent, params);
-        } catch (android.view.WindowManager.BadTokenException e) {
-            new android.os.Handler(Looper.getMainLooper()).postDelayed(() -> {
-                try {
-                    manager.addView(viewParent, params);
-                } catch (Exception ignored) {
-                }
-            }, 200);
+            return true;
+        } catch (Throwable e) {
+            top.bogey.touch_tool.utils.AppLog.e("悬浮窗", "加窗失败: type=" + params.type, e);
+            try {
+                manager.removeViewImmediate(viewParent);
+            } catch (Throwable ignored) {
+            }
+            return false;
         }
     }
 
@@ -206,6 +224,11 @@ public class FloatWindowHelper {
         }
     }
 
+    // 窗口是否真的还挂在 WindowManager 上：服务重连或被系统移除后这里会是 false
+    boolean isAttached() {
+        return viewParent != null && viewParent.isAttachedToWindow();
+    }
+
     void dismissFloatWindow() {
         if (config.animator != null) {
             Animator exit = config.animator.exit(viewParent, config.side);
@@ -249,13 +272,21 @@ public class FloatWindowHelper {
 
     // 设置窗口位置
     void setRelativePoint(EAnchor anchor, EAnchor gravity, Point relativePoint) {
-        Rect showArea = getShowArea();
+        setRelativePoint(anchor, gravity, relativePoint, viewParent.getWidth(), viewParent.getHeight());
+    }
+
+    // 按给定窗口宽高摆位：运行时改尺寸后要用新宽高重算，
+    // 否则右对齐/居中的窗口会按旧尺寸定位，变宽时被撑出屏幕或偏离中心
+    void setRelativePoint(EAnchor anchor, EAnchor gravity, Point relativePoint, int width, int height) {
+        if (width <= 0) width = viewParent.getWidth();
+        if (height <= 0) height = viewParent.getHeight();
+        Rect showArea = getShowArea(width, height);
         showArea.sort();
         config.anchor = anchor;
         config.gravity = gravity;
         config.location = relativePoint;
         Point gravityPoint = getGravityPoint();
-        Point offset = getAnchorOffset();
+        Point offset = config.anchor.getAnchorOffset(width, height);
         params.x = Math.clamp(gravityPoint.x + relativePoint.x + offset.x, showArea.left, showArea.right);
         params.y = Math.clamp(gravityPoint.y + relativePoint.y + offset.y, showArea.top, showArea.bottom);
         manager.updateViewLayout(viewParent, params);
@@ -282,6 +313,10 @@ public class FloatWindowHelper {
     }
 
     Rect getShowArea() {
+        return getShowArea(viewParent.getWidth(), viewParent.getHeight());
+    }
+
+    Rect getShowArea(int width, int height) {
         Size size = DisplayUtil.getScreenSize(context);
         int statusBar = DisplayUtil.getStatusBarHeight(viewParent, params);
 
@@ -291,8 +326,8 @@ public class FloatWindowHelper {
         showArea.right -= config.border.right;
         showArea.bottom -= config.border.bottom;
 
-        showArea.right -= viewParent.getWidth();
-        showArea.bottom -= viewParent.getHeight();
+        showArea.right -= width;
+        showArea.bottom -= height;
 
         return showArea;
     }

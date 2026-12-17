@@ -11,10 +11,7 @@ import android.media.projection.MediaProjectionManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
-import android.text.TextUtils;
 import android.view.WindowManager;
-import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.PickVisualMediaRequest;
@@ -22,17 +19,11 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 
-import com.google.android.accessibility.selecttospeak.SelectToSpeakService;
-
-import java.util.Arrays;
-import java.util.HashSet;
-import java.util.Set;
-
 import top.bogey.touch_tool.R;
-import top.bogey.touch_tool.bean.save.setting.SettingSaver;
 import top.bogey.touch_tool.utils.AppLog;
 import top.bogey.touch_tool.utils.AppUtil;
 import top.bogey.touch_tool.utils.callback.ActivityResultCallback;
+import top.bogey.touch_tool.utils.permission.AppListPermissionHelper;
 
 public class BaseActivity extends AppCompatActivity {
     static {
@@ -108,7 +99,7 @@ public class BaseActivity extends AppCompatActivity {
     protected void onStart() {
         super.onStart();
         AppLog.d("BaseActivity", "onStart: " + this.getClass().getName());
-        restartAccessibilityServiceBySecurePermission();
+        AppUtil.scheduleAccessibilityRestart(this);
     }
 
     @Override
@@ -175,6 +166,46 @@ public class BaseActivity extends AppCompatActivity {
             }
         } else {
             if (callback != null) callback.onResult(Activity.RESULT_OK, null);
+        }
+    }
+
+    /**
+     * 应用列表权限：仅国内 ROM 定义的 com.android.permission.GET_INSTALLED_APPS 可运行时申请。
+     * AOSP/EMUI 等没有该权限时返回 CANCELED，由调用方跳厂商权限页或应用详情页。
+     */
+    public void launcherAppListPermission(ActivityResultCallback callback) {
+        if (permissionLauncher == null) {
+            if (callback != null) callback.onResult(Activity.RESULT_CANCELED, null);
+            return;
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            if (callback != null) callback.onResult(Activity.RESULT_OK, null);
+            return;
+        }
+        if (!AppListPermissionHelper.hasQueryAllPackages(this)) {
+            AppLog.d("应用列表权限", "QUERY_ALL_PACKAGES 未授予，跳过厂商权限申请");
+            if (callback != null) callback.onResult(Activity.RESULT_CANCELED, null);
+            return;
+        }
+
+        int state = AppListPermissionHelper.getOemPermissionState(this);
+        if (state == AppListPermissionHelper.OEM_GRANTED) {
+            if (callback != null) callback.onResult(Activity.RESULT_OK, null);
+            return;
+        }
+        if (state == AppListPermissionHelper.OEM_UNDEFINED) {
+            AppLog.d("应用列表权限", "当前 ROM 未定义 GET_INSTALLED_APPS，跳过运行时申请");
+            if (callback != null) callback.onResult(Activity.RESULT_CANCELED, null);
+            return;
+        }
+
+        resultCallback = callback;
+        try {
+            permissionLauncher.launch(AppListPermissionHelper.PERMISSION_GET_INSTALLED_APPS);
+        } catch (Exception e) {
+            AppLog.e("应用列表权限", "发起厂商权限申请失败", e);
+            resultCallback = null;
+            if (callback != null) callback.onResult(Activity.RESULT_CANCELED, null);
         }
     }
 
@@ -291,44 +322,27 @@ public class BaseActivity extends AppCompatActivity {
         }
     }
 
-    public void restartAccessibilityServiceBySecurePermission() {
-        // 界面打开时尝试恢复无障碍服务
-        // 如果应用服务设置关闭了，就啥都不管
-        if (!SettingSaver.APP_SERVICE.get()) return;
-
-        // 是否有权限去重启无障碍服务
-        if (checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) return;
-
-        // 看一下服务有没有开启
-        if (AppUtil.isAccessibilityServiceEnabled(this)) return;
-
-        Toast.makeText(this, R.string.app_setting_reload_tips, Toast.LENGTH_SHORT).show();
-        // 没有开启去开启
-        String serviceName = String.format("%s/%s", getPackageName(), SelectToSpeakService.class.getName());
-        String enabledService = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        if (enabledService == null) enabledService = "";
-        Set<String> services = new HashSet<>(Arrays.asList(enabledService.split(":")));
-        services.remove("");
-        services.add(serviceName);
-        enabledService = TextUtils.join(":", services);
-        Settings.Secure.putString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, enabledService);
-        Settings.Secure.putInt(getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 1);
-    }
-
-    public boolean stopAccessibilityServiceBySecurePermission() {
-        // 是否有权限去重启无障碍服务
-        if (checkSelfPermission(Manifest.permission.WRITE_SECURE_SETTINGS) != PackageManager.PERMISSION_GRANTED) return false;
-
-        // 开启去关闭
-        String serviceName = String.format("%s/%s", getPackageName(), SelectToSpeakService.class.getName());
-        String enabledService = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
-        if (enabledService == null) enabledService = "";
-        Set<String> services = new HashSet<>(Arrays.asList(enabledService.split(":")));
-        services.remove("");
-        services.remove(serviceName);
-        enabledService = TextUtils.join(":", services);
-        Settings.Secure.putString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, enabledService);
-        Settings.Secure.putInt(getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED, 1);
-        return true;
+    // 录音权限（C5 语音识别卡）：已授权直接回调 OK；未授权弹系统授权框
+    public void launcherRecordAudio(ActivityResultCallback callback) {
+        if (permissionLauncher == null) {
+            if (callback != null) callback.onResult(Activity.RESULT_CANCELED, null);
+            return;
+        }
+        String permission = Manifest.permission.RECORD_AUDIO;
+        if (checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED) {
+            if (callback != null) callback.onResult(Activity.RESULT_OK, null);
+        } else if (shouldShowRequestPermissionRationale(permission)) {
+            AppUtil.showDialog(this, R.string.permission_setting_record_audio_desc, result -> {
+                if (result) {
+                    resultCallback = callback;
+                    permissionLauncher.launch(permission);
+                } else {
+                    if (callback != null) callback.onResult(Activity.RESULT_CANCELED, null);
+                }
+            });
+        } else {
+            resultCallback = callback;
+            permissionLauncher.launch(permission);
+        }
     }
 }

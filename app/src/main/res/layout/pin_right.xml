@@ -8,16 +8,9 @@
     android:minHeight="?attr/iconButtonSize"
     android:orientation="horizontal">
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/dragButton"
-        style="?attr/iconButton"
-        android:visibility="gone"
-        app:icon="@drawable/icon_drag_pan" />
+    <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/dragButton" android:importantForAccessibility="no" android:focusable="false" android:clickable="false" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_drag_pan" android:visibility="gone" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/removeButton"
-        style="?attr/iconButtonOutlined"
-        app:icon="@drawable/icon_remove" />
+    <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/removeButton" android:contentDescription="@string/control_pin_remove" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_remove" app:bpOutlined="true" />
 
     <FrameLayout
         android:id="@+id/pinBox"

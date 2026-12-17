@@ -2,9 +2,10 @@
 <com.google.android.material.textview.MaterialTextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_gravity="center"
-    android:gravity="center"
-    android:maxLines="1"
-    android:paddingHorizontal="?attr/defaultPadding"
-    android:paddingVertical="?attr/defaultOffset"
-    android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
+    android:id="@+id/branchLabel"
+    android:minHeight="?attr/minTouchTargetSize"
+    android:gravity="start|center_vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingVertical="?attr/defaultPadding"
+    android:textColor="?attr/colorOnSurface"
+    android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />

@@ -49,7 +49,9 @@ public class RandomExecuteAction extends ExecuteAction implements DynamicPinsAct
         Action startAction = runnable.getAction();
         PinNumber<?> times = getPinValue(runnable, timesPin);
         PinBoolean allowRepeat = getPinValue(runnable, allowRepeatPin);
-        List<Pin> dynamicPins = getDynamicPins();
+        List<Pin> dynamicPins = runnable.inputPins(this);
+        // 不重复模式的移除只影响本次抽取，不能修改执行帧内的输入顺序。
+        if (!allowRepeat.getValue()) dynamicPins = new ArrayList<>(dynamicPins);
         for (int i = 0; i < times.intValue(); i++) {
             if (runnable.isCurrentInterrupt()) return;
             if (!startAction.equals(runnable.getAction())) return;

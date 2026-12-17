@@ -14,6 +14,7 @@ import androidx.annotation.NonNull;
 import top.bogey.touch_tool.bean.action.Action;
 import top.bogey.touch_tool.bean.pin.Pin;
 import top.bogey.touch_tool.databinding.PinCachedBinding;
+import top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton;
 
 @SuppressLint("ViewConstructor")
 public class PinCachedView extends PinView {
@@ -41,7 +42,7 @@ public class PinCachedView extends PinView {
     }
 
     @Override
-    public Button getRemoveButton() {
+    public View getRemoveButton() {
         return null;
     }
 
@@ -51,7 +52,7 @@ public class PinCachedView extends PinView {
     }
 
     @Override
-    public Button getCopyAndPasteButton() {
+    public BlueprintIconButton getCopyAndPasteButton() {
         return null;
     }
 

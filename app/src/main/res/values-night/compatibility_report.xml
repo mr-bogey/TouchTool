@@ -1,0 +1,4 @@
+<resources>
+    <color name="check_pass">#80DDB5</color>
+    <color name="check_warn">#FFC170</color>
+</resources>

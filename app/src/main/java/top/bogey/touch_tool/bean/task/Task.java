@@ -31,14 +31,23 @@ import top.bogey.touch_tool.bean.other.Usage;
 import top.bogey.touch_tool.bean.pin.Pin;
 import top.bogey.touch_tool.bean.pin.pin_objects.PinObject;
 import top.bogey.touch_tool.bean.save.TagSaver;
+import top.bogey.touch_tool.bean.save.setting.SettingSaver;
 import top.bogey.touch_tool.bean.save.task.TaskSaver;
 import top.bogey.touch_tool.bean.save.variable.VariableSaver;
+import top.bogey.touch_tool.runtime.engine.EngineSession;
 import top.bogey.touch_tool.service.TaskRunnable;
 import top.bogey.touch_tool.utils.GsonUtil;
 import top.bogey.touch_tool.utils.callback.BooleanResultCallback;
 
 public class Task extends Identity implements IActionManager, ITaskManager, IVariableManager, ITagManager {
     public final static int FLAG_DEBUG = 1;
+    // 只记录主动关闭的任务，旧任务继续跟随预览总开关。
+    private static final int FLAG_DISABLE_DISPLAY_PREVIEW = 1 << 1;
+
+    // 任务运行屏幕：0 跟随全局设置，1 主屏，2 虚拟屏；旧存档缺字段按 0 处理
+    public final static int DISPLAY_MODE_GLOBAL = 0;
+    public final static int DISPLAY_MODE_MAIN = 1;
+    public final static int DISPLAY_MODE_VIRTUAL = 2;
 
     private final long createTime;
 
@@ -51,14 +60,30 @@ public class Task extends Identity implements IActionManager, ITaskManager, IVar
 
     private int flag = 0;
 
+    // 运行屏幕（任务级路由，默认跟随全局，老任务行为不变）
+    public static final int DISPLAY_MODE_NAMED = 3;
+    private String screenId = "";
+    private String screenName = "";
+    private int displayMode = DISPLAY_MODE_GLOBAL;
+
+    // 建屏参数（A1）：JSON 字符串，空串表示跟随全局默认；老存档缺字段按跟随主屏处理
+    private String displayProfile = "";
+    // 屏生命周期（A3）：-1 = 跟随全局；0 销毁 / 1 保留到空闲 / 2 保留指定分钟
+    private int displayKeepAliveMode = -1;
+    private int displayKeepAliveMinutes = 0;
+
     private transient Task parent;
 
     private transient Map<String, PinObject> nextParams;
     private transient Pin nextPin;
 
     public Task() {
+        this(System.currentTimeMillis());
+    }
+
+    private Task(long createTime) {
         super();
-        createTime = System.currentTimeMillis();
+        this.createTime = createTime;
 
         actionManager = new ActionManager();
 
@@ -83,6 +108,12 @@ public class Task extends Identity implements IActionManager, ITaskManager, IVar
         tagManager = GsonUtil.getAsObject(jsonObject, "tagManager", TagManager.class, new TagManager());
 
         flag = GsonUtil.getAsInt(jsonObject, "flag", 0);
+        screenId = GsonUtil.getAsString(jsonObject, "screenId", "");
+        screenName = GsonUtil.getAsString(jsonObject, "screenName", "");
+        displayMode = GsonUtil.getAsInt(jsonObject, "displayMode", DISPLAY_MODE_GLOBAL);
+        displayProfile = GsonUtil.getAsString(jsonObject, "displayProfile", "");
+        displayKeepAliveMode = GsonUtil.getAsInt(jsonObject, "displayKeepAliveMode", -1);
+        displayKeepAliveMinutes = GsonUtil.getAsInt(jsonObject, "displayKeepAliveMinutes", 0);
     }
 
     @Override
@@ -162,19 +193,24 @@ public class Task extends Identity implements IActionManager, ITaskManager, IVar
     }
 
     public List<Usage> getTaskUses(String id) {
+        return getTaskUses(Set.of(id));
+    }
+
+    // 批量删除只遍历一次任务树，合并同一调用方的所有引用位置。
+    public List<Usage> getTaskUses(Set<String> ids) {
         List<Usage> usages = new ArrayList<>();
         List<Point> points = new ArrayList<>();
         for (Action action : getActions(ExecuteTaskAction.class)) {
             ExecuteTaskAction execute = (ExecuteTaskAction) action;
             String taskId = execute.getTaskId();
-            if (id.equals(taskId)) {
+            if (taskId != null && ids.contains(taskId)) {
                 points.add(action.getPos());
             }
         }
         if (!points.isEmpty()) usages.add(new Usage(this, points));
 
         for (Task task : getTasks()) {
-            usages.addAll(task.getTaskUses(id));
+            usages.addAll(task.getTaskUses(ids));
         }
         return usages;
     }
@@ -349,6 +385,27 @@ public class Task extends Identity implements IActionManager, ITaskManager, IVar
         getVariables().forEach(variable -> variable.removeTag(tag));
     }
 
+    // 标签改名：任务自身、子任务、任务内变量的标签一起换掉；返回是否有改动，便于只保存改过的任务
+    public boolean renameInnerTag(String oldTag, String newTag) {
+        boolean changed = false;
+        if (getTags().contains(oldTag)) {
+            removeTag(oldTag);
+            addTag(newTag);
+            changed = true;
+        }
+        for (Task task : getTasks()) {
+            if (task.renameInnerTag(oldTag, newTag)) changed = true;
+        }
+        for (Variable variable : getVariables()) {
+            if (variable.getTags().contains(oldTag)) {
+                variable.removeTag(oldTag);
+                variable.addTag(newTag);
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
     @Override
     public List<String> getTags() {
         return tagManager.getTags();
@@ -387,6 +444,24 @@ public class Task extends Identity implements IActionManager, ITaskManager, IVar
         else TaskSaver.getInstance().saveTask(this);
     }
 
+    // 已校验的根任务运行上下文自行装配动作和变量，仅复制任务元数据及独立标签。
+    public Task newExecutionShell() {
+        Task result = new Task(createTime);
+        result.setId(getId());
+        result.setUid(getUid());
+        result.setTitle(getTitle());
+        result.setDescription(getDescription());
+        result.setTags(getTags());
+        result.flag = flag;
+        result.screenId = screenId;
+        result.screenName = screenName;
+        result.displayMode = displayMode;
+        result.displayProfile = displayProfile;
+        result.displayKeepAliveMode = displayKeepAliveMode;
+        result.displayKeepAliveMinutes = displayKeepAliveMinutes;
+        return result;
+    }
+
     @Override
     public Task copy() {
         Task copy = GsonUtil.copy(this, Task.class);
@@ -408,15 +483,18 @@ public class Task extends Identity implements IActionManager, ITaskManager, IVar
     }
 
     public void execute(TaskRunnable runnable, StartAction startAction, BooleanResultCallback callback) {
-        Task task = this;
-        Action action = startAction;
-        if (!(startAction instanceof InnerStartAction)) {
-            task = copy();
-            action = task.getAction(startAction.getId());
+        try (EngineSession session = EngineSession.open(this, runnable, startAction)) {
+            if (session.execute(callback)) return;
+            Task task = this;
+            Action action = startAction;
+            if (!(startAction instanceof InnerStartAction)) {
+                task = copy();
+                action = task.getAction(startAction.getId());
+            }
+            runnable.pushStack(task, action);
+            callback.onResult(true);
+            action.execute(runnable, null);
         }
-        runnable.pushStack(task, action);
-        callback.onResult(true);
-        action.execute(runnable, null);
     }
 
     public void execute(TaskRunnable runnable, ExecuteTaskAction startAction, Pin pin, Map<String, PinObject> params) {
@@ -455,6 +533,75 @@ public class Task extends Identity implements IActionManager, ITaskManager, IVar
 
     public int getFlag() {
         return flag;
+    }
+
+    // 任务运行屏幕：0 跟随全局，1 主屏，2 虚拟屏
+    public String getScreenId() { return screenId; }
+    public String getScreenName() { return screenName; }
+
+    // 仅保存逻辑标识。名称只用于导入到其他设备后的缺失提示。
+    public void setScreen(String id, String name) {
+        screenId = id == null ? "" : id;
+        screenName = name == null ? "" : name;
+    }
+
+    public String resolvedScreenId() {
+        if (displayMode == DISPLAY_MODE_NAMED) return screenId;
+        if (displayMode == DISPLAY_MODE_GLOBAL) return SettingSaver.DISPLAY_DEFAULT_ID.get();
+        return "";
+    }
+
+    public int getDisplayMode() {
+        return displayMode;
+    }
+
+    public void setDisplayMode(int displayMode) {
+        this.displayMode = displayMode;
+    }
+
+    // 本次运行是否要跑在虚拟屏上：任务级设置优先，否则跟随全局默认
+    public boolean isRunOnVirtualDisplay() {
+        if (displayMode == DISPLAY_MODE_NAMED || !resolvedScreenId().isEmpty() || displayMode == DISPLAY_MODE_VIRTUAL) return true;
+        if (displayMode == DISPLAY_MODE_MAIN) return false;
+        return SettingSaver.TASK_DISPLAY_MODE.get() == 1;
+    }
+
+    // 菜单显示本任务的选择，总开关在进入虚拟屏时另行判断。
+    public boolean isDisplayPreviewEnabled() {
+        return !hasFlag(FLAG_DISABLE_DISPLAY_PREVIEW);
+    }
+
+    // 只更新预览位，保留日志等其他任务标记。
+    public void setDisplayPreviewEnabled(boolean enabled) {
+        if (enabled) flag &= ~FLAG_DISABLE_DISPLAY_PREVIEW;
+        else flag |= FLAG_DISABLE_DISPLAY_PREVIEW;
+    }
+
+    // 建屏参数（A1）：空串表示跟随全局默认
+    public String getDisplayProfile() {
+        return displayProfile;
+    }
+
+    public void setDisplayProfile(String displayProfile) {
+        this.displayProfile = displayProfile == null ? "" : displayProfile;
+    }
+
+    // 屏生命周期（A3）：-1 表示跟随全局
+    public boolean hasDisplayKeepAliveOverride() {
+        return displayKeepAliveMode >= 0;
+    }
+
+    public int getDisplayKeepAliveMode() {
+        return displayKeepAliveMode;
+    }
+
+    public int getDisplayKeepAliveMinutes() {
+        return displayKeepAliveMinutes;
+    }
+
+    public void setDisplayKeepAlive(int mode, int minutes) {
+        this.displayKeepAliveMode = mode < 0 ? -1 : mode;
+        this.displayKeepAliveMinutes = Math.max(0, minutes);
     }
 
     public void setFlag(int flag) {

@@ -17,7 +17,7 @@
             android:layout_width="6px"
             android:layout_height="6px"
             android:layout_gravity="center"
-            android:background="#FFFFFF"
+            android:background="?attr/colorSurface"
             app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
             app:strokeColor="?attr/colorOutline"
             app:strokeWidth="1px"
@@ -31,7 +31,7 @@
             tools:ignore="PxUsage" />
 
         <com.google.android.material.button.MaterialButtonGroup
-            style="@style/Widget.Material3.MaterialButtonGroup.Connected"
+            style="@style/Widget.Material3Expressive.MaterialButtonGroup.Connected"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:spacing="1dp"
@@ -39,6 +39,8 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/currentColor"
+                android:clickable="false"
+                android:focusable="false"
                 style="?attr/materialIconButtonFilledStyle"
                 android:layout_width="12dp"
                 android:layout_height="12dp"
@@ -50,6 +52,8 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/lastColor"
+                android:clickable="false"
+                android:focusable="false"
                 style="?attr/materialIconButtonFilledStyle"
                 android:layout_width="12dp"
                 android:layout_height="12dp"
@@ -84,6 +88,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/backButton"
+            android:contentDescription="@string/control_back"
             style="?attr/defaultIconButtonFilled"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -91,6 +96,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/saveButton"
+            android:contentDescription="@string/save"
             style="?attr/defaultIconButtonFilled"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

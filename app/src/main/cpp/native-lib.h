@@ -99,22 +99,41 @@ inline std::vector<float> jfloatarray_to_float_vector(JNIEnv *env, jfloatArray d
     return data_vec;
 }
 
-inline cv::Mat bitmap_to_cv_mat(JNIEnv *env, jobject bitmap) {
-    AndroidBitmapInfo info;
-    int result = AndroidBitmap_getInfo(env, bitmap, &info);
-    if (result != ANDROID_BITMAP_RESULT_SUCCESS) {
-        return cv::Mat{};
+// 锁定期只读 Bitmap 的实际行跨度，解锁前把需要保留的数据写入独立 Mat。
+class LockedRgba {
+    JNIEnv *env;
+    jobject bitmap;
+    cv::Mat pixels;
+    bool locked = false;
+
+public:
+    LockedRgba(JNIEnv *env, jobject bitmap) : env(env), bitmap(bitmap) {
+        AndroidBitmapInfo info{};
+        void *data = nullptr;
+        if (bitmap && AndroidBitmap_getInfo(env, bitmap, &info) == ANDROID_BITMAP_RESULT_SUCCESS &&
+            info.format == ANDROID_BITMAP_FORMAT_RGBA_8888 &&
+            AndroidBitmap_lockPixels(env, bitmap, &data) == ANDROID_BITMAP_RESULT_SUCCESS) {
+            locked = true;
+            if (data) pixels = cv::Mat(info.height, info.width, CV_8UC4, data, info.stride);
+        }
     }
-    if (info.format != ANDROID_BITMAP_FORMAT_RGBA_8888) {
-        return cv::Mat{};
+
+    LockedRgba(const LockedRgba &) = delete;
+    LockedRgba &operator=(const LockedRgba &) = delete;
+
+    ~LockedRgba() {
+        if (locked) AndroidBitmap_unlockPixels(env, bitmap);
     }
-    unsigned char *srcData = nullptr;
-    AndroidBitmap_lockPixels(env, bitmap, (void **) &srcData);
-    cv::Mat mat = cv::Mat::zeros(info.height, info.width, CV_8UC4);
-    memcpy(mat.data, srcData, info.height * info.width * 4);
-    AndroidBitmap_unlockPixels(env, bitmap);
-    cv::cvtColor(mat, mat, cv::COLOR_RGBA2BGR);
-    return mat;
+
+    const cv::Mat &view() const { return pixels; }
+};
+
+// 识别源图直接从 RGBA 转目标色彩空间，省去整帧清零和复制。
+inline cv::Mat readBitmapColors(JNIEnv *env, jobject bitmap, int code = cv::COLOR_RGBA2BGR) {
+    LockedRgba locked(env, bitmap);
+    cv::Mat colors;
+    if (!locked.view().empty()) cv::cvtColor(locked.view(), colors, code);
+    return colors;
 }
 
 inline cv::Mat bitmap_to_cv_mat(JNIEnv *env, jobject bitmap, int code) {
@@ -133,4 +152,40 @@ inline cv::Mat bitmap_to_cv_mat(JNIEnv *env, jobject bitmap, int code) {
     AndroidBitmap_unlockPixels(env, bitmap);
     cv::cvtColor(mat, mat, code);
     return mat;
+}
+
+// 读取为 3 通道 BGR；若位图存在半透明像素，同时输出 8UC1 掩码（alpha > 127 为 255），
+// 透明 PNG 模板靠掩码只比较可见像素，避免透明区域的垃圾颜色造成假匹配
+inline cv::Mat rgba_to_bgr_with_mask(const cv::Mat &rgba, cv::Mat &mask) {
+    mask.release();
+    if (rgba.empty()) return {};
+
+    bool hasAlpha = false;
+    for (int y = 0; y < rgba.rows && !hasAlpha; ++y) {
+        const unsigned char *row = rgba.ptr<unsigned char>(y);
+        for (int x = 0; x < rgba.cols; ++x) {
+            if (row[x * 4 + 3] < 255) {
+                hasAlpha = true;
+                break;
+            }
+        }
+    }
+
+    if (hasAlpha) {
+        cv::Mat alpha;
+        cv::extractChannel(rgba, alpha, 3);
+        cv::threshold(alpha, mask, 127, 255, cv::THRESH_BINARY);
+        // 完全透明不能当作不透明黑图匹配。
+        if (cv::countNonZero(mask) == 0) return {};
+    }
+
+    cv::Mat bgr;
+    cv::cvtColor(rgba, bgr, cv::COLOR_RGBA2BGR);
+    return bgr;
+}
+
+// 已持有像素锁时复用上面的转换，避免二次加锁。
+inline cv::Mat bitmap_to_cv_mat_with_mask(JNIEnv *env, jobject bitmap, cv::Mat &mask) {
+    LockedRgba locked(env, bitmap);
+    return rgba_to_bgr_with_mask(locked.view(), mask);
 }

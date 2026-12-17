@@ -3,10 +3,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     style="?attr/materialCardViewFilledStyle"
     android:layout_width="match_parent"
-    android:layout_height="?attr/minTouchTargetSize"
+    android:layout_height="72dp"
     android:layout_marginEnd="?attr/defaultPadding"
     android:layout_marginBottom="?attr/defaultPadding"
-    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium">
+    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Large">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -17,7 +17,7 @@
             android:id="@+id/icon"
             android:layout_width="?attr/iconButtonSize"
             android:layout_height="?attr/iconButtonSize"
-            android:layout_marginHorizontal="?attr/defaultPadding"
+            android:layout_marginStart="?attr/defaultPadding"
             android:padding="?attr/defaultPadding"
             android:src="@drawable/icon_calendar_month"
             android:tint="?attr/colorPrimary" />
@@ -28,13 +28,17 @@
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:gravity="center"
-            android:maxLines="1"
-            android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:textAppearance="@style/TextAppearance.Material3.TitleSmall.Emphasized" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/link"
+            android:layout_width="?attr/minTouchTargetSize"
+            android:layout_height="?attr/minTouchTargetSize"
+            android:contentDescription="@string/control_tool_link"
             style="@style/Theme.TouchTool.IconButton"
-            android:layout_marginHorizontal="?attr/defaultPadding"
+            android:layout_marginEnd="?attr/defaultPadding"
             app:icon="@drawable/icon_link" />
 
     </LinearLayout>

@@ -24,6 +24,7 @@ import top.bogey.touch_tool.ui.blueprint.pin.PinRightView;
 import top.bogey.touch_tool.ui.blueprint.pin.PinTopView;
 import top.bogey.touch_tool.ui.blueprint.pin.PinView;
 import top.bogey.touch_tool.utils.DisplayUtil;
+import android.view.View;
 
 @SuppressLint("ViewConstructor")
 public class ExecuteCustomActionCard extends ActionCard {
@@ -108,8 +109,8 @@ public class ExecuteCustomActionCard extends ActionCard {
     public boolean isEmptyPosition(float x, float y) {
         float scale = getScaleX();
 
-        List<MaterialButton> buttons = Arrays.asList(binding.editButton, binding.lockButton, binding.expandButton, binding.copyButton, binding.removeButton, binding.settingButton);
-        for (MaterialButton button : buttons) {
+        List<View> buttons = Arrays.asList(binding.editButton, binding.lockButton, binding.expandButton, binding.copyButton, binding.removeButton, binding.settingButton);
+        for (View button : buttons) {
             PointF pointF = DisplayUtil.getLocationRelativeToView(button, this);
             float px = pointF.x * scale;
             float py = pointF.y * scale;

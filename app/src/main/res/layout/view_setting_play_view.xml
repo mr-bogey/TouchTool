@@ -54,7 +54,7 @@
                         android:layout_margin="?attr/defaultPadding"
                         android:layout_weight="1"
                         android:text="@string/manual_play_group_action"
-                        android:textSize="12sp" />
+                        style="@style/Theme.TouchTool.SectionHeader" />
 
                 </LinearLayout>
                 <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSelect
@@ -132,7 +132,7 @@
                         android:layout_margin="?attr/defaultPadding"
                         android:layout_weight="1"
                         android:text="@string/manual_play_group_display"
-                        android:textSize="12sp" />
+                        style="@style/Theme.TouchTool.SectionHeader" />
 
                 </LinearLayout>
                 <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSelect
@@ -244,6 +244,9 @@
                                     android:padding="?attr/defaultOffset">
 
                                     <com.google.android.material.button.MaterialButton
+                                        android:importantForAccessibility="no"
+                                        android:focusable="false"
+                                        android:clickable="false"
                                         style="?attr/iconButton"
                                         android:layout_height="?attr/smallIconButtonSize"
                                         app:icon="@drawable/icon_keyboard_arrow_up" />
@@ -324,6 +327,9 @@
 
                             <com.google.android.material.button.MaterialButton
                                 android:id="@+id/dragButton"
+                                android:importantForAccessibility="no"
+                                android:focusable="false"
+                                android:clickable="false"
                                 style="?attr/iconButton"
                                 android:textScaleX="0"
                                 app:icon="@drawable/icon_keyboard_arrow_left"
@@ -398,7 +404,7 @@
                         android:layout_margin="?attr/defaultPadding"
                         android:layout_weight="1"
                         android:text="@string/manual_play_group_size"
-                        android:textSize="12sp" />
+                        style="@style/Theme.TouchTool.SectionHeader" />
 
                 </LinearLayout>
                 <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSlider

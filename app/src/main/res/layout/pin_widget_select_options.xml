@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.textfield.TextInputLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/editTextBox"
+    android:layout_width="wrap_content"
+    android:layout_height="?attr/iconButtonSize"
+    android:layout_gravity="center_horizontal"
+    android:clipChildren="false"
+    android:hint="@string/pin_string_select_hint"
+    android:minWidth="108dp"
+    android:translationY="-2dp"
+    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Large">
+
+    <com.google.android.material.textfield.TextInputEditText
+        android:id="@+id/editText"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:inputType="text"
+        android:paddingHorizontal="?attr/defaultPadding"
+        android:paddingVertical="0dp"
+        android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
+
+</com.google.android.material.textfield.TextInputLayout>

@@ -2,56 +2,50 @@
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     style="?attr/materialCardViewFilledStyle"
-    android:layout_width="wrap_content"
+    android:layout_width="232dp"
     android:layout_height="wrap_content"
-    android:maxWidth="240dp"
-    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Large">
+    app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+    app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.ExtraLarge">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:minWidth="128dp"
         android:orientation="vertical"
-        android:paddingHorizontal="?attr/defaultPadding">
+        android:paddingVertical="10dp">
 
-        <FrameLayout
+        <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="?attr/iconButtonSize">
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:paddingStart="20dp"
+            android:paddingEnd="12dp">
 
-            <com.google.android.material.bottomsheet.BottomSheetDragHandleView
-                android:paddingBottom="0dp"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content" />
+            <com.google.android.material.textview.MaterialTextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:accessibilityHeading="true"
+                android:text="@string/preference_setting_manual_play_hide"
+                android:textAppearance="@style/TextAppearance.Material3.TitleMedium.Emphasized"
+                android:textColor="?attr/colorOnSurface" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/closeButton"
                 style="?attr/iconButton"
-                android:layout_gravity="end|center"
+                android:contentDescription="@string/close"
                 app:icon="@drawable/icon_close" />
-        </FrameLayout>
+        </LinearLayout>
 
-        <com.google.android.material.card.MaterialCardView
-            style="?attr/materialCardViewFilledStyle"
+        <ScrollView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="?attr/defaultPadding"
-            app:cardBackgroundColor="?attr/colorSurface"
-            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Large">
+            android:layout_marginTop="4dp">
 
-            <com.google.android.flexbox.FlexboxLayout
+            <LinearLayout
                 android:id="@+id/buttonBox"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center_horizontal"
-                android:layout_margin="?attr/defaultPadding"
-                app:flexDirection="row"
-                app:flexWrap="wrap"
-                app:justifyContent="center">
-
-            </com.google.android.flexbox.FlexboxLayout>
-
-        </com.google.android.material.card.MaterialCardView>
-
+                android:orientation="vertical" />
+        </ScrollView>
     </LinearLayout>
-
 </com.google.android.material.card.MaterialCardView>

@@ -49,6 +49,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/activityButton"
+        android:contentDescription="@string/control_activities"
         style="?attr/iconButtonTonal"
         android:layout_gravity="start|top"
         android:textAppearance="@style/TextAppearance.Material3.BodyMedium"

@@ -1,7 +1,6 @@
 package top.bogey.touch_tool.ui.tool.task_manager;
 
 import android.content.Context;
-import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -17,6 +16,7 @@ import java.util.List;
 import java.util.Set;
 
 import top.bogey.touch_tool.R;
+import top.bogey.touch_tool.databinding.ItemFilterChipBinding;
 import top.bogey.touch_tool.bean.save.TagSaver;
 import top.bogey.touch_tool.bean.save.task.TaskSaver;
 import top.bogey.touch_tool.bean.save.variable.VariableSaver;
@@ -24,7 +24,6 @@ import top.bogey.touch_tool.bean.task.Task;
 import top.bogey.touch_tool.bean.task.Variable;
 import top.bogey.touch_tool.databinding.DialogTaskManagerItemBinding;
 import top.bogey.touch_tool.utils.AppUtil;
-import top.bogey.touch_tool.utils.DisplayUtil;
 
 public class ImportTaskDialogAdapter extends RecyclerView.Adapter<ImportTaskDialogAdapter.ViewHolder> {
     private final List<TaskPackage> taskPackages = new ArrayList<>();
@@ -121,9 +120,6 @@ public class ImportTaskDialogAdapter extends RecyclerView.Adapter<ImportTaskDial
     }
 
     public class ViewHolder extends RecyclerView.ViewHolder {
-        private final static int NORMAL_COLOR = androidx.appcompat.R.attr.colorPrimary;
-        private final static int SPECIAL_COLOR = androidx.appcompat.R.attr.colorError;
-
         private final Context context;
         private final DialogTaskManagerItemBinding binding;
         private TaskPackage taskPackage;
@@ -165,15 +161,11 @@ public class ImportTaskDialogAdapter extends RecyclerView.Adapter<ImportTaskDial
                 savedTask = TaskSaver.getInstance().getTask(aPackage.getTask().getId());
 
                 int usageTimes = taskReference.getTaskUsageTimes(aPackage.getTask());
-                ColorStateList color = ColorStateList.valueOf(DisplayUtil.getAttrColor(context, savedTask == null || usageTimes == 0 ? NORMAL_COLOR : SPECIAL_COLOR));
-                Chip chip = new Chip(context);
+                Chip chip = ItemFilterChipBinding.inflate(LayoutInflater.from(context), binding.referenceBox, false).getRoot();
                 chip.setText(aPackage.getTitle());
-                chip.setCheckable(true);
-                chip.setCheckedIconVisible(true);
+                chip.setActivated(savedTask != null);
                 chip.setChecked(usageTimes > 0);
                 chip.setChipIconResource(R.drawable.icon_assignment);
-                chip.setChipIconTint(color);
-                chip.setTextColor(color);
                 chip.setOnClickListener(v -> {
                     if (usageTimes <= 1) {
                         if (!taskReference.removeTaskPackage(aPackage)) {
@@ -190,16 +182,11 @@ public class ImportTaskDialogAdapter extends RecyclerView.Adapter<ImportTaskDial
             for (Variable var : taskPackage.getVariables()) {
                 Variable variable = VariableSaver.getInstance().getVar(var.getId());
                 int usageTimes = taskReference.getVariableTimes(var);
-                ColorStateList color = ColorStateList.valueOf(DisplayUtil.getAttrColor(context, variable == null || usageTimes == 0 ? NORMAL_COLOR : SPECIAL_COLOR));
-
-                Chip chip = new Chip(context);
+                Chip chip = ItemFilterChipBinding.inflate(LayoutInflater.from(context), binding.referenceBox, false).getRoot();
                 chip.setText(var.getTitle());
-                chip.setCheckable(true);
-                chip.setCheckedIconVisible(true);
+                chip.setActivated(variable != null);
                 chip.setChecked(usageTimes > 0);
                 chip.setChipIconResource(R.drawable.icon_note_stack);
-                chip.setChipIconTint(color);
-                chip.setTextColor(color);
                 chip.setOnClickListener(v -> {
                     if (usageTimes <= 1) {
                         if (usageTimes == 0) {

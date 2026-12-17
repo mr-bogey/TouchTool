@@ -1,0 +1,432 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fitsSystemWindows="true">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolBar"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/actionBarSize"
+            app:navigationIcon="@drawable/menu_arrow_back"
+            app:title="@string/display_setting_title" />
+
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="?attr/defaultPadding">
+
+            <!-- 运行位置 -->
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/Theme.TouchTool.SectionHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginVertical="?attr/defaultPadding"
+                android:accessibilityHeading="true"
+                android:text="@string/display_group_run" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/taskDisplayModeSelect"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/task_setting_display_mode_desc"
+                app:icon="@drawable/icon_mobile"
+                app:rowCorner="top"
+                app:title="@string/task_setting_display_mode" />
+
+            <!-- A1：建屏参数（跟随主屏 / 预设 / 自定义） -->
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSelect
+                android:id="@+id/displayProfileSelect"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:collapsible="true"
+                app:description="@string/display_profile_desc"
+                app:icon="@drawable/icon_mobile"
+                app:options="@array/display_profile"
+                app:rowCorner="middle"
+                app:title="@string/display_profile" />
+
+            <!-- A3：屏生命周期 -->
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSelect
+                android:id="@+id/displayKeepAliveSelect"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:collapsible="true"
+                app:description="@string/display_keep_alive_desc"
+                app:icon="@drawable/icon_undo"
+                app:options="@array/display_keep_alive"
+                app:rowCorner="middle"
+                app:title="@string/display_keep_alive" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displayKeepAliveMinutes"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_keep_alive_minutes_desc"
+                app:icon="@drawable/icon_undo"
+                app:rowCorner="middle"
+                app:title="@string/display_keep_alive_minutes" />
+
+            <!-- 各块虚拟屏状态 -->
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displayPoolStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_pool_empty"
+                app:descriptionAccent="true"
+                app:icon="@drawable/icon_mobile"
+                app:rowCorner="bottom"
+                app:title="@string/display_pool_status" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="?attr/defaultPadding" />
+
+            <!-- 智能接管 -->
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/Theme.TouchTool.SectionHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginVertical="?attr/defaultPadding"
+                android:accessibilityHeading="true"
+                android:text="@string/display_group_takeover" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
+                android:id="@+id/displayAutoMoveBackSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_auto_move_back_desc"
+                app:icon="@drawable/icon_undo"
+                app:rowCorner="top"
+                app:title="@string/display_auto_move_back" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displayAutoMoveDelay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_auto_move_delay_desc"
+                android:visibility="gone"
+                android:layout_marginStart="16dp"
+                app:icon="@drawable/icon_timer"
+                app:rowCorner="middle"
+                app:title="@string/display_auto_move_delay" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
+                android:id="@+id/displaySmallWindowTakeoverSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_small_window_takeover_desc"
+                app:icon="@drawable/icon_mobile"
+                app:rowCorner="middle"
+                app:title="@string/display_small_window_takeover" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displaySmallWindowDelay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_small_window_delay_desc"
+                android:visibility="gone"
+                android:layout_marginStart="16dp"
+                app:icon="@drawable/icon_timer"
+                app:rowCorner="middle"
+                app:title="@string/display_small_window_delay" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displayTakeoverTimeout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_main_takeover_timeout_desc"
+                app:icon="@drawable/icon_mobile"
+                app:rowCorner="bottom"
+                app:title="@string/display_main_takeover_timeout" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="?attr/defaultPadding" />
+
+            <!-- 特权通道 -->
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/Theme.TouchTool.SectionHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginVertical="?attr/defaultPadding"
+                android:accessibilityHeading="true"
+                android:text="@string/display_group_channel" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displaySuperUserStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_super_user_status_desc"
+                app:icon="@drawable/icon_person_check"
+                app:rowCorner="top"
+                app:title="@string/display_super_user_status" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displayCapabilityStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_capability_status_desc"
+                app:icon="@drawable/icon_mobile"
+                app:rowCorner="middle"
+                app:title="@string/display_capability_status" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displayRefreshStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_refresh_status_desc"
+                app:icon="@drawable/icon_undo"
+                app:rowCorner="bottom"
+                app:title="@string/display_refresh_status" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="?attr/defaultPadding" />
+
+            <!-- 画面与建屏 -->
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/Theme.TouchTool.SectionHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginVertical="?attr/defaultPadding"
+                android:accessibilityHeading="true"
+                android:text="@string/display_group_screen" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
+                android:id="@+id/displayPreviewSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/task_setting_display_preview_desc"
+                app:icon="@drawable/icon_mobile"
+                app:rowCorner="top"
+                app:title="@string/task_setting_display_preview" />
+
+            <!-- F3：预览点击穿透 -->
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
+                android:id="@+id/displayPreviewClickThroughSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_preview_click_through_desc"
+                app:icon="@drawable/icon_mobile"
+                app:rowCorner="middle"
+                app:title="@string/display_preview_click_through" />
+
+            <!-- C4：任务录制（JPEG 序列） -->
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
+                android:id="@+id/displayRecordSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_record_desc"
+                app:icon="@drawable/icon_image"
+                app:rowCorner="middle"
+                app:title="@string/display_record" />
+
+            <!-- A6：窗口化 / 嵌入式虚拟屏 -->
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displayWindowMode"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_window_mode_desc"
+                app:icon="@drawable/icon_mobile"
+                app:rowCorner="middle"
+                app:title="@string/display_window_mode" />
+
+            <!-- A4：flags 兼容模式 -->
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSelect
+                android:id="@+id/displayFlagsPresetSelect"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:collapsible="true"
+                app:description="@string/display_flags_preset_desc"
+                app:icon="@drawable/icon_undo"
+                app:options="@array/display_flags_preset"
+                app:rowCorner="middle"
+                app:title="@string/display_flags_preset" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displayFlagsReset"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_flags_reset_desc"
+                app:icon="@drawable/icon_undo"
+                app:rowCorner="middle"
+                app:title="@string/display_flags_reset" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displayActualFlags"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_actual_flags_none"
+                app:icon="@drawable/icon_person_check"
+                app:rowCorner="middle"
+                app:title="@string/display_actual_flags" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displayBuildInfo"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_build_info_desc"
+                app:icon="@drawable/icon_mobile"
+                app:rowCorner="middle"
+                app:title="@string/display_build_info" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displayReleaseAll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_release_all_desc"
+                app:icon="@drawable/icon_delete"
+                app:rowCorner="bottom"
+                app:title="@string/display_release_all" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="?attr/defaultPadding" />
+
+            <!-- E1 挂机保活 -->
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/Theme.TouchTool.SectionHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginVertical="?attr/defaultPadding"
+                android:accessibilityHeading="true"
+                android:text="@string/display_group_keep_alive" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSelect
+                android:id="@+id/displayActivityKeepSelect"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:collapsible="true"
+                app:description="@string/display_activity_keep_desc"
+                app:icon="@drawable/icon_person_check"
+                app:options="@array/display_activity_keep"
+                app:rowCorner="top"
+                app:title="@string/display_activity_keep" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displayActivityKeepInterval"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_activity_keep_interval_desc"
+                app:icon="@drawable/icon_person_check"
+                app:rowCorner="middle"
+                app:title="@string/display_activity_keep_interval" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displayBatteryWhitelist"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_battery_whitelist_desc"
+                app:icon="@drawable/icon_person_check"
+                app:rowCorner="bottom"
+                app:title="@string/display_battery_whitelist" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="?attr/defaultPadding" />
+
+            <!-- 诊断 -->
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/Theme.TouchTool.SectionHeader"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginVertical="?attr/defaultPadding"
+                android:accessibilityHeading="true"
+                android:text="@string/display_group_diagnose" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displayCompatibilityCheck"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/compatibility_check_desc"
+                app:icon="@drawable/icon_person_check"
+                app:rowCorner="top"
+                app:title="@string/compatibility_check" />
+
+            <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+                android:id="@+id/displayExportLog"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="?attr/defaultOffset"
+                android:layout_marginTop="?attr/defaultOffset"
+                app:description="@string/display_export_log_desc"
+                app:icon="@drawable/icon_person_check"
+                app:rowCorner="bottom"
+                app:title="@string/display_export_log" />
+
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

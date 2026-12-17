@@ -1,57 +1,77 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     style="?attr/materialCardViewFilledStyle"
     android:layout_width="wrap_content"
     android:layout_height="wrap_content"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
     android:layout_marginBottom="?attr/defaultOffset">
 
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/cardLayout"
-        style="?attr/materialCardViewFilledStyle"
-        android:layout_width="?attr/iconButtonSize"
-        android:layout_height="?attr/iconButtonSize"
-        app:cardBackgroundColor="?attr/colorSurface"
-        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
-        app:strokeColor="?attr/colorOutline" />
-
-    <com.google.android.material.progressindicator.LinearProgressIndicator
-        android:id="@+id/lineProgress"
-        android:layout_width="?attr/iconButtonSize"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|center_horizontal"
-        android:indeterminate="false"
-        android:visibility="gone"
-        app:indicatorInset="0dp"
-        app:indicatorSize="?attr/iconButtonSize"
-        app:trackCornerRadius="1dp"
-        app:trackThickness="3dp" />
-
-    <com.google.android.material.progressindicator.CircularProgressIndicator
-        android:id="@+id/circleProgress"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:indeterminate="false"
-        app:indeterminateAnimationTypeCircular="advance"
-        app:indicatorInset="0dp"
-        app:indicatorSize="?attr/iconButtonSize"
-        app:trackCornerRadius="1dp"
-        app:trackThickness="3dp" />
-
-    <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/icon"
-        android:layout_width="?attr/halfIconButtonSize"
-        android:layout_height="?attr/halfIconButtonSize"
-        android:layout_gravity="end|bottom"
-        android:tint="?attr/colorPrimary" />
-
+    <!-- 运行态标识（F2/D1/D3）：所在虚拟屏 / 主屏占用继续 / 失败原因 -->
     <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/title"
+        android:id="@+id/displayBadge"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:gravity="center"
-        android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
-        android:textColor="?attr/colorPrimary" />
+        android:layout_gravity="top|center_horizontal"
+        android:background="@drawable/bg_display_badge"
+        android:layout_marginBottom="2dp"
+        android:paddingHorizontal="9dp"
+        android:paddingVertical="4dp"
+        android:textAppearance="@style/TextAppearance.Material3.LabelSmall"
+        android:textColor="?attr/colorOnSecondaryContainer"
+        android:visibility="gone" />
 
-</FrameLayout>
+
+    <FrameLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/cardLayout"
+            style="?attr/materialCardViewFilledStyle"
+            android:layout_width="?attr/iconButtonSize"
+            android:layout_height="?attr/iconButtonSize"
+            app:cardBackgroundColor="?attr/colorSurface"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
+            app:strokeColor="?attr/colorOutline" />
+
+        <com.google.android.material.progressindicator.LinearProgressIndicator
+            android:id="@+id/lineProgress"
+            android:layout_width="?attr/iconButtonSize"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom|center_horizontal"
+            android:indeterminate="false"
+            android:visibility="gone"
+            app:indicatorInset="0dp"
+            app:indicatorSize="?attr/iconButtonSize"
+            app:trackCornerRadius="1dp"
+            app:trackThickness="3dp" />
+
+        <com.google.android.material.progressindicator.CircularProgressIndicator
+            android:id="@+id/circleProgress"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:indeterminate="false"
+            app:indeterminateAnimationTypeCircular="advance"
+            app:indicatorInset="0dp"
+            app:indicatorSize="?attr/iconButtonSize"
+            app:trackCornerRadius="1dp"
+            app:trackThickness="3dp" />
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/icon"
+            android:layout_width="?attr/halfIconButtonSize"
+            android:layout_height="?attr/halfIconButtonSize"
+            android:layout_gravity="end|bottom"
+            android:tint="?attr/colorPrimary" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/title"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.Material3.LabelMedium"
+            android:textColor="?attr/colorPrimary" />
+    </FrameLayout>
+</LinearLayout>

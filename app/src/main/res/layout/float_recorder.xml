@@ -18,26 +18,31 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/widgetButton"
+                android:contentDescription="@string/control_rec_node"
                 style="?attr/iconButton"
                 app:icon="@drawable/icon_widgets" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/textButton"
+                android:contentDescription="@string/control_rec_text"
                 style="?attr/iconButton"
                 app:icon="@drawable/icon_text_fields" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/imageButton"
+                android:contentDescription="@string/control_rec_image"
                 style="?attr/iconButton"
                 app:icon="@drawable/icon_image" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/logButton"
+                android:contentDescription="@string/control_rec_log"
                 style="?attr/iconButton"
                 app:icon="@drawable/icon_draw" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/backKeyButton"
+                android:contentDescription="@string/control_rec_back"
                 style="?attr/iconButton"
                 app:icon="@drawable/icon_undo" />
 
@@ -52,11 +57,13 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/closeButton"
+                android:contentDescription="@string/close"
                 style="?attr/iconButton"
                 app:icon="@drawable/icon_close" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/backButton"
+                android:contentDescription="@string/control_rec_undo"
                 style="?attr/iconButton"
                 android:visibility="gone"
                 app:icon="@drawable/icon_arrow_back" />
@@ -67,6 +74,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/recodeButton"
+                    android:contentDescription="@string/control_rec_start"
                     style="?attr/iconButton"
                     android:checkable="true"
                     app:icon="@drawable/icon_videocam"
@@ -80,13 +88,14 @@
                     android:gravity="center"
                     android:lines="1"
                     android:textColor="?attr/colorOnError"
-                    android:textSize="11sp"
+                    android:textAppearance="@style/TextAppearance.Material3.LabelSmall.Emphasized"
                     android:translationX="-2dp" />
 
             </FrameLayout>
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/nextButton"
+                android:contentDescription="@string/control_rec_redo"
                 style="?attr/iconButton"
                 android:scaleX="-1"
                 android:visibility="gone"
@@ -94,6 +103,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/saveButton"
+                android:contentDescription="@string/save"
                 style="?attr/iconButton"
                 app:icon="@drawable/icon_save" />
 

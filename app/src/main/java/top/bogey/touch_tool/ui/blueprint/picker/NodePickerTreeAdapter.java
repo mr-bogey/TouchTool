@@ -11,6 +11,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 import top.bogey.touch_tool.R;
@@ -72,6 +73,11 @@ public class NodePickerTreeAdapter extends TreeAdapter {
     }
 
     public void searchNodes(String search) {
+        searchNodes(search, null);
+    }
+
+    // 按搜索词与状态过滤器重建树：filter 为空时不加状态限制
+    public void searchNodes(String search, Predicate<NodeInfo> filter) {
         List<TreeNode> treeNodes = new ArrayList<>();
         Pattern pattern = AppUtil.getPattern(search);
         for (NodeInfo root : roots) {
@@ -79,7 +85,7 @@ public class NodePickerTreeAdapter extends TreeAdapter {
             if (pattern == null) {
                 tree = new NormalTreeNode(root);
             } else {
-                tree = createTree(root, pattern);
+                tree = createTree(root, pattern, filter);
                 if (tree != null) tree.setDepth(0);
             }
             if (tree != null) treeNodes.add(tree);
@@ -89,17 +95,17 @@ public class NodePickerTreeAdapter extends TreeAdapter {
         else collapseAll();
     }
 
-    private TreeNode createTree(NodeInfo node, @NonNull Pattern pattern) {
-        boolean found = false;
-        if (node.text != null && pattern.matcher(node.text).find()) found = true;
-        else if (node.desc != null && pattern.matcher(node.desc).find()) found = true;
-        else if (node.id != null && pattern.matcher(node.id).find()) found = true;
-        else if (node.clazz != null && pattern.matcher(node.clazz).find()) found = true;
+    private TreeNode createTree(NodeInfo node, @NonNull Pattern pattern, Predicate<NodeInfo> filter) {
+        boolean found = (filter == null || filter.test(node)) && (
+                (node.text != null && pattern.matcher(node.text).find())
+                || (node.desc != null && pattern.matcher(node.desc).find())
+                || (node.id != null && pattern.matcher(node.id).find())
+                || (node.clazz != null && pattern.matcher(node.clazz).find()));
 
         TreeNode treeNode = new NormalTreeNode(node, Collections.emptyList());
 
         for (NodeInfo child : node.getChildren()) {
-            TreeNode tree = createTree(child, pattern);
+            TreeNode tree = createTree(child, pattern, filter);
             if (tree != null) treeNode.addChild(tree);
         }
 
@@ -168,11 +174,10 @@ public class NodePickerTreeAdapter extends TreeAdapter {
             }
             binding.getRoot().setCardBackgroundColor(color);
 
-            if (nodeInfo.usable && nodeInfo.visible) {
-                color = DisplayUtil.getAttrColor(context, com.google.android.material.R.attr.colorPrimaryVariant);
-            } else {
-                color = DisplayUtil.getAttrColor(context, com.google.android.material.R.attr.colorOnSurface);
-            }
+            int foreground = node == selectedNode ? com.google.android.material.R.attr.colorOnTertiaryContainer
+                    : nodeInfo.usable && nodeInfo.visible ? androidx.appcompat.R.attr.colorPrimary
+                    : com.google.android.material.R.attr.colorOnSurfaceVariant;
+            color = DisplayUtil.getAttrColor(context, foreground);
             binding.titleText.setTextColor(color);
 
             binding.imageView.setImageTintList(ColorStateList.valueOf(color));
@@ -180,6 +185,7 @@ public class NodePickerTreeAdapter extends TreeAdapter {
             binding.imageView.setImageResource(node.isExpanded() ? R.drawable.icon_keyboard_arrow_up : R.drawable.icon_keyboard_arrow_down);
 
             binding.visibleButton.setIconResource(nodeInfo.visible ? R.drawable.icon_visibility : R.drawable.icon_visibility_off);
+            binding.visibleButton.setContentDescription(binding.visibleButton.getContext().getString(nodeInfo.visible ? R.string.control_node_hide : R.string.control_node_show));
             binding.visibleButton.setAlpha(nodeInfo.visible ? 0.3f : 1);
         }
 

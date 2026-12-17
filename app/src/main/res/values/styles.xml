@@ -1,28 +1,192 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.TouchTool.IconButton" parent="Widget.Material3.Button.IconButton">
+    <!-- 纯图标跟随居中内容对齐，按钮宽度变化时由 MaterialButton 平分两侧余量。 -->
+    <style name="Theme.TouchTool.IconButton" parent="Widget.Material3Expressive.Button.IconButton.Standard">
         <item name="android:layout_width">?attr/iconButtonSize</item>
         <item name="android:layout_height">?attr/iconButtonSize</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
         <item name="android:padding">?attr/iconButtonPadding</item>
+        <item name="iconGravity">textStart</item>
     </style>
 
-    <style name="Theme.TouchTool.IconButton.Outlined" parent="Widget.Material3.Button.IconButton.Outlined">
+    <style name="Theme.TouchTool.IconButton.Standard" parent="Widget.Material3Expressive.Button.IconButton.Standard">
         <item name="android:layout_width">?attr/iconButtonSize</item>
         <item name="android:layout_height">?attr/iconButtonSize</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
         <item name="android:padding">?attr/iconButtonPadding</item>
+        <item name="iconGravity">textStart</item>
     </style>
 
-    <style name="Theme.TouchTool.IconButton.Filled" parent="Widget.Material3.Button.IconButton.Filled">
+    <style name="Theme.TouchTool.IconButton.Outlined" parent="Widget.Material3Expressive.Button.IconButton.Outlined">
         <item name="android:layout_width">?attr/iconButtonSize</item>
         <item name="android:layout_height">?attr/iconButtonSize</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
         <item name="android:padding">?attr/iconButtonPadding</item>
+        <item name="iconGravity">textStart</item>
     </style>
 
-    <style name="Theme.TouchTool.IconButton.Tonal" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
+    <!-- 蓝图单选与多选入口共用主色，其他图标按钮沿用各自的状态色。 -->
+    <style name="Theme.TouchTool.PinSelect" parent="Theme.TouchTool.IconButton.Outlined">
+        <item name="android:textColor">?attr/colorPrimary</item>
+        <item name="iconTint">?attr/colorPrimary</item>
+        <item name="strokeColor">@color/blueprint_select_outline</item>
+    </style>
+
+    <style name="Theme.TouchTool.IconButton.Filled" parent="Widget.Material3Expressive.Button.IconButton">
         <item name="android:layout_width">?attr/iconButtonSize</item>
         <item name="android:layout_height">?attr/iconButtonSize</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
         <item name="android:padding">?attr/iconButtonPadding</item>
+        <item name="iconGravity">textStart</item>
     </style>
 
+    <style name="Theme.TouchTool.IconButton.Tonal" parent="Widget.Material3Expressive.Button.IconButton.Tonal">
+        <item name="android:layout_width">?attr/iconButtonSize</item>
+        <item name="android:layout_height">?attr/iconButtonSize</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:padding">?attr/iconButtonPadding</item>
+        <item name="iconGravity">textStart</item>
+    </style>
+
+    <!-- 蓝图/悬浮控件的浮起容器：统一用画布控件底色与轻阴影，避免每个布局各写一套表面色 -->
+    <style name="Theme.TouchTool.FloatingControlBar" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/canvasControlContainer</item>
+        <item name="cardElevation">2dp</item>
+    </style>
+
+    <!-- 蓝图工具栏的普通、禁用和选中图标统一使用主色系。 -->
+    <style name="Theme.TouchTool.BlueprintBarButton" parent="Theme.TouchTool.IconButton">
+        <item name="iconTint">@color/blueprint_bar_icon</item>
+    </style>
+
+    <style name="Theme.TouchTool.BlueprintBarButton.Toggle">
+        <item name="android:checkable">true</item>
+        <item name="backgroundTint">@color/fill_button_background_check</item>
+    </style>
+
+    <!-- 设置页分组标题：Expressive 强调字阶 + 主色，替代原来的 12sp 普通正文 -->
+    <style name="Theme.TouchTool.SectionHeader">
+        <item name="android:textAppearance">@style/TextAppearance.Material3.TitleSmall.Emphasized</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+
+    <!-- 坐标独占数据针脚下方一行，留出圆角，长坐标在卡宽内缩小字号。 -->
+    <style name="Theme.TouchTool.BlueprintPosition" parent="">
+        <item name="android:gravity">end|center_vertical</item>
+        <item name="android:textDirection">ltr</item>
+        <item name="android:paddingStart">12dp</item>
+        <item name="android:paddingEnd">12dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <!-- 初测时坐标不撑宽卡片，定宽复测由 match_parent 使用实际卡宽。 -->
+        <item name="android:maxWidth">120dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">6dp</item>
+        <item name="autoSizeMaxTextSize">11sp</item>
+        <item name="autoSizeStepGranularity">0.5sp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.LabelSmall</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <!-- 任务代码/筛选等工具条 Chip：Chip 在 1.14 没有 Expressive 变体，用现有 MDC 组件统一底色与描边 -->
+    <style name="Theme.TouchTool.Chip.Tool" parent="Widget.Material3.Chip.Assist">
+        <item name="chipBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="chipStrokeColor">?attr/colorOutlineVariant</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.LabelLarge</item>
+    </style>
+
+    <style name="Theme.TouchTool.Chip.Filter" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">?attr/colorSurfaceContainerHigh</item>
+        <item name="chipStrokeColor">?attr/colorOutlineVariant</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.LabelLarge</item>
+    </style>
+
+    <!-- 两个全屏编辑器共用等宽正文、结果和关闭按钮。 -->
+    <style name="Theme.TouchTool.EditorClose" parent="Theme.TouchTool.IconButton.Standard">
+        <item name="android:layout_width">?attr/minTouchTargetSize</item>
+        <item name="android:layout_height">?attr/minTouchTargetSize</item>
+        <item name="android:contentDescription">@string/close</item>
+        <item name="icon">@drawable/icon_close</item>
+        <item name="iconTint">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="TextAppearance.TouchTool.Code" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:fontFamily">monospace</item>
+        <item name="fontFamily">monospace</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
+    </style>
+    <dimen name="blueprint_group_row">48dp</dimen>
+    <dimen name="blueprint_group_width">224dp</dimen>
+    <dimen name="blueprint_group_padding">4dp</dimen>
+
+    <!-- 只覆盖列表行。原生列表继续管理索引、滚动、勾选和确认/取消回调。 -->
+    <style name="ThemeOverlay.TouchTool.ChoiceDialog" parent="ThemeOverlay.Material3Expressive.MaterialAlertDialog">
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.TouchTool.Choice</item>
+    </style>
+
+    <style name="MaterialAlertDialog.TouchTool.Choice" parent="MaterialAlertDialog.Material3Expressive">
+        <item name="listItemLayout">@layout/item_dialog_choice</item>
+        <item name="singleChoiceItemLayout">@layout/item_dialog_single_choice</item>
+        <item name="multiChoiceItemLayout">@layout/item_dialog_multi_choice</item>
+    </style>
+
+    <style name="Theme.TouchTool.DialogChoice" parent="Widget.Material3.TextView.ListItem.LabelText">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:paddingHorizontal">32dp</item>
+        <item name="android:paddingVertical">12dp</item>
+        <item name="android:gravity">start|center_vertical</item>
+        <item name="android:background">@drawable/dialog_choice_background</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.BodyLarge</item>
+        <item name="android:textColor">@color/choice_menu_text</item>
+        <item name="android:drawablePadding">12dp</item>
+    </style>
+
+    <!-- 导入时用 activated 表示本地存在同 ID 的引用，勾选后才显示冲突色。 -->
+    <style name="Theme.TouchTool.Chip.Filter.Dynamic" parent="Theme.TouchTool.Chip.Filter">
+        <item name="android:checkable">true</item>
+        <item name="checkedIconVisible">true</item>
+        <item name="chipBackgroundColor">@color/filter_chip_surface</item>
+        <item name="android:textColor">@color/filter_chip_content</item>
+        <item name="chipIconTint">@color/filter_chip_content</item>
+        <item name="checkedIconTint">@color/filter_chip_content</item>
+    </style>
+
+    <!-- 窗口内的小按钮保留完整点击区域，图标独立控制大小。 -->
+    <dimen name="compact_control_size">32dp</dimen>
+    <style name="Theme.TouchTool.IconButton.Compact" parent="Theme.TouchTool.IconButton.Standard">
+        <item name="android:layout_width">@dimen/compact_control_size</item>
+        <item name="android:layout_height">@dimen/compact_control_size</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconTint">@color/blueprint_bar_icon</item>
+    </style>
+
+    <style name="Theme.TouchTool.IconButton.Compact.Filter">
+        <item name="android:checkable">true</item>
+        <item name="backgroundTint">@color/fill_button_background_check</item>
+        <item name="iconTint">@color/button_container_check</item>
+    </style>
+
+    <style name="Theme.TouchTool.IconButton.Compact.Anchor">
+        <item name="backgroundTint">?attr/colorSurfaceContainerHigh</item>
+        <item name="iconTint">?attr/colorOnSurface</item>
+    </style>
+
+    <style name="Theme.TouchTool.IconButton.CompactDirection" parent="Theme.TouchTool.IconButton.Filled">
+        <item name="android:layout_width">?attr/iconButtonSize</item>
+        <item name="android:layout_height">?attr/iconButtonSize</item>
+        <item name="iconSize">22dp</item>
+    </style>
 </resources>

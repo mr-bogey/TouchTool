@@ -1,6 +1,7 @@
 package top.bogey.touch_tool.bean.other;
 
 import android.graphics.Rect;
+import android.view.Display;
 import android.view.accessibility.AccessibilityNodeInfo;
 
 import androidx.annotation.NonNull;
@@ -12,6 +13,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Queue;
 import java.util.Stack;
+import java.util.function.Predicate;
 import java.util.regex.Pattern;
 
 import top.bogey.touch_tool.MainApplication;
@@ -31,6 +33,12 @@ public class NodeInfo extends SimpleNodeInfo implements ITreeNodeData {
     public boolean visible;
     public Rect area;
 
+    // 自身无 id 时继承的最近祖先 id，仅用于路径与匹配
+    public transient String inheritedId;
+
+    // 控件状态原始标志：从无障碍节点拷贝，供状态过滤器与信息展示使用
+    public boolean clickable, longClickable, editable, checkable, checked, focusable, focused, selected, enabled;
+
 
     public NodeInfo(AccessibilityNodeInfo node) {
         this.node = node;
@@ -48,6 +56,15 @@ public class NodeInfo extends SimpleNodeInfo implements ITreeNodeData {
 
         usable = node.isEnabled() && (node.isClickable() || node.isLongClickable() || node.isEditable());
         visible = node.isVisibleToUser();
+        clickable = node.isClickable();
+        longClickable = node.isLongClickable();
+        editable = node.isEditable();
+        checkable = node.isCheckable();
+        checked = node.isChecked();
+        focusable = node.isFocusable();
+        focused = node.isFocused();
+        selected = node.isSelected();
+        enabled = node.isEnabled();
         area = new Rect();
         node.getBoundsInScreen(area);
 
@@ -69,11 +86,60 @@ public class NodeInfo extends SimpleNodeInfo implements ITreeNodeData {
         usable = savedNodeInfo.usable;
         visible = savedNodeInfo.visible;
         area = savedNodeInfo.area;
+        clickable = savedNodeInfo.clickable;
+        longClickable = savedNodeInfo.longClickable;
+        editable = savedNodeInfo.editable;
+        checkable = savedNodeInfo.checkable;
+        checked = savedNodeInfo.checked;
+        focusable = savedNodeInfo.focusable;
+        focused = savedNodeInfo.focused;
+        selected = savedNodeInfo.selected;
+        enabled = savedNodeInfo.enabled;
 
         for (SavedNodeInfo child : savedNodeInfo.children) {
             NodeInfo nodeInfo = new NodeInfo(child);
             children.add(nodeInfo);
             nodeInfo.parent = this;
+        }
+    }
+
+    // 冻结副本构造：物化子树并断开无障碍引用，只用于展示/命中/匹配
+    private NodeInfo(NodeInfo other) {
+        node = null;
+        clazz = other.clazz;
+        id = other.id;
+        index = other.index;
+        text = other.text;
+        desc = other.desc;
+        usable = other.usable;
+        visible = other.visible;
+        area = new Rect(other.area);
+        clickable = other.clickable;
+        longClickable = other.longClickable;
+        editable = other.editable;
+        checkable = other.checkable;
+        checked = other.checked;
+        focusable = other.focusable;
+        focused = other.focused;
+        selected = other.selected;
+        enabled = other.enabled;
+
+        int childCount = other.node != null ? other.node.getChildCount() : other.getChildren().size();
+        for (int i = 0; i < childCount; i++) {
+            NodeInfo child;
+            if (other.node != null) {
+                // 直接取无障碍子节点，避开惰性缓存与实时子数量不一致
+                AccessibilityNodeInfo childNode = other.node.getChild(i);
+                child = childNode == null ? null : new NodeInfo(childNode);
+            } else {
+                List<NodeInfo> list = other.getChildren();
+                child = i < list.size() ? list.get(i) : null;
+            }
+            if (child == null) continue;
+            NodeInfo childCopy = new NodeInfo(child);
+            childCopy.index = i + 1;
+            childCopy.parent = this;
+            children.add(childCopy);
         }
     }
 
@@ -89,6 +155,28 @@ public class NodeInfo extends SimpleNodeInfo implements ITreeNodeData {
             if (child != null) children.add(child);
         }
         return children;
+    }
+
+    // 物化索引遍历：实时子节点数可能比缓存列表长（遍历期间控件树会变），越界一律当没有子节点，
+    // 避免 getChildCount 与 getChild(i) 错位导致的跳节点/返回兄弟节点
+    public List<NodeInfo> materializedChildren() {
+        int size = Math.min(getChildCount(), children.size());
+        List<NodeInfo> result = new ArrayList<>(size);
+        for (int i = 0; i < size; i++) {
+            NodeInfo child = getChild(i);
+            if (child != null) result.add(child);
+        }
+        return result;
+    }
+
+    // 命中校验：refresh 失败说明控件已从窗口移除，调用方应重新搜索
+    public boolean isStale() {
+        if (node == null) return false;
+        try {
+            return !node.refresh();
+        } catch (Exception e) {
+            return true;
+        }
     }
 
     public List<NodeInfo> getCacheChildren() {
@@ -142,6 +230,25 @@ public class NodeInfo extends SimpleNodeInfo implements ITreeNodeData {
         return parent;
     }
 
+    // 取路径用 id：自身有 id 用自身，否则向上找最近的祖先 id
+    public String getInheritedId() {
+        if (inheritedId == null) {
+            if (id != null && !id.isEmpty()) {
+                inheritedId = id;
+            } else {
+                NodeInfo ancestor = getParent();
+                while (ancestor != null) {
+                    if (ancestor.id != null && !ancestor.id.isEmpty()) {
+                        inheritedId = ancestor.id;
+                        break;
+                    }
+                    ancestor = ancestor.getParent();
+                }
+            }
+        }
+        return inheritedId;
+    }
+
     public NodeInfo findUsableParent() {
         NodeInfo parent = this;
         while (parent != null) {
@@ -152,18 +259,52 @@ public class NodeInfo extends SimpleNodeInfo implements ITreeNodeData {
     }
 
     public static List<NodeInfo> getWindows() {
+        return getWindows(Display.DEFAULT_DISPLAY);
+    }
+
+    // 按屏取窗口根节点：蓝图选择器/预览固定用主屏，任务动作传 runnable.getDisplayId()
+    public static List<NodeInfo> getWindows(int displayId) {
         List<NodeInfo> rootNodes = new ArrayList<>();
-        for (AccessibilityNodeInfo window : AppUtil.getWindows(MainApplication.getInstance().getService())) {
+        for (AccessibilityNodeInfo window : AppUtil.getWindows(MainApplication.getInstance().getService(), displayId)) {
             rootNodes.add(new NodeInfo(window));
         }
         return rootNodes;
     }
 
+    // 物化整棵树为冻结副本（不引用无障碍节点），供选择/展示使用
+    public NodeInfo snapshot() {
+        return new NodeInfo(this);
+    }
+
+    public static List<NodeInfo> snapshotWindows() {
+        return snapshotWindows(Display.DEFAULT_DISPLAY);
+    }
+
+    // 按屏物化整棵树，供读取当前屏快照的动作使用
+    public static List<NodeInfo> snapshotWindows(int displayId) {
+        List<NodeInfo> roots = new ArrayList<>();
+        for (AccessibilityNodeInfo window : AppUtil.getWindows(MainApplication.getInstance().getService(), displayId)) {
+            roots.add(new NodeInfo(window).snapshot());
+        }
+        return roots;
+    }
+
     public static NodeInfo getActiveWindow() {
+        return getActiveWindow(Display.DEFAULT_DISPLAY);
+    }
+
+    // 按屏取活动窗口：主屏用 getRootInActiveWindow，副屏从该屏窗口里挑激活/最上层 App 窗口
+    public static NodeInfo getActiveWindow(int displayId) {
         MainAccessibilityService service = MainApplication.getInstance().getService();
         if (service == null || !service.isEnabled()) return null;
-        AccessibilityNodeInfo window = service.getRootInActiveWindow();
+        AccessibilityNodeInfo window = AppUtil.getActiveWindow(service, displayId);
         return window == null ? null : new NodeInfo(window);
+    }
+
+    // 路径段 id 允许命中节点的继承 id（针对无 id 节点），不动共享基类
+    private boolean matchNodeIdOrInherited(SimpleNodeInfo target, NodeInfo candidate) {
+        if (target.matchNodeId(candidate)) return true;
+        return target.id != null && Objects.equals(target.id, candidate.getInheritedId());
     }
 
     public NodeInfo findChild(SimpleNodeInfo nodeInfo, boolean fullPath) {
@@ -171,7 +312,7 @@ public class NodeInfo extends SimpleNodeInfo implements ITreeNodeData {
         if (nodeInfo.index > 0 && nodeInfo.index <= getChildCount()) {
             NodeInfo child = getChild(nodeInfo.index - 1);
             if (child != null) {
-                if (nodeInfo.matchNodeClass(child) && nodeInfo.matchNodeId(child)) return child;
+                if (nodeInfo.matchNodeClass(child) && matchNodeIdOrInherited(nodeInfo, child)) return child;
             }
         }
 
@@ -182,7 +323,7 @@ public class NodeInfo extends SimpleNodeInfo implements ITreeNodeData {
         for (int i = 0; i < getChildCount(); i++) {
             NodeInfo child = getChild(i);
             if (child != null) {
-                if (nodeInfo.matchNodeClass(child) && nodeInfo.matchNodeId(child)) return child;
+                if (nodeInfo.matchNodeClass(child) && matchNodeIdOrInherited(nodeInfo, child)) return child;
             }
         }
 
@@ -244,6 +385,29 @@ public class NodeInfo extends SimpleNodeInfo implements ITreeNodeData {
             if (!node.visible) continue;
 
             if (node.usable || !justUsable) {
+                nodes.add(node);
+            }
+
+            for (NodeInfo child : node.getChildren()) {
+                if (area.contains(child.area) || Rect.intersects(area, child.area)) {
+                    queue.add(child);
+                }
+            }
+        }
+        return nodes;
+    }
+
+    // 按状态过滤器收集命中节点：在现有逻辑上叠加一层过滤，供选择器使用
+    public List<NodeInfo> findChildren(Rect area, boolean justUsable, Predicate<NodeInfo> filter) {
+        List<NodeInfo> nodes = new ArrayList<>();
+        Queue<NodeInfo> queue = new LinkedList<>();
+        if (area.contains(this.area) || Rect.intersects(area, this.area)) queue.add(this);
+        while (!queue.isEmpty()) {
+            NodeInfo node = queue.poll();
+            if (node == null) continue;
+            if (!node.visible) continue;
+
+            if ((node.usable || !justUsable) && (filter == null || filter.test(node))) {
                 nodes.add(node);
             }
 
@@ -438,6 +602,16 @@ public class NodeInfo extends SimpleNodeInfo implements ITreeNodeData {
         StringBuilder builder = new StringBuilder();
         builder.append(clazz);
         if (id != null && !id.isEmpty()) builder.append("[id=").append(id).append("]");
+        builder.append("[").append(index).append("]");
+        return builder.toString();
+    }
+
+    // 生成节点路径行：与 getPath 一致，但 id 缺失时回退到继承 id，提升跨刷新匹配成功率
+    public String toPathString() {
+        StringBuilder builder = new StringBuilder();
+        builder.append(clazz);
+        String pathId = getInheritedId();
+        if (pathId != null && !pathId.isEmpty()) builder.append("[id=").append(pathId).append("]");
         builder.append("[").append(index).append("]");
         return builder.toString();
     }

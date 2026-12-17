@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:minHeight="?attr/iconButtonSize">
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/field"
+        style="@style/Theme.TouchTool.PinSelect"
+        android:layout_width="wrap_content"
+        android:layout_height="?attr/iconButtonSize"
+        android:ellipsize="end"
+        android:maxLines="2"
+        android:maxWidth="240dp"
+        android:minWidth="?attr/iconButtonSize"
+        android:paddingHorizontal="?attr/defaultPadding"
+        android:paddingVertical="?attr/iconButtonPadding"
+        android:textAppearance="@style/TextAppearance.Material3.BodySmall"
+        app:icon="@drawable/icon_keyboard_arrow_down"
+        app:iconGravity="textEnd"
+        app:iconPadding="?attr/defaultOffset" />
+
+</LinearLayout>

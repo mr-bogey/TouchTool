@@ -32,6 +32,7 @@ public class PinWidgetValueArea extends PinWidget<PinValueArea> {
         binding.highEdit.setText(String.valueOf(pinBase.getMax()));
         locked = pinBase.getMin() == pinBase.getMax();
         binding.lockButton.setChecked(locked);
+        binding.lockButton.setContentDescription(getContext().getString(locked ? R.string.control_range_unlock : R.string.control_range_lock));
         binding.lockButton.setIconResource(locked ? R.drawable.icon_lock : R.drawable.icon_lock_open);
         binding.highEdit.setEnabled(!locked);
 
@@ -60,6 +61,7 @@ public class PinWidgetValueArea extends PinWidget<PinValueArea> {
             binding.highEdit.setEnabled(!locked);
             binding.highEdit.setText(binding.lowEdit.getText());
             binding.lockButton.setChecked(locked);
+            binding.lockButton.setContentDescription(getContext().getString(locked ? R.string.control_range_unlock : R.string.control_range_lock));
             binding.lockButton.setIconResource(locked ? R.drawable.icon_lock : R.drawable.icon_lock_open);
         });
     }

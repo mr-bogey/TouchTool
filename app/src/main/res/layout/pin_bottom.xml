@@ -8,26 +8,13 @@
     android:minWidth="?attr/minTouchTargetSize"
     android:orientation="vertical">
 
-    <com.google.android.material.button.MaterialButtonGroup
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:spacing="0dp"
-        app:buttonSizeChange="@null">
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/removeButton"
-            style="?attr/iconButtonOutlined"
-            app:icon="@drawable/icon_remove"
-            app:iconTint="?attr/colorOutline" />
+        <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/removeButton" android:contentDescription="@string/control_pin_remove" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_remove" app:tint="?attr/colorOutline" app:bpOutlined="true" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/dragButton"
-            style="?attr/iconButton"
-            android:visibility="gone"
-            app:icon="@drawable/icon_drag_pan" />
+        <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/dragButton" android:importantForAccessibility="no" android:focusable="false" android:clickable="false" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_drag_pan" android:visibility="gone" />
 
-    </com.google.android.material.button.MaterialButtonGroup>
+    </LinearLayout>
 
     <FrameLayout
         android:id="@+id/pinBox"

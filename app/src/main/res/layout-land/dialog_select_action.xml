@@ -72,7 +72,7 @@
                 android:clipToPadding="false"
                 android:paddingBottom="96dp"
                 android:scrollbars="none"
-                app:layoutManager="androidx.recyclerview.widget.StaggeredGridLayoutManager"
+                app:layoutManager="top.bogey.touch_tool.utils.ui.SafeStaggeredGridLayoutManager"
                 app:spanCount="4"
                 tools:listitem="@layout/dialog_select_action_normal_item" />
 
@@ -91,6 +91,7 @@
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/pasteButton"
+            android:contentDescription="@string/control_paste_item"
             style="?attr/floatingActionButtonSmallStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -101,6 +102,7 @@
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/searchButton"
+            android:contentDescription="@string/control_search_toggle"
             style="?attr/floatingActionButtonSmallStyle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -111,6 +113,7 @@
 
         <com.google.android.material.floatingactionbutton.FloatingActionButton
             android:id="@+id/addButton"
+            android:contentDescription="@string/control_add_item"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="bottom|end"

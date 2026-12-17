@@ -19,10 +19,16 @@ public abstract class Identity implements Copyable {
     }
 
     public Identity(JsonObject jsonObject) {
-        uid = GsonUtil.getAsString(jsonObject, "uid", UUID.randomUUID().toString());
-        id = GsonUtil.getAsString(jsonObject, "id", UUID.randomUUID().toString());
+        uid = readIdentity(jsonObject, "uid");
+        id = readIdentity(jsonObject, "id");
         title = GsonUtil.getAsString(jsonObject, "title", "");
         description = GsonUtil.getAsString(jsonObject, "description", "");
+    }
+
+    // 所有存档对象共用相同的缺省规则，只有字段缺失或解析失败才生成标识。
+    private static String readIdentity(JsonObject jsonObject, String key) {
+        String value = GsonUtil.getAsString(jsonObject, key, null);
+        return value == null ? UUID.randomUUID().toString() : value;
     }
 
     public String getUid() {

@@ -190,7 +190,10 @@ public class CaptureService extends Service {
         }
     }
 
-    private static Bitmap rgba8888ImageToBitmap(Image image) {
+    // 复用行压紧缓冲：1080p 一帧约 8MB，避免每次截图都分配
+    private byte[] packedFrame;
+
+    private Bitmap rgba8888ImageToBitmap(Image image) {
         if (image.getFormat() != PixelFormat.RGBA_8888) {
             throw new IllegalArgumentException("Image format must be RGBA_8888");
         }
@@ -199,35 +202,35 @@ public class CaptureService extends Service {
         ByteBuffer buffer = plane.getBuffer();
         int width = image.getWidth();
         int height = image.getHeight();
-        int pixelStride = plane.getPixelStride(); // 通常为 4（RGBA=4字节）
+        int pixelStride = plane.getPixelStride(); // RGBA_8888 为 4
         int rowStride = plane.getRowStride();     // 每行的字节数（可能包含 padding）
 
-        // 创建 Bitmap（ARGB_8888 格式）
-        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
-
-        // 检查是否有行填充（rowStride != width * pixelStride）
-        if (rowStride == width * pixelStride) {
-            // 无填充：直接复制整个缓冲区
-            bitmap.copyPixelsFromBuffer(buffer);
-        } else {
-            // 有填充：逐行复制，跳过填充字节
-            byte[] rowData = new byte[rowStride];
-            int[] pixels = new int[width];
-            buffer.rewind();
-
-            for (int y = 0; y < height; y++) {
-                buffer.get(rowData);
-                for (int x = 0; x < width; x++) {
-                    int r = rowData[x * pixelStride] & 0xFF;     // R
-                    int g = rowData[x * pixelStride + 1] & 0xFF; // G
-                    int b = rowData[x * pixelStride + 2] & 0xFF; // B
-                    int a = rowData[x * pixelStride + 3] & 0xFF; // A
-                    pixels[x] = (a << 24) | (r << 16) | (g << 8) | b; // ARGB
-                }
-                bitmap.setPixels(pixels, 0, width, 0, y, width, 1);
-            }
+        if (pixelStride != 4) {
+            // 行压紧依赖 4 字节/像素；非 4 时按失败处理，避免把错位数据画成花屏
+            android.util.Log.e("CaptureService", "RGBA_8888 pixelStride=" + pixelStride);
+            return null;
         }
 
+        int rowBytes = width * pixelStride;
+        Bitmap bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888);
+        if (rowStride == rowBytes) {
+            // 无行填充：整块直接拷进位图
+            buffer.rewind();
+            bitmap.copyPixelsFromBuffer(buffer);
+            return bitmap;
+        }
+
+        // 有行填充：按行整块搬运去掉 padding，再一次性拷进位图（比逐像素 setPixels 快一个数量级）
+        int need = rowBytes * height;
+        if (packedFrame == null || packedFrame.length < need) {
+            packedFrame = new byte[need];
+        }
+        buffer.rewind();
+        if (RgbaImagePacker.pack(buffer, width, height, pixelStride, rowStride, packedFrame) != need) {
+            bitmap.recycle();
+            return null;
+        }
+        bitmap.copyPixelsFromBuffer(ByteBuffer.wrap(packedFrame, 0, need));
         return bitmap;
     }
 }

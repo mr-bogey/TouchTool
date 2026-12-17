@@ -30,7 +30,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="?attr/defaultPadding"
-        app:layoutManager="androidx.recyclerview.widget.StaggeredGridLayoutManager"
+        app:layoutManager="top.bogey.touch_tool.utils.ui.SafeStaggeredGridLayoutManager"
         tools:listitem="@layout/dialog_select_activity_item" />
 
 </LinearLayout>

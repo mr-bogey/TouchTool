@@ -76,6 +76,11 @@ public class ExecuteTaskAction extends Action implements DynamicPinsAction, Sync
         Task task = getTask(runnable.getTask());
         if (task == null) return;
 
+        task.execute(runnable, this, pin, arguments(runnable, task));
+    }
+
+    // 只处理参数同步和按需取值，下一执行入口由选定的调度器负责。
+    public Map<String, PinObject> arguments(TaskRunnable runnable, Task task) {
         if (!synced) {
             synced = true;
             sync(runnable.getTask(), task);
@@ -89,7 +94,7 @@ public class ExecuteTaskAction extends Action implements DynamicPinsAction, Sync
             }
         }
 
-        task.execute(runnable, this, pin, params);
+        return params;
     }
 
     @Override

@@ -1,0 +1,14 @@
+[workspace]
+resolver = "2"
+members = ["touch-data", "touch-compiler", "touch-runtime", "touch-bench", "touch-bridge", "touch-core"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[profile.release]
+debug = 1
+lto = "thin"
+codegen-units = 1
+panic = "unwind"

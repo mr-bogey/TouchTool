@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="task_copy_start">正在后台复制任务…</string>
+    <string name="task_copy_result">已复制 %1$d/%2$d 个任务</string>
+</resources>

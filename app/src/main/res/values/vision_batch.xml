@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="find_image_batch_action">批量识别图片</string>
+    <string name="find_image_batch_action_desc">在同一帧按顺序查找多张目标图片，每张取最佳匹配</string>
+    <string name="vision_targets">目标列表</string>
+    <string name="vision_indices">目标下标</string>
+    <string name="vision_scores">相似度列表</string>
+    <string name="vision_regions">区域列表</string>
+    <string name="vision_policy">结果选择</string>
+    <string-array name="vision_policies">
+        <item>逐张返回</item>
+        <item>首个命中</item>
+        <item>全部命中</item>
+        <item>全局最佳</item>
+    </string-array>
+    <string name="vision_engine">识图引擎</string>
+    <string-array name="vision_engines">
+        <item>TouchVision</item>
+        <item>OpenCV 对照</item>
+    </string-array>
+    <string name="vision_low_power">限制自研算子单线程</string>
+    <string name="vision_bench">同帧测速</string>
+    <string name="vision_stop">停止测速</string>
+    <string-array name="vision_runs">
+        <item>同帧对比两种引擎</item>
+        <item>同帧连续 10 次</item>
+        <item>同帧连续 100 次</item>
+        <item>同帧连续 1000 次</item>
+    </string-array>
+</resources>

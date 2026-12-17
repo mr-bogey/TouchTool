@@ -3,16 +3,21 @@ package top.bogey.touch_tool.bean.task;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.HashMap;
+
+import top.bogey.touch_tool.service.RuntimeBindings;
 
 public class VariableManager implements IVariableManager {
     private transient Task parent;
     private final List<Variable> vars = new ArrayList<>();
+    private transient volatile HashMap<String, Variable> byId;
 
     public VariableManager(Task parent) {
         this.parent = parent;
     }
 
     public void setParent(Task parent) {
+        byId = null;
         this.parent = parent;
         for (Variable var : vars) {
             var.setParent(parent);
@@ -20,6 +25,7 @@ public class VariableManager implements IVariableManager {
     }
 
     public void setNewParent(Task parent) {
+        byId = null;
         this.parent = parent;
         List<Variable> list = new ArrayList<>(vars);
         vars.clear();
@@ -32,9 +38,10 @@ public class VariableManager implements IVariableManager {
 
     @Override
     public boolean addVariable(Variable variable) {
-        Variable var = getVariable(variable.getId());
+        Variable var = findLocal(variable.getId());
         if (var != null) return false;
         vars.add(variable);
+        byId = null;
         variable.setParent(parent);
         return true;
     }
@@ -44,11 +51,25 @@ public class VariableManager implements IVariableManager {
         Variable var = getVariable(id);
         if (var == null) return;
         vars.remove(var);
+        byId = null;
     }
 
     @Override
     public Variable getVariable(String id) {
-        for (Variable var : vars) {
+        if (!RuntimeBindings.JAVA_RUNTIME_INDEX || vars.size() < 16) return findLocal(id);
+        HashMap<String, Variable> local = byId;
+        if (local == null) {
+            local = new HashMap<>();
+            for (Variable var : vars) local.putIfAbsent(var.getId(), var);
+            byId = local;
+        }
+        return local.get(id);
+    }
+
+    // 索引仅限本层。父作用域仍逐层查找，全局变量保留 VariableSaver 的实时查询。
+    private Variable findLocal(String id) {
+        for (int i = 0; i < vars.size(); i++) {
+            Variable var = vars.get(i);
             if (Objects.equals(var.getId(), id)) {
                 return var;
             }

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:minWidth="188dp"
+    app:cardBackgroundColor="?attr/colorSurfaceContainerHigh"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="6dp">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingVertical="?attr/defaultPadding">
+
+        <LinearLayout
+            android:id="@+id/rowImport"
+            style="@style/Theme.TouchTool.PopupMenuRow">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                style="@style/Theme.TouchTool.PopupMenuIcon"
+                android:importantForAccessibility="no"
+                android:src="@drawable/icon_download" />
+
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/Theme.TouchTool.PopupMenuText"
+                android:text="@string/task_import" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/rowShortcut"
+            style="@style/Theme.TouchTool.PopupMenuRow">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                style="@style/Theme.TouchTool.PopupMenuIcon"
+                android:importantForAccessibility="no"
+                android:src="@drawable/icon_touch_app" />
+
+            <com.google.android.material.textview.MaterialTextView
+                style="@style/Theme.TouchTool.PopupMenuText"
+                android:text="@string/make_shortcut" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+</com.google.android.material.card.MaterialCardView>

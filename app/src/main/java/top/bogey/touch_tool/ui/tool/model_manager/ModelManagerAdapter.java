@@ -5,6 +5,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
@@ -17,6 +18,8 @@ import java.util.List;
 import top.bogey.touch_tool.R;
 import top.bogey.touch_tool.bean.save.model.LiteRTModel;
 import top.bogey.touch_tool.bean.save.model.ModelSaver;
+import top.bogey.touch_tool.bean.save.model.OcrModel;
+import top.bogey.touch_tool.bean.save.model.OcrModelConfig;
 import top.bogey.touch_tool.bean.save.model.YoloModel;
 import top.bogey.touch_tool.databinding.ViewToolModelManagerItemBinding;
 import top.bogey.touch_tool.utils.AppUtil;
@@ -52,6 +55,17 @@ public class ModelManagerAdapter extends RecyclerView.Adapter<ModelManagerAdapte
         private final ViewToolModelManagerItemBinding binding;
         private final Handler handler;
         private boolean delete;
+        private final Runnable resetDelete = this::resetDelete;
+
+        // 当前模型改变或确认超时后恢复按钮状态。
+        private void resetDelete() {
+            if (!delete) return;
+            handler.removeCallbacks(resetDelete);
+            delete = false;
+            binding.delete.setChecked(false);
+            binding.delete.setContentDescription(context.getString(R.string.control_model_delete));
+        }
+
         private LiteRTModel model;
 
         public ViewHolder(ViewToolModelManagerItemBinding binding) {
@@ -69,10 +83,8 @@ public class ModelManagerAdapter extends RecyclerView.Adapter<ModelManagerAdapte
                 } else {
                     delete = true;
                     binding.delete.setChecked(true);
-                    handler.postDelayed(() -> {
-                        delete = false;
-                        binding.delete.setChecked(false);
-                    }, 2000);
+                    binding.delete.setContentDescription(context.getString(R.string.control_confirm_delete));
+                    handler.postDelayed(resetDelete, 2000);
                 }
             });
 
@@ -86,11 +98,27 @@ public class ModelManagerAdapter extends RecyclerView.Adapter<ModelManagerAdapte
                             .setItems(labelsArray, (dialog, which) -> AppUtil.copyToClipboard(context, labels.get(which)))
                             .setTitle(R.string.model_manager_model_labels)
                             .show();
+                } else if (model instanceof OcrModel ocrModel && ocrModel.getDetConfig() != null) {
+                    // OCR 模型的检测参数：阈值、框置信度、外扩比例
+                    OcrModelConfig config = ocrModel.getDetConfig();
+                    OcrParamsDialog dialog = new OcrParamsDialog(context, config);
+                    new MaterialAlertDialogBuilder(context)
+                            .setTitle(R.string.ocr_params_title)
+                            .setView(dialog)
+                            .setNegativeButton(R.string.cancel, null)
+                            .setPositiveButton(R.string.enter, (d, which) -> {
+                                if (dialog.applyTo(config)) {
+                                    modelSaver.saveModel(ocrModel);
+                                    Toast.makeText(context, R.string.ocr_params_saved, Toast.LENGTH_SHORT).show();
+                                }
+                            })
+                            .show();
                 }
             });
         }
 
         public void refresh(LiteRTModel modelInfo) {
+            if (model != modelInfo) resetDelete();
             this.model = modelInfo;
 
             binding.name.setText(modelInfo.getName());

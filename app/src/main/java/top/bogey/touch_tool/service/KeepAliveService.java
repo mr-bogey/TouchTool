@@ -13,10 +13,11 @@ import androidx.annotation.Nullable;
 import androidx.core.app.NotificationCompat;
 
 import top.bogey.touch_tool.R;
+import top.bogey.touch_tool.bean.save.setting.SettingSaver;
 import top.bogey.touch_tool.service.capture.CaptureService;
 
 public class KeepAliveService extends Service {
-    private final static int NOTIFICATION_ID = (int) (Math.random() * Integer.MAX_VALUE);
+    private static final int NOTIFICATION_ID = 10001;
 
     @Nullable
     @Override
@@ -24,10 +25,16 @@ public class KeepAliveService extends Service {
         return null;
     }
 
+    // 只在用户选择前台服务时请求系统重建，重建时 intent 可以为空。
     @Override
-    public void onCreate() {
-        super.onCreate();
+    public int onStartCommand(@Nullable Intent intent, int flags, int startId) {
+        if (!SettingSaver.APP_KEEP_ALIVE_SERVICE.get()) {
+            stopSelf(startId);
+            return START_NOT_STICKY;
+        }
         createNotification();
+        A11yServiceController.scheduleRestart(this);
+        return START_STICKY;
     }
 
     @Override
@@ -38,6 +45,7 @@ public class KeepAliveService extends Service {
         notificationManager.cancel(NOTIFICATION_ID);
     }
 
+    // 进程重建后沿用同一条前台通知。
     private void createNotification() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationManager notificationManager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
@@ -48,9 +56,14 @@ public class KeepAliveService extends Service {
                 runningChannel.setDescription(getString(R.string.app_setting_forge_service_channel_desc));
                 notificationManager.createNotificationChannel(runningChannel);
             }
-
-            Notification foregroundNotification = new NotificationCompat.Builder(this, CaptureService.FOREGROUND_NOTIFICATION_CHANNEL).build();
-            startForeground(NOTIFICATION_ID, foregroundNotification);
         }
+        Notification foregroundNotification = new NotificationCompat.Builder(this, CaptureService.FOREGROUND_NOTIFICATION_CHANNEL)
+                .setSmallIcon(R.drawable.icon_touch_app)
+                .setContentTitle(getString(R.string.app_name))
+                .setContentText(getString(R.string.app_setting_forge_service))
+                .setOnlyAlertOnce(true)
+                .setOngoing(true)
+                .build();
+        startForeground(NOTIFICATION_ID, foregroundNotification);
     }
 }

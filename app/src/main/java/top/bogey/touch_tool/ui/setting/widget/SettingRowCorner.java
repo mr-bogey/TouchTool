@@ -3,6 +3,7 @@ package top.bogey.touch_tool.ui.setting.widget;
 import android.content.Context;
 import android.content.res.TypedArray;
 import android.util.AttributeSet;
+import android.view.ViewGroup;
 
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.shape.ShapeAppearanceModel;
@@ -32,7 +33,26 @@ public class SettingRowCorner {
             }
         }
 
-        float density = context.getResources().getDisplayMetrics().density;
+        apply(card, corner);
+    }
+
+    // 动态生成的设置项按最终行数套用和 XML 分组相同的首尾圆角。
+    public static void applyGroup(ViewGroup rows) {
+        int count = rows.getChildCount();
+        int gap = Math.round(4 * rows.getResources().getDisplayMetrics().density);
+        for (int i = 0; i < count; i++) {
+            if (rows.getChildAt(i) instanceof MaterialCardView card) {
+                if (card.getLayoutParams() instanceof ViewGroup.MarginLayoutParams params) {
+                    params.topMargin = i == 0 ? 0 : gap;
+                    card.setLayoutParams(params);
+                }
+                apply(card, count == 1 ? 3 : i == 0 ? 0 : i == count - 1 ? 2 : 1);
+            }
+        }
+    }
+
+    private static void apply(MaterialCardView card, int corner) {
+        float density = card.getResources().getDisplayMetrics().density;
         float large = LARGE_SIZE * density;
         float small = SMALL_SIZE * density;
 

@@ -9,6 +9,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/expandButton"
+        android:contentDescription="@string/control_collapse_window"
         style="?iconButton"
         android:layout_marginStart="?attr/defaultPadding"
         app:icon="@drawable/icon_zoom_in_map" />
@@ -37,6 +38,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/closeButton"
+                    android:contentDescription="@string/close"
                     style="?iconButton"
                     android:layout_gravity="end|center"
                     app:icon="@drawable/icon_close" />

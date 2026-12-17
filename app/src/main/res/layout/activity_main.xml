@@ -11,14 +11,42 @@
         android:orientation="vertical"
         app:layout_behavior="@string/appbar_scrolling_view_behavior">
 
-        <androidx.fragment.app.FragmentContainerView
-            android:id="@+id/conView"
-            android:name="androidx.navigation.fragment.NavHostFragment"
+        <FrameLayout
+            android:id="@+id/pageBox"
             android:layout_width="match_parent"
             android:layout_height="0dp"
-            android:layout_weight="1"
-            app:defaultNavHost="true"
-            app:navGraph="@navigation/nav_main" />
+            android:layout_weight="1">
+
+            <!-- 三个 Tab 页常驻在这里：切页只做 show/hide，不再销毁重建 -->
+            <FrameLayout
+                android:id="@+id/tabBox"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <!-- 二级页（蓝图、虚拟屏、模型管理）的导航宿主，起始目的地是无界面的 HomeFragment -->
+            <androidx.fragment.app.FragmentContainerView
+                android:id="@+id/conView"
+                android:name="androidx.navigation.fragment.NavHostFragment"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                app:defaultNavHost="true"
+                app:navGraph="@navigation/nav_main" />
+
+            <!-- 首次进入某个 Tab 时的一帧占位：先把标题栏画出来，页面建好再滑入 -->
+            <LinearLayout
+                android:id="@+id/tabSkeleton"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:background="?attr/colorSurface"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.google.android.material.appbar.MaterialToolbar
+                    android:id="@+id/tabSkeletonBar"
+                    android:layout_width="match_parent"
+                    android:layout_height="?attr/actionBarSize" />
+            </LinearLayout>
+        </FrameLayout>
 
         <com.google.android.material.bottomnavigation.BottomNavigationView
             android:id="@+id/menuView"

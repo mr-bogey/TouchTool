@@ -2,7 +2,6 @@ package top.bogey.touch_tool.ui.blueprint.selecter.select_app;
 
 import android.content.Context;
 import android.content.pm.PackageManager;
-import android.content.res.ColorStateList;
 import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.ViewGroup;
@@ -136,18 +135,24 @@ public class SelectActivityDialogAdapter extends RecyclerView.Adapter<SelectActi
                 binding.icon.setImageDrawable(null);
             }
 
+            // 标签的前景与容器成对取色，深色和动态配色下保持可读。
+            int background;
+            int foreground;
             if (info.isLauncher()) {
                 binding.tips.setText(R.string.select_app_activity_launcher);
-                binding.tipsBg.setCardBackgroundColor(ColorStateList.valueOf(DisplayUtil.getAttrColor(context, com.google.android.material.R.attr.colorPrimaryVariant)));
+                background = com.google.android.material.R.attr.colorPrimaryContainer;
+                foreground = com.google.android.material.R.attr.colorOnPrimaryContainer;
+            } else if (info.activityInfo() == null || info.activityInfo().exported) {
+                binding.tips.setText(R.string.select_app_activity_exported);
+                background = com.google.android.material.R.attr.colorTertiaryContainer;
+                foreground = com.google.android.material.R.attr.colorOnTertiaryContainer;
             } else {
-                if (info.activityInfo() == null || info.activityInfo().exported) {
-                    binding.tips.setText(R.string.select_app_activity_exported);
-                    binding.tipsBg.setCardBackgroundColor(ColorStateList.valueOf(DisplayUtil.getAttrColor(context, com.google.android.material.R.attr.colorTertiary)));
-                } else {
-                    binding.tips.setText(R.string.select_app_activity_not_exported);
-                    binding.tipsBg.setCardBackgroundColor(ColorStateList.valueOf(DisplayUtil.getAttrColor(context, com.google.android.material.R.attr.colorOutline)));
-                }
+                binding.tips.setText(R.string.select_app_activity_not_exported);
+                background = com.google.android.material.R.attr.colorSurfaceContainerHighest;
+                foreground = com.google.android.material.R.attr.colorOnSurfaceVariant;
             }
+            binding.tipsBg.setCardBackgroundColor(DisplayUtil.getAttrColor(context, background));
+            binding.tips.setTextColor(DisplayUtil.getAttrColor(context, foreground));
 
             binding.getRoot().setChecked(isSelectedActivity(info.name()));
         }

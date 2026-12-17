@@ -8,13 +8,17 @@ import java.lang.reflect.Constructor;
 
 import top.bogey.touch_tool.MainApplication;
 import top.bogey.touch_tool.R;
+import top.bogey.touch_tool.bean.action.app.CastAppAction;
 import top.bogey.touch_tool.bean.action.app.CheckInAppAction;
 import top.bogey.touch_tool.bean.action.app.GetCurrentAppAction;
+import top.bogey.touch_tool.bean.action.app.HomeTakeoverAction;
+import top.bogey.touch_tool.bean.action.app.MoveAppDisplayAction;
 import top.bogey.touch_tool.bean.action.app.OpenAppAction;
 import top.bogey.touch_tool.bean.action.app.OpenShortcutAction;
 import top.bogey.touch_tool.bean.action.app.OpenUriSchemeAction;
 import top.bogey.touch_tool.bean.action.app.StringToAppAction;
 import top.bogey.touch_tool.bean.action.app.WaitInAppAction;
+import top.bogey.touch_tool.bean.action.app.WaitFreeformAction;
 import top.bogey.touch_tool.bean.action.area.AreaFromIntegerAction;
 import top.bogey.touch_tool.bean.action.area.AreaOffsetAction;
 import top.bogey.touch_tool.bean.action.area.AreaToIntegerAction;
@@ -25,22 +29,22 @@ import top.bogey.touch_tool.bean.action.area.GetAreaIntersectionAction;
 import top.bogey.touch_tool.bean.action.area.GetAreaRandomAction;
 import top.bogey.touch_tool.bean.action.area.PickAreaAction;
 import top.bogey.touch_tool.bean.action.bool.BooleanAndAction;
-import top.bogey.touch_tool.bean.action.bool.BooleanAndShortCircuitAction;
 import top.bogey.touch_tool.bean.action.bool.BooleanNotAction;
-import top.bogey.touch_tool.bean.action.bool.BooleanOrAction;
-import top.bogey.touch_tool.bean.action.bool.BooleanOrShortCircuitAction;
 import top.bogey.touch_tool.bean.action.image.ColorEqualAction;
 import top.bogey.touch_tool.bean.action.image.CreateQRCodeAction;
 import top.bogey.touch_tool.bean.action.image.CropImageAction;
 import top.bogey.touch_tool.bean.action.image.FindColorsAction;
+import top.bogey.touch_tool.bean.action.image.FindMultiColorsAction;
 import top.bogey.touch_tool.bean.action.image.FindImageAction;
 import top.bogey.touch_tool.bean.action.image.FindImagesAction;
+import top.bogey.touch_tool.bean.action.image.FindImageBatchAction;
 import top.bogey.touch_tool.bean.action.image.GetColorAction;
 import top.bogey.touch_tool.bean.action.image.GetImageAction;
 import top.bogey.touch_tool.bean.action.image.IsColorExistAction;
 import top.bogey.touch_tool.bean.action.image.IsImageExistAction;
 import top.bogey.touch_tool.bean.action.image.LoadImageAction;
 import top.bogey.touch_tool.bean.action.image.ParseQRCodeAction;
+import top.bogey.touch_tool.bean.action.image.ParseBarcodeAction;
 import top.bogey.touch_tool.bean.action.image.ResizeImageAction;
 import top.bogey.touch_tool.bean.action.image.SaveImageAction;
 import top.bogey.touch_tool.bean.action.image.TouchColorAction;
@@ -71,6 +75,8 @@ import top.bogey.touch_tool.bean.action.logic.RandomExecuteAction;
 import top.bogey.touch_tool.bean.action.logic.SequenceExecuteAction;
 import top.bogey.touch_tool.bean.action.logic.SwitchAction;
 import top.bogey.touch_tool.bean.action.logic.WaitConditionAction;
+import top.bogey.touch_tool.bean.action.logic.WaitNodeAction;
+import top.bogey.touch_tool.bean.action.logic.ScriptAction;
 import top.bogey.touch_tool.bean.action.logic.WhileLoopAction;
 import top.bogey.touch_tool.bean.action.map.MakeMapAction;
 import top.bogey.touch_tool.bean.action.map.MapAppendAction;
@@ -92,27 +98,36 @@ import top.bogey.touch_tool.bean.action.node.FindNodeAction;
 import top.bogey.touch_tool.bean.action.node.GetNodeChildrenAction;
 import top.bogey.touch_tool.bean.action.node.GetNodeInfoAction;
 import top.bogey.touch_tool.bean.action.node.GetNodeParentAction;
-import top.bogey.touch_tool.bean.action.node.GetNodesInAreaAction;
 import top.bogey.touch_tool.bean.action.node.GetWindowsAction;
 import top.bogey.touch_tool.bean.action.node.IsNodeExistAction;
 import top.bogey.touch_tool.bean.action.node.NodeTouchAction;
 import top.bogey.touch_tool.bean.action.node.PickNodeAction;
+import top.bogey.touch_tool.bean.action.node.ScrollContainerAction;
+import top.bogey.touch_tool.bean.action.node.TouchNodeFindAction;
+import top.bogey.touch_tool.bean.action.node.GetViewTextAction;
+import top.bogey.touch_tool.bean.action.node.ExportUiTreeAction;
+import top.bogey.touch_tool.bean.action.logic.WaitScreenChangeAction;
 import top.bogey.touch_tool.bean.action.normal.DelayAction;
 import top.bogey.touch_tool.bean.action.normal.InputConfigAction;
 import top.bogey.touch_tool.bean.action.normal.LoggerAction;
+import top.bogey.touch_tool.bean.action.normal.SelectionDialogAction;
 import top.bogey.touch_tool.bean.action.area.MarkAreaAction;
 import top.bogey.touch_tool.bean.action.normal.ShowTextAction;
+import top.bogey.touch_tool.bean.action.network.HttpRequestAction;
+import top.bogey.touch_tool.bean.action.network.WebSocketConnectAction;
+import top.bogey.touch_tool.bean.action.network.WebSocketSendAction;
+import top.bogey.touch_tool.bean.action.network.WebSocketReceiveAction;
+import top.bogey.touch_tool.bean.action.network.WebSocketCloseAction;
+import top.bogey.touch_tool.bean.action.network.HttpServerResponseAction;
+import top.bogey.touch_tool.bean.action.network.UdpSendAction;
 import top.bogey.touch_tool.bean.action.normal.StickCloseAction;
-import top.bogey.touch_tool.bean.action.normal.StickCloseAllAction;
 import top.bogey.touch_tool.bean.action.normal.StickScreenAction;
 import top.bogey.touch_tool.bean.action.number.CheckNumberInValueArea;
 import top.bogey.touch_tool.bean.action.number.MathExpressionAction;
 import top.bogey.touch_tool.bean.action.number.NumberAbsAction;
 import top.bogey.touch_tool.bean.action.number.NumberAddAction;
 import top.bogey.touch_tool.bean.action.number.NumberDivAction;
-import top.bogey.touch_tool.bean.action.number.NumberEqualAction;
 import top.bogey.touch_tool.bean.action.number.NumberGreaterAction;
-import top.bogey.touch_tool.bean.action.number.NumberLessAction;
 import top.bogey.touch_tool.bean.action.number.NumberModAction;
 import top.bogey.touch_tool.bean.action.number.NumberMulAction;
 import top.bogey.touch_tool.bean.action.number.NumberRandomAction;
@@ -123,11 +138,14 @@ import top.bogey.touch_tool.bean.action.point.PointFromIntegerAction;
 import top.bogey.touch_tool.bean.action.point.PointOffsetAction;
 import top.bogey.touch_tool.bean.action.point.PointToIntegerAction;
 import top.bogey.touch_tool.bean.action.point.PointToTouchAction;
+import top.bogey.touch_tool.bean.action.point.GestureAction;
+import top.bogey.touch_tool.bean.action.point.MultiTouchGestureAction;
 import top.bogey.touch_tool.bean.action.point.PointsToTouchAction;
 import top.bogey.touch_tool.bean.action.point.TouchAction;
 import top.bogey.touch_tool.bean.action.point.TouchPointAction;
 import top.bogey.touch_tool.bean.action.start.ApplicationQuitStartAction;
 import top.bogey.touch_tool.bean.action.start.ApplicationStartAction;
+import top.bogey.touch_tool.bean.action.start.ApplicationFreeformStartAction;
 import top.bogey.touch_tool.bean.action.start.BatteryStartAction;
 import top.bogey.touch_tool.bean.action.start.BluetoothStartAction;
 import top.bogey.touch_tool.bean.action.start.BroadcastStartAction;
@@ -138,14 +156,30 @@ import top.bogey.touch_tool.bean.action.start.OutCallStartAction;
 import top.bogey.touch_tool.bean.action.start.ReceivedShareStartAction;
 import top.bogey.touch_tool.bean.action.start.ScreenStartAction;
 import top.bogey.touch_tool.bean.action.start.TimeStartAction;
+import top.bogey.touch_tool.bean.action.start.UdpReceiveStartAction;
+import top.bogey.touch_tool.bean.action.start.VariableChangeStartAction;
+import top.bogey.touch_tool.bean.action.start.HttpServerStartAction;
+import top.bogey.touch_tool.bean.action.start.CountdownStartAction;
+import top.bogey.touch_tool.bean.action.start.SunriseSunsetStartAction;
+import top.bogey.touch_tool.bean.action.start.InvertStartAction;
+import top.bogey.touch_tool.bean.action.start.SensorStartAction;
+import top.bogey.touch_tool.bean.action.start.VolumeKeyStartAction;
+import top.bogey.touch_tool.bean.action.start.MediaButtonStartAction;
+import top.bogey.touch_tool.bean.action.start.GamepadStartAction;
+import top.bogey.touch_tool.bean.action.start.ApplicationInstalledStartAction;
+import top.bogey.touch_tool.bean.action.start.LogcatStartAction;
+import top.bogey.touch_tool.bean.action.start.CronTriggerAction;
 import top.bogey.touch_tool.bean.action.string.FindOcrTextAction;
 import top.bogey.touch_tool.bean.action.string.GetOcrTextAction;
 import top.bogey.touch_tool.bean.action.string.IsOcrTextExistAction;
 import top.bogey.touch_tool.bean.action.string.ParseJsonAction;
+import top.bogey.touch_tool.bean.action.string.ReadScreenTextAction;
+import top.bogey.touch_tool.bean.action.system.SpeechRecognizeAction;
 import top.bogey.touch_tool.bean.action.string.StringAppendAction;
 import top.bogey.touch_tool.bean.action.string.StringDecodeAction;
 import top.bogey.touch_tool.bean.action.string.StringEncodeAction;
 import top.bogey.touch_tool.bean.action.string.StringEncryptAction;
+import top.bogey.touch_tool.bean.action.string.CryptoAction;
 import top.bogey.touch_tool.bean.action.string.StringEqualAction;
 import top.bogey.touch_tool.bean.action.string.StringFromObjectAction;
 import top.bogey.touch_tool.bean.action.string.StringMatchAction;
@@ -155,7 +189,10 @@ import top.bogey.touch_tool.bean.action.string.StringSubStringAction;
 import top.bogey.touch_tool.bean.action.string.StringToNumberAction;
 import top.bogey.touch_tool.bean.action.string.StringToSingleSelectAction;
 import top.bogey.touch_tool.bean.action.system.CheckCaptureReadyAction;
+import top.bogey.touch_tool.bean.action.system.ConnectBluetoothAction;
+import top.bogey.touch_tool.bean.action.system.ConnectWifiAction;
 import top.bogey.touch_tool.bean.action.system.ExecuteShellAction;
+import top.bogey.touch_tool.bean.action.system.SendGamepadAction;
 import top.bogey.touch_tool.bean.action.system.GetBatteryStatusAction;
 import top.bogey.touch_tool.bean.action.system.GetBluetoothDevicesAction;
 import top.bogey.touch_tool.bean.action.system.GetDateAction;
@@ -164,6 +201,8 @@ import top.bogey.touch_tool.bean.action.system.GetScreenStatusAction;
 import top.bogey.touch_tool.bean.action.system.GetTimeAction;
 import top.bogey.touch_tool.bean.action.system.GetVolumeAction;
 import top.bogey.touch_tool.bean.action.system.GetWifiInfoAction;
+import top.bogey.touch_tool.bean.action.system.InvertStateAction;
+import top.bogey.touch_tool.bean.action.system.ScreenOffAction;
 import top.bogey.touch_tool.bean.action.system.PlayRingtoneAction;
 import top.bogey.touch_tool.bean.action.system.ReadFromClipboardAction;
 import top.bogey.touch_tool.bean.action.system.SendNotificationAction;
@@ -173,12 +212,24 @@ import top.bogey.touch_tool.bean.action.system.SetVolumeAction;
 import top.bogey.touch_tool.bean.action.system.ShareToAction;
 import top.bogey.touch_tool.bean.action.system.StopRingtoneAction;
 import top.bogey.touch_tool.bean.action.system.SwitchCaptureAction;
+import top.bogey.touch_tool.bean.action.system.SystemSettingAction;
+import top.bogey.touch_tool.bean.action.system.NotificationReplyAction;
+import top.bogey.touch_tool.bean.action.system.NotificationButtonAction;
+import top.bogey.touch_tool.bean.action.system.NotificationClearAction;
+import top.bogey.touch_tool.bean.action.ai.LlmQueryAction;
+import top.bogey.touch_tool.bean.action.system.SensorWatchAction;
 import top.bogey.touch_tool.bean.action.system.SwitchScreenAction;
 import top.bogey.touch_tool.bean.action.system.SystemKeyAction;
 import top.bogey.touch_tool.bean.action.system.TextToSpeechAction;
 import top.bogey.touch_tool.bean.action.system.VibrateAction;
 import top.bogey.touch_tool.bean.action.system.WriteToClipboardAction;
 import top.bogey.touch_tool.bean.action.task.CustomEndAction;
+import top.bogey.touch_tool.bean.action.thread.AsyncAction;
+import top.bogey.touch_tool.bean.action.thread.AwaitAsyncAction;
+import top.bogey.touch_tool.bean.action.thread.AtomicAddAction;
+import top.bogey.touch_tool.bean.action.thread.CancelAsyncAction;
+import top.bogey.touch_tool.bean.action.thread.MutexLockAction;
+import top.bogey.touch_tool.bean.action.thread.MutexUnlockAction;
 import top.bogey.touch_tool.bean.action.task.CustomStartAction;
 import top.bogey.touch_tool.bean.action.task.ExecuteTaskAction;
 import top.bogey.touch_tool.bean.action.task.GetAllRunningTaskAction;
@@ -195,14 +246,28 @@ import top.bogey.touch_tool.ui.blueprint.card.DynamicParamsActionCard;
 import top.bogey.touch_tool.ui.blueprint.card.DynamicPinsActionCard;
 import top.bogey.touch_tool.ui.blueprint.card.ExecuteCustomActionCard;
 import top.bogey.touch_tool.ui.blueprint.card.InputConfigActionCard;
+import top.bogey.touch_tool.ui.blueprint.card.GamepadActionCard;
+import top.bogey.touch_tool.ui.blueprint.card.LoggerActionCard;
 import top.bogey.touch_tool.ui.blueprint.card.NormalActionCard;
 import top.bogey.touch_tool.ui.blueprint.card.ShowTextActionCard;
 
+import top.bogey.touch_tool.bean.action.file.ReadFileLineAction;
+import top.bogey.touch_tool.bean.action.file.ReadAllFileLinesAction;
+import top.bogey.touch_tool.bean.action.file.WriteFileLineAction;
+import top.bogey.touch_tool.bean.action.file.CreateFileAction;
+import top.bogey.touch_tool.bean.action.file.ReadFileAction;
+import top.bogey.touch_tool.bean.action.file.WriteFileAction;
+import top.bogey.touch_tool.bean.action.file.FileExistsAction;
+import top.bogey.touch_tool.bean.action.file.DeleteFileAction;
+import top.bogey.touch_tool.bean.action.file.ListDirAction;
+import top.bogey.touch_tool.bean.action.file.CopyFileAction;
+import top.bogey.touch_tool.bean.action.file.ZipArchiveAction;
 public class ActionInfo {
     // 开始动作
     private final static ActionInfo MANUAL_START_INFO = new ActionInfo(ActionType.MANUAL_START, ManualStartAction.class, R.drawable.icon_waving_hand, R.string.manual_start_action, R.string.manual_start_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo APPLICATION_START_INFO = new ActionInfo(ActionType.APPLICATION_START, ApplicationStartAction.class, R.drawable.icon_widgets, R.string.application_start_action, R.string.application_start_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo APPLICATION_QUIT_START_INFO = new ActionInfo(ActionType.APPLICATION_QUIT_START, ApplicationQuitStartAction.class, R.drawable.icon_output, R.string.application_quit_start_action, R.string.application_quit_start_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo APPLICATION_FREEFORM_START_INFO = new ActionInfo(ActionType.APPLICATION_FREEFORM_START, ApplicationFreeformStartAction.class, R.drawable.icon_mobile, R.string.application_freeform_start_action, R.string.application_freeform_start_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo TIME_START_INFO = new ActionInfo(ActionType.TIME_START, TimeStartAction.class, R.drawable.icon_timer, R.string.time_start_action, R.string.time_start_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo NOTIFICATION_START_INFO = new ActionInfo(ActionType.NOTIFICATION_START, NotificationStartAction.class, R.drawable.icon_notifications, R.string.notification_start_action, R.string.notification_start_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo NETWORK_START_INFO = new ActionInfo(ActionType.NETWORK_START, NetworkStartAction.class, R.drawable.icon_globe, R.string.network_start_action, R.string.network_start_action_desc, 0, NormalActionCard.class);
@@ -212,6 +277,19 @@ public class ActionInfo {
     private final static ActionInfo RECEIVED_SHARE_START_INFO = new ActionInfo(ActionType.RECEIVED_SHARE_START, ReceivedShareStartAction.class, R.drawable.icon_share, R.string.received_share_start_action, R.string.received_share_start_action_desc, 0, DynamicParamsActionCard.class);
     private final static ActionInfo BROADCAST_START_INFO = new ActionInfo(ActionType.BROADCAST_START, BroadcastStartAction.class, R.drawable.icon_share, R.string.broadcast_start_action, R.string.broadcast_start_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo OUT_CALL_START_INFO = new ActionInfo(ActionType.OUT_CALL_START, OutCallStartAction.class, R.drawable.icon_autoplay, R.string.out_call_start_action, R.string.out_call_start_action_desc, 0, DynamicParamsActionCard.class);
+    private final static ActionInfo UDP_RECEIVE_START_INFO = new ActionInfo(ActionType.UDP_RECEIVE_START, UdpReceiveStartAction.class, R.drawable.icon_input, R.string.udp_receive_start_action, R.string.udp_receive_start_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo VARIABLE_CHANGE_START_INFO = new ActionInfo(ActionType.VARIABLE_CHANGE_START, VariableChangeStartAction.class, R.drawable.icon_upload, R.string.variable_change_start_action, R.string.variable_change_start_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo HTTP_SERVER_START_INFO = new ActionInfo(ActionType.HTTP_SERVER_START, HttpServerStartAction.class, R.drawable.icon_globe, R.string.http_server_start_action, R.string.http_server_start_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo COUNTDOWN_START_INFO = new ActionInfo(ActionType.COUNTDOWN_START, CountdownStartAction.class, R.drawable.icon_timer, R.string.countdown_start_action, R.string.countdown_start_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo SUNRISE_SUNSET_START_INFO = new ActionInfo(ActionType.SUNRISE_SUNSET_START, SunriseSunsetStartAction.class, R.drawable.icon_calendar_month, R.string.sunrise_sunset_start_action, R.string.sunrise_sunset_start_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo SENSOR_START_INFO = new ActionInfo(ActionType.SENSOR_START, SensorStartAction.class, R.drawable.icon_mobile_vibrate, R.string.sensor_start_action, R.string.sensor_start_action_desc, R.string.sensor_start_action_help, NormalActionCard.class);
+    private final static ActionInfo INVERT_START_INFO = new ActionInfo(ActionType.INVERT_START, InvertStartAction.class, R.drawable.icon_mobile_vibrate, R.string.invert_start_action, R.string.invert_start_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo VOLUME_KEY_START_INFO = new ActionInfo(ActionType.VOLUME_KEY_START, VolumeKeyStartAction.class, R.drawable.icon_volume, R.string.volume_key_start_action, R.string.volume_key_start_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo MEDIA_BUTTON_START_INFO = new ActionInfo(ActionType.MEDIA_BUTTON_START, MediaButtonStartAction.class, R.drawable.icon_play_arrow, R.string.media_button_start_action, R.string.media_button_start_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo GAMEPAD_START_INFO = new ActionInfo(ActionType.GAMEPAD_START, GamepadStartAction.class, R.drawable.icon_gamepad, R.string.gamepad_start_action, R.string.gamepad_start_action_desc, 0, GamepadActionCard.class);
+    private final static ActionInfo APPLICATION_INSTALLED_START_INFO = new ActionInfo(ActionType.APPLICATION_INSTALLED_START, ApplicationInstalledStartAction.class, R.drawable.icon_apps, R.string.application_installed_start_action, R.string.application_installed_start_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo LOGCAT_START_INFO = new ActionInfo(ActionType.LOGCAT_START, LogcatStartAction.class, R.drawable.icon_terminal, R.string.logcat_start_action, R.string.logcat_start_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo CRON_TRIGGER_INFO = new ActionInfo(ActionType.CRON_TRIGGER, CronTriggerAction.class, R.drawable.icon_schedule, R.string.cron_trigger_action, R.string.cron_trigger_action_desc, 0, NormalActionCard.class);
 
     // 自定义动作
     private final static ActionInfo CUSTOM_START_INFO = new ActionInfo(ActionType.CUSTOM_START, CustomStartAction.class, R.drawable.icon_output, R.string.custom_start_action, R.string.custom_start_action_desc, 0, CustomActionCard.class);
@@ -229,6 +307,8 @@ public class ActionInfo {
     // 逻辑动作
     private final static ActionInfo IF_LOGIC_INFO = new ActionInfo(ActionType.IF_LOGIC, IfConditionAction.class, R.drawable.icon_graph_1, R.string.if_action, R.string.if_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo WAIT_IF_LOGIC_INFO = new ActionInfo(ActionType.WAIT_IF_LOGIC, WaitConditionAction.class, R.drawable.icon_hourglass_bottom, R.string.wait_if_action, R.string.wait_if_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo WAIT_NODE_INFO = new ActionInfo(ActionType.WAIT_NODE, WaitNodeAction.class, R.drawable.icon_hourglass_bottom, R.string.wait_node_action, R.string.wait_node_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo SCRIPT_INFO = new ActionInfo(ActionType.SCRIPT, ScriptAction.class, R.drawable.icon_function, R.string.script_action, R.string.script_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo SWITCH_LOGIC_INFO = new ActionInfo(ActionType.SWITCH_LOGIC, SwitchAction.class, R.drawable.icon_live_help, R.string.switch_action, R.string.switch_action_desc, 0, DynamicPinsActionCard.class);
     private final static ActionInfo CHOICE_LOGIC_INFO = new ActionInfo(ActionType.CHOICE_LOGIC, ChoiceExecuteAction.class, R.drawable.icon_person_check, R.string.choice_action, R.string.choice_action_desc, 0, DynamicPinsActionCard.class);
     private final static ActionInfo LIST_CHOICE_LOGIC_INFO = new ActionInfo(ActionType.LIST_CHOICE, ListChoiceAction.class, R.drawable.icon_data_array, R.string.list_choice_action, R.string.list_choice_action_desc, 0, NormalActionCard.class);
@@ -241,10 +321,20 @@ public class ActionInfo {
 
     // 通用动作
     private final static ActionInfo DELAY_INFO = new ActionInfo(ActionType.DELAY, DelayAction.class, R.drawable.icon_schedule, R.string.delay_action, R.string.delay_action_desc, R.string.delay_action_help, NormalActionCard.class);
-    private final static ActionInfo LOG_INFO = new ActionInfo(ActionType.LOG, LoggerAction.class, R.drawable.icon_draw, R.string.log_action, R.string.log_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo WAIT_SCREEN_CHANGE_INFO = new ActionInfo(ActionType.WAIT_SCREEN_CHANGE, WaitScreenChangeAction.class, R.drawable.icon_hourglass_bottom, R.string.screen_change_wait_action, R.string.screen_change_wait_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo LOG_INFO = new ActionInfo(ActionType.LOG, LoggerAction.class, R.drawable.icon_draw, R.string.log_action, R.string.log_action_desc, 0, LoggerActionCard.class);
     private final static ActionInfo STICK_INFO = new ActionInfo(ActionType.STICK, StickScreenAction.class, R.drawable.icon_note_stack, R.string.stick_screen_action, R.string.stick_screen_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo CLOSE_STICK_INFO = new ActionInfo(ActionType.CLOSE_STICK, StickCloseAction.class, R.drawable.icon_note_stack, R.string.stick_close_action, R.string.stick_close_action_desc, 0, NormalActionCard.class);
-    private final static ActionInfo CLOSE_ALL_STICK_INFO = new ActionInfo(ActionType.CLOSE_ALL_STICK, StickCloseAllAction.class, R.drawable.icon_note_stack, R.string.stick_close_all_action, R.string.stick_close_all_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo SELECTION_DIALOG_INFO = new ActionInfo(ActionType.SELECTION_DIALOG, SelectionDialogAction.class, R.drawable.icon_person_check, R.string.selection_dialog_action, R.string.selection_dialog_action_desc, 0, NormalActionCard.class);
+    // 线程
+    private final static ActionInfo MUTEX_LOCK_INFO = new ActionInfo(ActionType.MUTEX_LOCK, MutexLockAction.class, R.drawable.icon_lock, R.string.mutex_lock_action, R.string.mutex_lock_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo MUTEX_UNLOCK_INFO = new ActionInfo(ActionType.MUTEX_UNLOCK, MutexUnlockAction.class, R.drawable.icon_lock_open, R.string.mutex_unlock_action, R.string.mutex_unlock_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo ATOMIC_ADD_INFO = new ActionInfo(ActionType.ATOMIC_ADD, AtomicAddAction.class, R.drawable.icon_add, R.string.atomic_add_action, R.string.atomic_add_action_desc, 0, NormalActionCard.class);
+
+    private final static ActionInfo ASYNC_INFO = new ActionInfo(ActionType.ASYNC, AsyncAction.class, R.drawable.icon_graph_2, R.string.async_action, R.string.async_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo AWAIT_ASYNC_INFO = new ActionInfo(ActionType.AWAIT_ASYNC, AwaitAsyncAction.class, R.drawable.icon_hourglass_bottom, R.string.await_async_action, R.string.await_async_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo CANCEL_ASYNC_INFO = new ActionInfo(ActionType.CANCEL_ASYNC, CancelAsyncAction.class, R.drawable.icon_cancel, R.string.cancel_async_action, R.string.cancel_async_action_desc, 0, NormalActionCard.class);
+
     private final static ActionInfo INPUT_CONFIG_INFO = new ActionInfo(ActionType.INPUT_CONFIG, InputConfigAction.class, R.drawable.icon_edit, R.string.input_config_action, R.string.input_config_action_desc, 0, InputConfigActionCard.class);
     private final static ActionInfo SHOW_TEXT_INFO = new ActionInfo(ActionType.SHOW_TEXT, ShowTextAction.class, R.drawable.icon_edit, R.string.show_text_action, R.string.show_text_action_desc, 0, ShowTextActionCard.class);
 
@@ -257,11 +347,16 @@ public class ActionInfo {
     private final static ActionInfo CHECK_IN_APPLICATION_INFO = new ActionInfo(ActionType.CHECK_IN_APPLICATION, CheckInAppAction.class, R.drawable.icon_apps, R.string.check_in_app_action, R.string.check_in_app_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo STRING_TO_APP_INFO = new ActionInfo(ActionType.STRING_TO_APP, StringToAppAction.class, R.drawable.icon_apps, R.string.string_to_app_action, R.string.string_to_app_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo WAIT_IN_APPLICATION_INFO = new ActionInfo(ActionType.WAIT_IN_APPLICATION, WaitInAppAction.class, R.drawable.icon_hourglass_bottom, R.string.wait_in_app_action, R.string.wait_in_app_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo WAIT_FREEFORM_INFO = new ActionInfo(ActionType.WAIT_FREEFORM, WaitFreeformAction.class, R.drawable.icon_hourglass_bottom, R.string.wait_freeform_action, R.string.wait_freeform_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo MOVE_APP_DISPLAY_INFO = new ActionInfo(ActionType.MOVE_APP_DISPLAY, MoveAppDisplayAction.class, R.drawable.icon_mobile, R.string.move_app_display_action, R.string.move_app_display_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo HOME_TAKEOVER_INFO = new ActionInfo(ActionType.HOME_TAKEOVER, HomeTakeoverAction.class, R.drawable.icon_mobile, R.string.home_takeover_action, R.string.home_takeover_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo CAST_APP_INFO = new ActionInfo(ActionType.CAST_APP, CastAppAction.class, R.drawable.icon_mobile, R.string.cast_app_action, R.string.cast_app_action_desc, 0, NormalActionCard.class);
 
     // 系统动作
     private final static ActionInfo SHELL_INFO = new ActionInfo(ActionType.SHELL, ExecuteShellAction.class, R.drawable.icon_terminal, R.string.execute_shell_action, R.string.execute_shell_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo SHARE_TO_INFO = new ActionInfo(ActionType.SHARE_TO, ShareToAction.class, R.drawable.icon_share, R.string.share_to_action, R.string.share_to_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo SYSTEM_KEY_INFO = new ActionInfo(ActionType.SYSTEM_KEY, SystemKeyAction.class, R.drawable.icon_keyboard, R.string.system_key_action, R.string.system_key_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo SEND_GAMEPAD_INPUT_INFO = new ActionInfo(ActionType.SEND_GAMEPAD_INPUT, SendGamepadAction.class, R.drawable.icon_gamepad, R.string.gamepad_send_action, R.string.gamepad_send_action_desc, 0, NormalActionCard.class);
 
     private final static ActionInfo PLAY_RINGTONE_INFO = new ActionInfo(ActionType.PLAY_RINGTONE, PlayRingtoneAction.class, R.drawable.icon_notifications_active, R.string.play_ringtone_action, R.string.play_ringtone_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo STOP_RINGTONE_INFO = new ActionInfo(ActionType.STOP_RINGTONE, StopRingtoneAction.class, R.drawable.icon_notifications_off, R.string.stop_ringtone_action, R.string.stop_ringtone_action_desc, 0, NormalActionCard.class);
@@ -275,6 +370,8 @@ public class ActionInfo {
     private final static ActionInfo READ_FROM_CLIPBOARD_INFO = new ActionInfo(ActionType.READ_FROM_CLIPBOARD, ReadFromClipboardAction.class, R.drawable.icon_content_paste, R.string.read_from_clipboard_action, R.string.read_from_clipboard_action_desc, 0, NormalActionCard.class);
 
     private final static ActionInfo SWITCH_SCREEN_INFO = new ActionInfo(ActionType.SWITCH_SCREEN, SwitchScreenAction.class, R.drawable.icon_mobile, R.string.switch_screen_action, R.string.switch_screen_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo SCREEN_OFF_INFO = new ActionInfo(ActionType.SCREEN_OFF, ScreenOffAction.class, R.drawable.icon_lock, R.string.screen_off_action, R.string.screen_off_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo INVERT_STATE_INFO = new ActionInfo(ActionType.INVERT_STATE, InvertStateAction.class, R.drawable.icon_mobile, R.string.invert_state_action, R.string.invert_state_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo GET_SCREEN_STATUS_INFO = new ActionInfo(ActionType.GET_SCREEN_STATUS, GetScreenStatusAction.class, R.drawable.icon_mobile, R.string.get_screen_status_action, R.string.get_screen_status_action_desc, 0, NormalActionCard.class);
 
     private final static ActionInfo SWITCH_CAPTURE_INFO = new ActionInfo(ActionType.SWITCH_CAPTURE, SwitchCaptureAction.class, R.drawable.icon_screen_record, R.string.capture_switch_action, R.string.capture_switch_action_desc, 0, NormalActionCard.class);
@@ -289,10 +386,26 @@ public class ActionInfo {
 
     private final static ActionInfo GET_BLUETOOTH_DEVICES_INFO = new ActionInfo(ActionType.GET_BLUETOOTH_DEVICES, GetBluetoothDevicesAction.class, R.drawable.icon_bluetooth, R.string.get_bluetooth_devices_action, R.string.get_bluetooth_devices_action_desc, 0, NormalActionCard.class);
 
+    private final static ActionInfo CONNECT_WIFI_INFO = new ActionInfo(ActionType.CONNECT_WIFI, ConnectWifiAction.class, R.drawable.icon_globe, R.string.connect_wifi_action, R.string.connect_wifi_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo CONNECT_BLUETOOTH_INFO = new ActionInfo(ActionType.CONNECT_BLUETOOTH, ConnectBluetoothAction.class, R.drawable.icon_bluetooth, R.string.connect_bluetooth_action, R.string.connect_bluetooth_action_desc, 0, NormalActionCard.class);
+
     private final static ActionInfo GET_CURRENT_DATE_INFO = new ActionInfo(ActionType.GET_CURRENT_DATE, GetDateAction.class, R.drawable.icon_calendar_month, R.string.get_date_action, R.string.get_date_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo GET_CURRENT_TIME_INFO = new ActionInfo(ActionType.GET_CURRENT_TIME, GetTimeAction.class, R.drawable.icon_schedule, R.string.get_time_action, R.string.get_time_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo GET_VOLUME_INFO = new ActionInfo(ActionType.GET_VOLUME, GetVolumeAction.class, R.drawable.icon_volume, R.string.get_volume_action, R.string.get_volume_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo SET_VOLUME_INFO = new ActionInfo(ActionType.SET_VOLUME, SetVolumeAction.class, R.drawable.icon_volume, R.string.set_volume_action, R.string.set_volume_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo SENSOR_WATCH_INFO = new ActionInfo(ActionType.SENSOR_WATCH, SensorWatchAction.class, R.drawable.icon_mobile_vibrate, R.string.sensor_watch_action, R.string.sensor_watch_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo HTTP_REQUEST_INFO = new ActionInfo(ActionType.HTTP_REQUEST, HttpRequestAction.class, R.drawable.icon_globe, R.string.http_request_action, R.string.http_request_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo UDP_SEND_INFO = new ActionInfo(ActionType.UDP_SEND, UdpSendAction.class, R.drawable.icon_share, R.string.udp_send_action, R.string.udp_send_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo HTTP_SERVER_RESPONSE_INFO = new ActionInfo(ActionType.HTTP_SERVER_RESPONSE, HttpServerResponseAction.class, R.drawable.icon_output, R.string.http_server_response_action, R.string.http_server_response_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo SYSTEM_SETTING_INFO = new ActionInfo(ActionType.SYSTEM_SETTING, SystemSettingAction.class, R.drawable.icon_adb, R.string.system_setting_action, R.string.system_setting_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo NOTIFICATION_REPLY_INFO = new ActionInfo(ActionType.NOTIFICATION_REPLY, NotificationReplyAction.class, R.drawable.icon_notifications, R.string.notification_reply_action, R.string.notification_reply_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo NOTIFICATION_BUTTON_INFO = new ActionInfo(ActionType.NOTIFICATION_BUTTON, NotificationButtonAction.class, R.drawable.icon_touch_app, R.string.notification_button_action, R.string.notification_button_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo NOTIFICATION_CLEAR_INFO = new ActionInfo(ActionType.NOTIFICATION_CLEAR, NotificationClearAction.class, R.drawable.icon_delete, R.string.notification_clear_action, R.string.notification_clear_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo LLM_QUERY_INFO = new ActionInfo(ActionType.LLM_QUERY, LlmQueryAction.class, R.drawable.icon_live_help, R.string.llm_query_action, R.string.llm_query_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo WS_CONNECT_INFO = new ActionInfo(ActionType.WS_CONNECT, WebSocketConnectAction.class, R.drawable.icon_link, R.string.ws_connect_action, R.string.ws_connect_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo WS_SEND_INFO = new ActionInfo(ActionType.WS_SEND, WebSocketSendAction.class, R.drawable.icon_output, R.string.ws_send_action, R.string.ws_send_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo WS_RECEIVE_INFO = new ActionInfo(ActionType.WS_RECEIVE, WebSocketReceiveAction.class, R.drawable.icon_input, R.string.ws_receive_action, R.string.ws_receive_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo WS_CLOSE_INFO = new ActionInfo(ActionType.WS_CLOSE, WebSocketCloseAction.class, R.drawable.icon_cancel, R.string.ws_close_action, R.string.ws_close_action_desc, 0, NormalActionCard.class);
 
     // 数值运算
     private final static ActionInfo NUMBER_ADD_INFO = new ActionInfo(ActionType.NUMBER_ADD, NumberAddAction.class, R.drawable.icon_add, R.string.number_add_action, R.string.number_add_action_desc, 0, DynamicPinsActionCard.class);
@@ -301,9 +414,7 @@ public class ActionInfo {
     private final static ActionInfo NUMBER_DIV_INFO = new ActionInfo(ActionType.NUMBER_DIV, NumberDivAction.class, R.drawable.icon_stream, R.string.number_divide_action, R.string.number_divide_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo NUMBER_MOD_INFO = new ActionInfo(ActionType.NUMBER_MOD, NumberModAction.class, R.drawable.icon_percent, R.string.number_mod_action, R.string.number_mod_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo NUMBER_ABS_INFO = new ActionInfo(ActionType.NUMBER_ABS, NumberAbsAction.class, R.drawable.icon_data_array, R.string.number_abs_action, R.string.number_abs_action_desc, 0, NormalActionCard.class);
-    private final static ActionInfo NUMBER_EQUAL_INFO = new ActionInfo(ActionType.NUMBER_EQUAL, NumberEqualAction.class, R.drawable.icon_equal, R.string.number_equal_action, R.string.number_equal_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo NUMBER_GREATER_INFO = new ActionInfo(ActionType.NUMBER_GREATER, NumberGreaterAction.class, R.drawable.icon_keyboard_arrow_right, R.string.number_greater_action, R.string.number_greater_action_desc, 0, NormalActionCard.class);
-    private final static ActionInfo NUMBER_LESS_INFO = new ActionInfo(ActionType.NUMBER_LESS, NumberLessAction.class, R.drawable.icon_keyboard_arrow_left, R.string.number_less_action, R.string.number_less_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo NUMBER_RANDOM_INFO = new ActionInfo(ActionType.NUMBER_RANDOM, NumberRandomAction.class, R.drawable.icon_shuffle, R.string.number_random_action, R.string.number_random_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo NUMBER_TO_INT_INFO = new ActionInfo(ActionType.NUMBER_TO_INT, NumberToIntegerAction.class, R.drawable.icon_decimal_decrease, R.string.number_to_integer_action, R.string.number_to_integer_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo CHECK_NUMBER_IN_VALUE_AREA_INFO = new ActionInfo(ActionType.CHECK_NUMBER_IN_VALUE_AREA, CheckNumberInValueArea.class, R.drawable.icon_straighten, R.string.check_number_in_value_area_action, R.string.check_number_in_value_area_action_desc, 0, NormalActionCard.class);
@@ -323,26 +434,24 @@ public class ActionInfo {
     private final static ActionInfo STRING_ENCODE_INFO = new ActionInfo(ActionType.STRING_ENCODE, StringEncodeAction.class, R.drawable.icon_input, R.string.string_encode_action, R.string.string_encode_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo STRING_DECODE_INFO = new ActionInfo(ActionType.STRING_DECODE, StringDecodeAction.class, R.drawable.icon_output, R.string.string_decode_action, R.string.string_decode_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo STRING_ENCRYPT_INFO = new ActionInfo(ActionType.STRING_ENCRYPT, StringEncryptAction.class, R.drawable.icon_input, R.string.string_encrypt_action, R.string.string_encrypt_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo CRYPTO_INFO = new ActionInfo(ActionType.CRYPTO, CryptoAction.class, R.drawable.icon_lock, R.string.crypto_action, R.string.crypto_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo GET_OCR_TEXT_INFO = new ActionInfo(ActionType.GET_OCR_TEXT, GetOcrTextAction.class, R.drawable.icon_document_scanner, R.string.get_ocr_text_action, R.string.get_ocr_text_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo IS_OCR_TEXT_EXIST_INFO = new ActionInfo(ActionType.IS_OCR_TEXT_EXIST, IsOcrTextExistAction.class, R.drawable.icon_document_scanner, R.string.is_ocr_text_exist_action, R.string.is_ocr_text_exist_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo FIND_OCR_TEXT_INFO = new ActionInfo(ActionType.FIND_OCR_TEXT, FindOcrTextAction.class, R.drawable.icon_document_scanner, R.string.find_ocr_text_action, R.string.find_ocr_text_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo PARSE_JSON_INFO = new ActionInfo(ActionType.PARSE_JSON, ParseJsonAction.class, R.drawable.icon_text_fields, R.string.parse_json_action, R.string.parse_json_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo STRING_TO_SINGLE_SELECT_INFO = new ActionInfo(ActionType.STRING_TO_SINGLE_SELECT, StringToSingleSelectAction.class, R.drawable.icon_text_fields, R.string.string_to_single_select_action, R.string.string_to_single_select_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo READ_SCREEN_TEXT_INFO = new ActionInfo(ActionType.READ_SCREEN_TEXT, ReadScreenTextAction.class, R.drawable.icon_text_fields, R.string.read_screen_text_action, R.string.read_screen_text_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo SPEECH_RECOGNIZE_INFO = new ActionInfo(ActionType.SPEECH_RECOGNIZE, SpeechRecognizeAction.class, R.drawable.icon_text_to_speech, R.string.speech_recognize_action, R.string.speech_recognize_action_desc, 0, NormalActionCard.class);
 
 
     // 条件判断
-    private final static ActionInfo BOOLEAN_OR_INFO = new ActionInfo(ActionType.BOOLEAN_OR, BooleanOrAction.class, R.drawable.icon_repeat_one, R.string.boolean_or_action, R.string.boolean_or_action_desc, 0, DynamicPinsActionCard.class);
     private final static ActionInfo BOOLEAN_AND_INFO = new ActionInfo(ActionType.BOOLEAN_AND, BooleanAndAction.class, R.drawable.icon_repeat, R.string.boolean_and_action, R.string.boolean_and_action_desc, 0, DynamicPinsActionCard.class);
      private final static ActionInfo BOOLEAN_NOT_INFO = new ActionInfo(ActionType.BOOLEAN_NOT, BooleanNotAction.class, R.drawable.icon_swap_horiz, R.string.boolean_not_action, R.string.boolean_not_action_desc, 0, NormalActionCard.class);
-     private final static ActionInfo BOOLEAN_AND_SHORT_INFO = new ActionInfo(ActionType.BOOLEAN_AND_SHORT, BooleanAndShortCircuitAction.class, R.drawable.icon_repeat, R.string.boolean_and_short_action, R.string.boolean_and_short_action_desc, 0, DynamicPinsActionCard.class);
-     private final static ActionInfo BOOLEAN_OR_SHORT_INFO = new ActionInfo(ActionType.BOOLEAN_OR_SHORT, BooleanOrShortCircuitAction.class, R.drawable.icon_repeat_one, R.string.boolean_or_short_action, R.string.boolean_or_short_action_desc, 0, DynamicPinsActionCard.class);
 
 
     // 控件操作
     private final static ActionInfo FIND_NODE_BY_PATH_INFO = new ActionInfo(ActionType.FIND_NODE, FindNodeAction.class, R.drawable.icon_widgets, R.string.find_node_action, R.string.find_node_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo IS_NODE_EXIST_BY_PATH_INFO = new ActionInfo(ActionType.IS_NODE_EXIST, IsNodeExistAction.class, R.drawable.icon_check, R.string.is_node_exist_action, R.string.is_node_exist_action_desc, 0, NormalActionCard.class);
-
-    private final static ActionInfo FIND_NODES_IN_AREA_INFO = new ActionInfo(ActionType.GET_NODES_IN_AREA, GetNodesInAreaAction.class, R.drawable.icon_widgets, R.string.find_nodes_in_area_action, R.string.find_nodes_in_area_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo GET_NODE_INFO_INFO = new ActionInfo(ActionType.GET_NODE_INFO, GetNodeInfoAction.class, R.drawable.icon_info, R.string.get_node_info_action, R.string.get_node_info_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo GET_NODE_CHILDREN_INFO = new ActionInfo(ActionType.GET_NODE_CHILDREN, GetNodeChildrenAction.class, R.drawable.icon_widgets, R.string.get_node_children_action, R.string.get_node_children_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo GET_NODE_PARENT_INFO = new ActionInfo(ActionType.GET_NODE_PARENT, GetNodeParentAction.class, R.drawable.icon_widgets, R.string.get_node_parent_action, R.string.get_node_parent_action_desc, 0, NormalActionCard.class);
@@ -353,6 +462,10 @@ public class ActionInfo {
     private final static ActionInfo EDITTEXT_INPUT_INFO = new ActionInfo(ActionType.EDITTEXT_INPUT, EditTextInputAction.class, R.drawable.icon_edit, R.string.edit_text_input_action, R.string.edit_text_input_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo EDITTEXT_PASTE_INFO = new ActionInfo(ActionType.EDITTEXT_PASTE, EditTextPasteAction.class, R.drawable.icon_content_paste, R.string.edit_text_paste_action, R.string.edit_text_paste_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo PICK_NODE_INFO = new ActionInfo(ActionType.PICK_NODE, PickNodeAction.class, R.drawable.icon_widgets, R.string.pick_node_action, R.string.pick_node_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo SCROLL_CONTAINER_INFO = new ActionInfo(ActionType.SCROLL_CONTAINER, ScrollContainerAction.class, R.drawable.icon_swap_horiz, R.string.scroll_action, R.string.scroll_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo TOUCH_NODE_FIND_INFO = new ActionInfo(ActionType.TOUCH_NODE_FIND, TouchNodeFindAction.class, R.drawable.icon_touch_app, R.string.touch_node_find_action, R.string.touch_node_find_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo GET_VIEW_TEXT_INFO = new ActionInfo(ActionType.GET_VIEW_TEXT, GetViewTextAction.class, R.drawable.icon_widgets, R.string.get_view_text_action, R.string.get_view_text_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo EXPORT_UI_TREE_INFO = new ActionInfo(ActionType.EXPORT_UI_TREE, ExportUiTreeAction.class, R.drawable.icon_widgets, R.string.export_ui_tree_action, R.string.export_ui_tree_action_desc, 0, NormalActionCard.class);
 
 
     // 图片与颜色操作
@@ -363,14 +476,17 @@ public class ActionInfo {
     private final static ActionInfo SAVE_IMAGE_INFO = new ActionInfo(ActionType.SAVE_IMAGE, SaveImageAction.class, R.drawable.icon_save, R.string.save_image_action, R.string.save_image_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo FIND_IMAGE_INFO = new ActionInfo(ActionType.FIND_IMAGE, FindImageAction.class, R.drawable.icon_visibility, R.string.find_image_action, R.string.find_image_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo FIND_IMAGES_INFO = new ActionInfo(ActionType.FIND_IMAGES, FindImagesAction.class, R.drawable.icon_visibility, R.string.find_images_action, R.string.find_images_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo FIND_IMAGE_BATCH_INFO = new ActionInfo(ActionType.FIND_IMAGE_BATCH, FindImageBatchAction.class, R.drawable.icon_visibility, R.string.find_image_batch_action, R.string.find_image_batch_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo IS_IMAGE_EXIST_INFO = new ActionInfo(ActionType.IS_IMAGE_EXIST, IsImageExistAction.class, R.drawable.icon_check, R.string.is_image_exist_action, R.string.is_image_exist_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo TOUCH_IMAGE_INFO = new ActionInfo(ActionType.TOUCH_IMAGE, TouchImageAction.class, R.drawable.icon_touch_app, R.string.touch_image_action, R.string.touch_image_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo CREATE_QRCODE_INFO = new ActionInfo(ActionType.CREATE_QRCODE, CreateQRCodeAction.class, R.drawable.icon_qr_code, R.string.create_qrcode_action, R.string.create_qrcode_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo PARSE_QRCODE_INFO = new ActionInfo(ActionType.PARSE_QRCODE, ParseQRCodeAction.class, R.drawable.icon_qr_code_scanner, R.string.parse_qrcode_action, R.string.parse_qrcode_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo PARSE_BARCODE_INFO = new ActionInfo(ActionType.PARSE_BARCODE, ParseBarcodeAction.class, R.drawable.icon_qr_code_scanner, R.string.parse_barcode_action, R.string.parse_barcode_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo YOLO_DETECT_INFO = new ActionInfo(ActionType.YOLO_DETECT, YoloDetectAction.class, R.drawable.icon_detection_and_zone, R.string.yolo_detect_action, R.string.yolo_detect_action_desc, 0, NormalActionCard.class);
 
     private final static ActionInfo GET_COLOR_INFO = new ActionInfo(ActionType.GET_COLOR, GetColorAction.class, R.drawable.icon_palette, R.string.get_color_action, R.string.get_color_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo FIND_COLORS_INFO = new ActionInfo(ActionType.FIND_COLORS, FindColorsAction.class, R.drawable.icon_visibility, R.string.find_colors_action, R.string.find_colors_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo FIND_MULTI_COLORS_INFO = new ActionInfo(ActionType.FIND_MULTI_COLORS, FindMultiColorsAction.class, R.drawable.icon_palette, R.string.find_multi_colors_action, R.string.find_multi_colors_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo IS_COLOR_EXIST_INFO = new ActionInfo(ActionType.IS_COLOR_EXIST, IsColorExistAction.class, R.drawable.icon_check, R.string.is_color_exist_action, R.string.is_color_exist_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo COLOR_EQUAL_INFO = new ActionInfo(ActionType.COLOR_EQUAL, ColorEqualAction.class, R.drawable.icon_equal, R.string.color_equal_action, R.string.color_equal_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo TOUCH_COLOR_INFO = new ActionInfo(ActionType.TOUCH_COLOR, TouchColorAction.class, R.drawable.icon_touch_app, R.string.touch_color_action, R.string.touch_color_action_desc, 0, NormalActionCard.class);
@@ -397,6 +513,8 @@ public class ActionInfo {
     private final static ActionInfo POINTS_TO_TOUCH_INFO = new ActionInfo(ActionType.POINTS_TO_TOUCH, PointsToTouchAction.class, R.drawable.icon_gesture, R.string.points_to_touch_action, R.string.points_to_touch_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo TOUCH_INFO = new ActionInfo(ActionType.TOUCH, TouchAction.class, R.drawable.icon_gesture, R.string.touch_action, R.string.touch_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo TOUCH_POINT_INFO = new ActionInfo(ActionType.TOUCH_POINT, TouchPointAction.class, R.drawable.icon_touch_app, R.string.touch_point_action, R.string.touch_point_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo GESTURE_INFO = new ActionInfo(ActionType.GESTURE, GestureAction.class, R.drawable.icon_gesture, R.string.gesture_action, R.string.gesture_action_desc, 0, NormalActionCard.class);
+    private final static ActionInfo MULTI_TOUCH_GESTURE_INFO = new ActionInfo(ActionType.MULTI_TOUCH_GESTURE, MultiTouchGestureAction.class, R.drawable.icon_gesture, R.string.multi_touch_gesture_action, R.string.multi_touch_gesture_action_desc, 0, NormalActionCard.class);
 
 
     // List操作
@@ -433,20 +551,45 @@ public class ActionInfo {
     private final static ActionInfo MAP_VALUES_INFO = new ActionInfo(ActionType.MAP_VALUES, MapGetValuesAction.class, R.drawable.icon_data_array, R.string.map_values_action, R.string.map_values_action_desc, 0, NormalActionCard.class);
     private final static ActionInfo MAP_FOREACH_INFO = new ActionInfo(ActionType.MAP_FOREACH, MapForeachAction.class, R.drawable.icon_repeat, R.string.map_foreach_action, R.string.map_foreach_action_desc, 0, NormalActionCard.class);
 
+    private final static ActionInfo WRITE_FILE_LINE_INFO = new ActionInfo(ActionType.WRITE_FILE_LINE, WriteFileLineAction.class, R.drawable.icon_save, R.string.file_action_write_line, R.string.file_action_write_line_desc, 0, NormalActionCard.class);
+    private final static ActionInfo READ_FILE_LINE_INFO = new ActionInfo(ActionType.READ_FILE_LINE, ReadFileLineAction.class, R.drawable.icon_note_stack, R.string.file_action_read_line, R.string.file_action_read_line_desc, 0, NormalActionCard.class);
+    private final static ActionInfo READ_ALL_FILE_LINES_INFO = new ActionInfo(ActionType.READ_ALL_FILE_LINES, ReadAllFileLinesAction.class, R.drawable.icon_note_stack, R.string.file_action_read_all_lines, R.string.file_action_read_all_lines_desc, 0, NormalActionCard.class);
+    private final static ActionInfo CREATE_FILE_INFO = new ActionInfo(ActionType.CREATE_FILE, CreateFileAction.class, R.drawable.icon_save, R.string.file_action_create_file, R.string.file_action_create_file_desc, 0, NormalActionCard.class);
+    private final static ActionInfo READ_FILE_INFO = new ActionInfo(ActionType.READ_FILE, ReadFileAction.class, R.drawable.icon_note_stack, R.string.file_action_read, R.string.file_action_read_desc, 0, NormalActionCard.class);
+    private final static ActionInfo WRITE_FILE_INFO = new ActionInfo(ActionType.WRITE_FILE, WriteFileAction.class, R.drawable.icon_save, R.string.file_action_write, R.string.file_action_write_desc, 0, NormalActionCard.class);
+    private final static ActionInfo FILE_EXISTS_INFO = new ActionInfo(ActionType.FILE_EXISTS, FileExistsAction.class, R.drawable.icon_folder, R.string.file_action_exists, R.string.file_action_exists_desc, 0, NormalActionCard.class);
+    private final static ActionInfo DELETE_FILE_INFO = new ActionInfo(ActionType.DELETE_FILE, DeleteFileAction.class, R.drawable.icon_delete, R.string.file_action_delete, R.string.file_action_delete_desc, 0, NormalActionCard.class);
+    private final static ActionInfo LIST_DIR_INFO = new ActionInfo(ActionType.LIST_DIR, ListDirAction.class, R.drawable.icon_folder, R.string.file_action_list_dir, R.string.file_action_list_dir_desc, 0, NormalActionCard.class);
+    private final static ActionInfo COPY_FILE_INFO = new ActionInfo(ActionType.COPY_FILE, CopyFileAction.class, R.drawable.icon_content_copy, R.string.file_action_copy, R.string.file_action_copy_desc, 0, NormalActionCard.class);
+    private final static ActionInfo ZIP_ARCHIVE_INFO = new ActionInfo(ActionType.ZIP_ARCHIVE, ZipArchiveAction.class, R.drawable.icon_folder, R.string.zip_action, R.string.zip_action_desc, 0, NormalActionCard.class);
     public static ActionInfo getActionInfo(ActionType type) {
         return switch (type) {
             case MANUAL_START -> MANUAL_START_INFO;
             case APPLICATION_START -> APPLICATION_START_INFO;
             case APPLICATION_QUIT_START -> APPLICATION_QUIT_START_INFO;
+            case APPLICATION_FREEFORM_START -> APPLICATION_FREEFORM_START_INFO;
             case TIME_START -> TIME_START_INFO;
             case NOTIFICATION_START -> NOTIFICATION_START_INFO;
             case NETWORK_START -> NETWORK_START_INFO;
             case BATTERY_START -> BATTERY_START_INFO;
             case SCREEN_START -> SCREEN_START_INFO;
+            case INVERT_START -> INVERT_START_INFO;
             case BLUETOOTH_START -> BLUETOOTH_START_INFO;
             case RECEIVED_SHARE_START -> RECEIVED_SHARE_START_INFO;
             case BROADCAST_START -> BROADCAST_START_INFO;
             case OUT_CALL_START -> OUT_CALL_START_INFO;
+            case UDP_RECEIVE_START -> UDP_RECEIVE_START_INFO;
+            case VARIABLE_CHANGE_START -> VARIABLE_CHANGE_START_INFO;
+            case HTTP_SERVER_START -> HTTP_SERVER_START_INFO;
+            case COUNTDOWN_START -> COUNTDOWN_START_INFO;
+            case SUNRISE_SUNSET_START -> SUNRISE_SUNSET_START_INFO;
+            case SENSOR_START -> SENSOR_START_INFO;
+            case VOLUME_KEY_START -> VOLUME_KEY_START_INFO;
+            case MEDIA_BUTTON_START -> MEDIA_BUTTON_START_INFO;
+            case GAMEPAD_START -> GAMEPAD_START_INFO;
+            case APPLICATION_INSTALLED_START -> APPLICATION_INSTALLED_START_INFO;
+            case LOGCAT_START -> LOGCAT_START_INFO;
+            case CRON_TRIGGER -> CRON_TRIGGER_INFO;
 
             case CUSTOM_START -> CUSTOM_START_INFO;
             case CUSTOM_END -> CUSTOM_END_INFO;
@@ -461,6 +604,8 @@ public class ActionInfo {
 
             case IF_LOGIC -> IF_LOGIC_INFO;
             case WAIT_IF_LOGIC -> WAIT_IF_LOGIC_INFO;
+            case WAIT_NODE -> WAIT_NODE_INFO;
+            case SCRIPT -> SCRIPT_INFO;
             case SWITCH_LOGIC -> SWITCH_LOGIC_INFO;
             case CHOICE_LOGIC -> CHOICE_LOGIC_INFO;
             case LIST_CHOICE -> LIST_CHOICE_LOGIC_INFO;
@@ -472,10 +617,17 @@ public class ActionInfo {
 
 
             case DELAY -> DELAY_INFO;
+            case WAIT_SCREEN_CHANGE -> WAIT_SCREEN_CHANGE_INFO;
             case LOG -> LOG_INFO;
             case STICK -> STICK_INFO;
             case CLOSE_STICK -> CLOSE_STICK_INFO;
-            case CLOSE_ALL_STICK -> CLOSE_ALL_STICK_INFO;
+            case SELECTION_DIALOG -> SELECTION_DIALOG_INFO;
+            case MUTEX_LOCK -> MUTEX_LOCK_INFO;
+            case MUTEX_UNLOCK -> MUTEX_UNLOCK_INFO;
+            case ATOMIC_ADD -> ATOMIC_ADD_INFO;
+            case ASYNC -> ASYNC_INFO;
+            case AWAIT_ASYNC -> AWAIT_ASYNC_INFO;
+            case CANCEL_ASYNC -> CANCEL_ASYNC_INFO;
             case INPUT_CONFIG -> INPUT_CONFIG_INFO;
             case SHOW_TEXT -> SHOW_TEXT_INFO;
 
@@ -487,11 +639,16 @@ public class ActionInfo {
             case CHECK_IN_APPLICATION -> CHECK_IN_APPLICATION_INFO;
             case STRING_TO_APP -> STRING_TO_APP_INFO;
             case WAIT_IN_APPLICATION -> WAIT_IN_APPLICATION_INFO;
+            case WAIT_FREEFORM -> WAIT_FREEFORM_INFO;
+            case MOVE_APP_DISPLAY -> MOVE_APP_DISPLAY_INFO;
+            case HOME_TAKEOVER -> HOME_TAKEOVER_INFO;
+            case CAST_APP -> CAST_APP_INFO;
 
 
             case SHELL -> SHELL_INFO;
             case SHARE_TO -> SHARE_TO_INFO;
             case SYSTEM_KEY -> SYSTEM_KEY_INFO;
+            case SEND_GAMEPAD_INPUT -> SEND_GAMEPAD_INPUT_INFO;
 
             case PLAY_RINGTONE -> PLAY_RINGTONE_INFO;
             case STOP_RINGTONE -> STOP_RINGTONE_INFO;
@@ -505,6 +662,8 @@ public class ActionInfo {
             case READ_FROM_CLIPBOARD -> READ_FROM_CLIPBOARD_INFO;
 
             case SWITCH_SCREEN -> SWITCH_SCREEN_INFO;
+            case SCREEN_OFF -> SCREEN_OFF_INFO;
+            case INVERT_STATE -> INVERT_STATE_INFO;
             case GET_SCREEN_STATUS -> GET_SCREEN_STATUS_INFO;
 
             case SWITCH_CAPTURE -> SWITCH_CAPTURE_INFO;
@@ -515,14 +674,29 @@ public class ActionInfo {
 
             case GET_NETWORK_STATUS -> GET_NETWORK_STATUS_INFO;
             case GET_WIFI_INFO -> GET_WIFI_INFO_INFO;
+            case CONNECT_WIFI -> CONNECT_WIFI_INFO;
 
             case GET_BLUETOOTH_DEVICES -> GET_BLUETOOTH_DEVICES_INFO;
+            case CONNECT_BLUETOOTH -> CONNECT_BLUETOOTH_INFO;
 
             case GET_CURRENT_DATE -> GET_CURRENT_DATE_INFO;
             case GET_CURRENT_TIME -> GET_CURRENT_TIME_INFO;
 
             case GET_VOLUME -> GET_VOLUME_INFO;
             case SET_VOLUME -> SET_VOLUME_INFO;
+            case SENSOR_WATCH -> SENSOR_WATCH_INFO;
+            case HTTP_REQUEST -> HTTP_REQUEST_INFO;
+            case UDP_SEND -> UDP_SEND_INFO;
+            case HTTP_SERVER_RESPONSE -> HTTP_SERVER_RESPONSE_INFO;
+            case SYSTEM_SETTING -> SYSTEM_SETTING_INFO;
+            case NOTIFICATION_REPLY -> NOTIFICATION_REPLY_INFO;
+            case NOTIFICATION_BUTTON -> NOTIFICATION_BUTTON_INFO;
+            case NOTIFICATION_CLEAR -> NOTIFICATION_CLEAR_INFO;
+            case LLM_QUERY -> LLM_QUERY_INFO;
+            case WS_CONNECT -> WS_CONNECT_INFO;
+            case WS_SEND -> WS_SEND_INFO;
+            case WS_RECEIVE -> WS_RECEIVE_INFO;
+            case WS_CLOSE -> WS_CLOSE_INFO;
 
 
             case NUMBER_ADD -> NUMBER_ADD_INFO;
@@ -531,8 +705,6 @@ public class ActionInfo {
             case NUMBER_DIV -> NUMBER_DIV_INFO;
             case NUMBER_MOD -> NUMBER_MOD_INFO;
             case NUMBER_ABS -> NUMBER_ABS_INFO;
-            case NUMBER_EQUAL -> NUMBER_EQUAL_INFO;
-            case NUMBER_LESS -> NUMBER_LESS_INFO;
             case NUMBER_GREATER -> NUMBER_GREATER_INFO;
             case NUMBER_RANDOM -> NUMBER_RANDOM_INFO;
             case NUMBER_TO_INT -> NUMBER_TO_INT_INFO;
@@ -554,23 +726,22 @@ public class ActionInfo {
             case STRING_ENCODE -> STRING_ENCODE_INFO;
             case STRING_DECODE -> STRING_DECODE_INFO;
             case STRING_ENCRYPT -> STRING_ENCRYPT_INFO;
+            case CRYPTO -> CRYPTO_INFO;
             case GET_OCR_TEXT -> GET_OCR_TEXT_INFO;
             case FIND_OCR_TEXT -> FIND_OCR_TEXT_INFO;
             case IS_OCR_TEXT_EXIST -> IS_OCR_TEXT_EXIST_INFO;
             case PARSE_JSON -> PARSE_JSON_INFO;
             case STRING_TO_SINGLE_SELECT -> STRING_TO_SINGLE_SELECT_INFO;
+            case READ_SCREEN_TEXT -> READ_SCREEN_TEXT_INFO;
+            case SPEECH_RECOGNIZE -> SPEECH_RECOGNIZE_INFO;
 
 
-            case BOOLEAN_OR -> BOOLEAN_OR_INFO;
             case BOOLEAN_AND -> BOOLEAN_AND_INFO;
-            case BOOLEAN_OR_SHORT -> BOOLEAN_OR_SHORT_INFO;
-            case BOOLEAN_AND_SHORT -> BOOLEAN_AND_SHORT_INFO;
             case BOOLEAN_NOT -> BOOLEAN_NOT_INFO;
 
 
             case FIND_NODE -> FIND_NODE_BY_PATH_INFO;
             case IS_NODE_EXIST -> IS_NODE_EXIST_BY_PATH_INFO;
-            case GET_NODES_IN_AREA -> FIND_NODES_IN_AREA_INFO;
             case GET_NODE_INFO -> GET_NODE_INFO_INFO;
             case GET_NODE_CHILDREN -> GET_NODE_CHILDREN_INFO;
             case GET_NODE_PARENT -> GET_NODE_PARENT_INFO;
@@ -581,6 +752,10 @@ public class ActionInfo {
             case EDITTEXT_INPUT -> EDITTEXT_INPUT_INFO;
             case EDITTEXT_PASTE -> EDITTEXT_PASTE_INFO;
             case PICK_NODE -> PICK_NODE_INFO;
+            case SCROLL_CONTAINER -> SCROLL_CONTAINER_INFO;
+            case TOUCH_NODE_FIND -> TOUCH_NODE_FIND_INFO;
+            case GET_VIEW_TEXT -> GET_VIEW_TEXT_INFO;
+            case EXPORT_UI_TREE -> EXPORT_UI_TREE_INFO;
 
 
             case GET_IMAGE -> GET_IMAGE_INFO;
@@ -590,15 +765,18 @@ public class ActionInfo {
             case SAVE_IMAGE -> SAVE_IMAGE_INFO;
             case FIND_IMAGE -> FIND_IMAGE_INFO;
             case FIND_IMAGES -> FIND_IMAGES_INFO;
+            case FIND_IMAGE_BATCH -> FIND_IMAGE_BATCH_INFO;
             case IS_IMAGE_EXIST -> IS_IMAGE_EXIST_INFO;
             case TOUCH_IMAGE -> TOUCH_IMAGE_INFO;
             case CREATE_QRCODE -> CREATE_QRCODE_INFO;
             case PARSE_QRCODE -> PARSE_QRCODE_INFO;
+            case PARSE_BARCODE -> PARSE_BARCODE_INFO;
             case YOLO_DETECT -> YOLO_DETECT_INFO;
 
 
             case GET_COLOR -> GET_COLOR_INFO;
             case FIND_COLORS -> FIND_COLORS_INFO;
+            case FIND_MULTI_COLORS -> FIND_MULTI_COLORS_INFO;
             case IS_COLOR_EXIST -> IS_COLOR_EXIST_INFO;
             case COLOR_EQUAL -> COLOR_EQUAL_INFO;
             case TOUCH_COLOR -> TOUCH_COLOR_INFO;
@@ -623,6 +801,8 @@ public class ActionInfo {
             case POINTS_TO_TOUCH -> POINTS_TO_TOUCH_INFO;
             case TOUCH -> TOUCH_INFO;
             case TOUCH_POINT -> TOUCH_POINT_INFO;
+            case GESTURE -> GESTURE_INFO;
+            case MULTI_TOUCH_GESTURE -> MULTI_TOUCH_GESTURE_INFO;
 
 
             case LIST_MAKE -> LIST_MAKE_INFO;
@@ -657,6 +837,17 @@ public class ActionInfo {
             case MAP_VALUES -> MAP_VALUES_INFO;
             case MAP_FOREACH -> MAP_FOREACH_INFO;
 
+            case WRITE_FILE_LINE -> WRITE_FILE_LINE_INFO;
+            case READ_FILE_LINE -> READ_FILE_LINE_INFO;
+            case READ_ALL_FILE_LINES -> READ_ALL_FILE_LINES_INFO;
+            case CREATE_FILE -> CREATE_FILE_INFO;
+            case READ_FILE -> READ_FILE_INFO;
+            case WRITE_FILE -> WRITE_FILE_INFO;
+            case FILE_EXISTS -> FILE_EXISTS_INFO;
+            case DELETE_FILE -> DELETE_FILE_INFO;
+            case LIST_DIR -> LIST_DIR_INFO;
+            case COPY_FILE -> COPY_FILE_INFO;
+            case ZIP_ARCHIVE -> ZIP_ARCHIVE_INFO;
             default -> null;
         };
     }

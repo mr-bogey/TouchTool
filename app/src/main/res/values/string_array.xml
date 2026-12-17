@@ -2,20 +2,33 @@
 <resources>
     <string-array name="action_group">
         <item>开始</item>
+        <item>事件</item>
         <item>逻辑</item>
         <item>通用</item>
+        <item>任务</item>
         <item>点击</item>
+        <item>手势</item>
         <item>应用</item>
         <item>系统</item>
+        <item>消息</item>
+        <item>媒体</item>
+        <item>网络</item>
+        <item>剪贴板</item>
         <item>数值</item>
         <item>文本</item>
+        <item>识别</item>
         <item>条件</item>
-        <item>控件</item>
+        <item>查找控件</item>
+        <item>控件操作</item>
         <item>图片</item>
+        <item>二维码</item>
+        <item>颜色</item>
         <item>区域</item>
         <item>位置</item>
         <item>列表</item>
         <item>字典</item>
+        <item>文件</item>
+        <item>线程</item>
     </string-array>
 
     <string-array name="group_type">
@@ -30,35 +43,6 @@
         <item>字典</item>
     </string-array>
 
-    <string-array name="pin_sub_type">
-        <item>普通</item>
-        <item>链接</item>
-        <item>快捷方式</item>
-        <item>铃声路径</item>
-        <item>自动针脚</item>
-        <item>多行文本</item>
-        <item>控件路径</item>
-        <item>任务</item>
-        <item>单选</item>
-        <item>整数</item>
-        <item>小数</item>
-        <item>长整数</item>
-        <item>日期</item>
-        <item>时间</item>
-        <item>间隔</item>
-        <item>应用</item>
-        <item>应用或界面</item>
-        <item>界面</item>
-        <item>导出界面</item>
-        <item>分享界面</item>
-        <item>应用</item>
-        <item>应用或界面</item>
-        <item>导出界面</item>
-        <item>带图标</item>
-        <item>带文字</item>
-        <item>OCR</item>
-    </string-array>
-
     <string-array name="anchor">
         <item>左上</item>
         <item>上</item>
@@ -71,19 +55,20 @@
         <item>右下</item>
     </string-array>
 
+    <!-- 连接 WiFi 的安全类型：与 ConnectWifiAction 的安全类型映射逐位对应 -->
+    <string-array name="connect_wifi_security">
+        <item>开放</item>
+        <item>WPA2</item>
+        <item>WPA3</item>
+        <item>WEP</item>
+    </string-array>
+
     <string-array name="charging_state">
         <item>未知</item>
         <item>充电中</item>
         <item>放电中</item>
         <item>未充电</item>
         <item>充满了</item>
-    </string-array>
-
-    <string-array name="network_state">
-        <item>无网络</item>
-        <item>移动网络</item>
-        <item>WIFI</item>
-        <item>VPN</item>
     </string-array>
 
     <string-array name="screen_state">
@@ -99,6 +84,70 @@
         <item>正则路径</item>
         <item>类名</item>
         <item>描述</item>
+        <item>坐标</item>
+        <item>区域</item>
+        <item>全部控件</item>
+        <item>可点击控件</item>
+        <item>可编辑控件</item>
+        <item>组合条件</item>
+    </string-array>
+
+    <!-- 组合条件的状态标志：与 NodeFilters.FLAG_* 序号逐位对应 -->
+    <string-array name="node_filter_flags">
+        <item>可点击</item>
+        <item>可长按</item>
+        <item>可编辑</item>
+        <item>可用</item>
+        <item>可见</item>
+        <item>有焦点</item>
+        <item>已选中</item>
+        <item>可勾选</item>
+        <item>已勾选</item>
+    </string-array>
+
+    <!-- 条件列表的类型：与 NodeFilterListDialog.TYPE_NAMES / NodeFilters.fromType 内部名逐位对应 -->
+    <string-array name="node_filter_condition_types">
+        <item>文本</item>
+        <item>描述</item>
+        <item>ID</item>
+        <item>类名</item>
+        <item>区域</item>
+        <item>可点击</item>
+        <item>可长按</item>
+        <item>可编辑</item>
+        <item>可用</item>
+        <item>可见</item>
+        <item>有焦点</item>
+        <item>已选中</item>
+        <item>可勾选</item>
+        <item>已勾选</item>
+    </string-array>
+
+    <string-array name="node_search_order">
+        <item>深度优先</item>
+        <item>广度优先</item>
+    </string-array>
+
+    <string-array name="node_wait_mode">
+        <item>出现</item>
+        <item>消失</item>
+        <item>界面稳定</item>
+    </string-array>
+
+    <string-array name="scroll_direction">
+        <item>向下</item>
+        <item>向上</item>
+    </string-array>
+
+    <!-- 颜色距离算法：与 ColorDistanceUtil 的 TYPE_* 序号逐位对应 -->
+    <string-array name="color_distance_type">
+        <item>完全相同</item>
+        <item>通道差值</item>
+        <item>RGB 距离</item>
+        <item>RGB 加权</item>
+        <item>色相</item>
+        <item>色相+饱和度</item>
+        <item>OkLab 感知</item>
     </string-array>
 
     <string-array name="string_encode_type">
@@ -110,6 +159,26 @@
         <item>MD5</item>
         <item>SHA-1</item>
         <item>SHA-256</item>
+    </string-array>
+
+    <string-array name="crypto_mode">
+        <item>摘要</item>
+        <item>加密</item>
+        <item>解密</item>
+    </string-array>
+
+    <string-array name="crypto_cipher">
+        <item>AES/CBC/PKCS5Padding</item>
+        <item>AES/ECB/PKCS5Padding</item>
+        <item>AES/CTR/NoPadding</item>
+        <item>AES/GCM/NoPadding</item>
+        <item>DESede/CBC/PKCS5Padding</item>
+        <item>RSA/ECB/PKCS1Padding</item>
+    </string-array>
+
+    <string-array name="crypto_encoding">
+        <item>Base64</item>
+        <item>HEX</item>
     </string-array>
 
     <string-array name="super_user_type">
@@ -141,12 +210,6 @@
         <item>手动选择</item>
     </string-array>
 
-    <string-array name="capture_type">
-        <item>不启用</item>
-        <item>录制截图</item>
-        <item>无障碍截图</item>
-    </string-array>
-
     <string-array name="theme_type">
         <item>跟随系统</item>
         <item>跟随时间</item>
@@ -158,6 +221,81 @@
         <item>不展开</item>
         <item>半展开</item>
         <item>全展开</item>
+    </string-array>
+
+    <string-array name="task_branch_limit">
+        <item>4</item>
+        <item>8</item>
+        <item>16</item>
+        <item>32</item>
+        <item>不限制</item>
+    </string-array>
+
+    <!-- 任务默认运行屏幕：0=主屏，1=虚拟屏 -->
+    <string-array name="task_display_mode">
+        <item>主屏</item>
+        <item>虚拟屏</item>
+    </string-array>
+
+    <!-- 建屏参数（A1）：前 4 项与 DisplayProfile.PRESETS 对应，最后一项为自定义 -->
+    <string-array name="display_profile">
+        <item>跟随主屏</item>
+        <item>1280×720</item>
+        <item>1920×1080</item>
+        <item>2560×1440</item>
+        <item>自定义</item>
+    </string-array>
+
+    <!-- flags 预设（A4）：0 兼容 / 1 默认 / 2 独占 -->
+    <string-array name="display_flags_preset">
+        <item>兼容</item>
+        <item>默认</item>
+        <item>独占</item>
+    </string-array>
+
+    <!-- 屏生命周期（A3）：0 销毁 / 1 保留到空闲 / 2 保留指定分钟 -->
+    <string-array name="display_keep_alive">
+        <item>任务结束销毁</item>
+        <item>保留到空闲</item>
+        <item>保留指定分钟</item>
+    </string-array>
+
+    <!-- 挂机保活方式（E1）：0 关闭 / 1 前台服务+白名单 / 2 定期活性触摸 / 3 PARTIAL_WAKE_LOCK -->
+    <string-array name="display_activity_keep">
+        <item>关闭</item>
+        <item>前台服务</item>
+        <item>定期活性触摸</item>
+        <item>唤醒锁</item>
+    </string-array>
+
+    <!-- 运行中切屏目标（D2）：0 主屏 / 1 虚拟屏 -->
+    <string-array name="home_takeover_mode">
+        <item>托管到虚拟屏</item>
+        <item>召回主屏</item>
+    </string-array>
+
+    <string-array name="display_move_target">
+        <item>主屏</item>
+        <item>虚拟屏</item>
+    </string-array>
+
+    <!-- 移回主屏后的处理：0 接管（保持前台）/ 1 停放（恢复原应用） -->
+    <string-array name="display_move_mode">
+        <item>接管（保持前台）</item>
+        <item>停放（恢复原应用）</item>
+    </string-array>
+
+    <!-- 手势节奏：0 = 自然（随机化），1 = 瞬时（回放/测试） -->
+    <string-array name="gesture_pacing">
+        <item>自然</item>
+        <item>瞬时</item>
+    </string-array>
+
+    <!-- 等待屏幕变化：0 = 画面变化，1 = 换页，2 = 画面稳定 -->
+    <string-array name="screen_change_type">
+        <item>画面变化</item>
+        <item>页面切换</item>
+        <item>画面稳定</item>
     </string-array>
 
     <string-array name="restart_type">
@@ -217,6 +355,22 @@
         <item>大小</item>
         <item>父节点</item>
         <item>有子节点</item>
+        <item>包名</item>
+        <item>可长按</item>
+        <item>可滚动</item>
+        <item>可获得焦点</item>
+        <item>可编辑</item>
+        <item>已选中</item>
+        <item>已勾选</item>
+        <item>已聚焦</item>
+        <item>是否启用</item>
+        <item>提示文本</item>
+        <item>层级深度</item>
+        <item>支持操作</item>
+        <item>窗口ID</item>
+        <item>输入类型</item>
+        <item>资源名</item>
+        <item>来源布局</item>
     </string-array>
 
     <string-array name="toast_length_type">
@@ -250,12 +404,48 @@
         <item>原图</item>
         <item>两倍</item>
         <item>四倍</item>
+        <item>0.8 倍</item>
+        <item>1.2 倍</item>
+        <item>1.5 倍</item>
+    </string-array>
+
+    <!-- 多尺度模板搜索：与 FindImageAction/FindImagesAction 里的 SEARCH_SCALES 百分比逐位对应 -->
+    <string-array name="image_search_scales">
+        <item>0.5 倍</item>
+        <item>0.8 倍</item>
+        <item>1.0 倍</item>
+        <item>1.2 倍</item>
+        <item>1.5 倍</item>
+    </string-array>
+
+    <string-array name="image_search_scales_desc">
+        <item>模板缩到一半，适合目标明显小于模板</item>
+        <item>模板略缩小，适合目标比模板小约两成</item>
+        <item>模板原尺寸，最准也最慢</item>
+        <item>模板略放大，适合目标比模板大约两成</item>
+        <item>模板放大一半，适合目标明显大于模板</item>
     </string-array>
 
     <string-array name="picker_node_type">
         <item>仅可用</item>
         <item>顶部优先</item>
         <item>深度优先</item>
+        <item>最小面积优先</item>
+    </string-array>
+
+    <string-array name="picker_node_filter">
+        <item>全部</item>
+        <item>可点击</item>
+        <item>可编辑</item>
+        <item>可勾选</item>
+        <item>已勾选</item>
+        <item>可聚焦</item>
+        <item>已聚焦</item>
+        <item>已选中</item>
+        <item>已启用</item>
+        <item>已禁用</item>
+        <item>可见</item>
+        <item>不可见</item>
     </string-array>
 
     <string-array name="float_pos_type">
@@ -392,4 +582,267 @@
         <item>音乐应用</item>
     </string-array>
 
+    <!-- 数学公式可插入的常用函数，格式为「函数名|说明」 -->
+    <string-array name="math_expression_functions" translatable="false">
+        <item>abs|取绝对值</item>
+        <item>acos|求反余弦</item>
+        <item>asin|求反正弦</item>
+        <item>atan|求反正切</item>
+        <item>cbrt|求立方根</item>
+        <item>ceil|向上取整</item>
+        <item>cos|求余弦</item>
+        <item>cosh|求双曲余弦</item>
+        <item>exp|求指数（e 的 x 次方）</item>
+        <item>floor|向下取整</item>
+        <item>log|求自然对数（底 e）</item>
+        <item>log2|求以 2 为底的对数</item>
+        <item>log10|求以 10 为底的对数</item>
+        <item>sin|求正弦</item>
+        <item>sinh|求双曲正弦</item>
+        <item>sqrt|求平方根</item>
+        <item>tan|求正切</item>
+        <item>tanh|求双曲正切</item>
+        <item>signum|求符号（负 -1、零 0、正 1）</item>
+    </string-array>
+
+    <string-array name="boolean_combine_type">
+        <item>全部成立（与）</item>
+        <item>任一成立（或）</item>
+    </string-array>
+
+    <string-array name="number_compare_type">
+        <item>大于</item>
+        <item>小于</item>
+        <item>等于</item>
+        <item>大于等于</item>
+        <item>小于等于</item>
+        <item>不等于</item>
+    </string-array>
+
+    <string-array name="file_write_mode">
+        <item>覆盖整个文件</item>
+        <item>追加一行</item>
+    </string-array>
+
+    <string-array name="file_create_mode">
+        <item>文件</item>
+        <item>文件夹</item>
+    </string-array>
+
+    <string-array name="file_line_mode">
+        <item>写入指定行</item>
+        <item>替换指定行</item>
+        <item>删除指定行</item>
+    </string-array>
+
+    <string-array name="task_code_variable_type">
+        <item>文本</item>
+        <item>数字</item>
+        <item>整数</item>
+        <item>布尔</item>
+        <item>列表（文本）</item>
+        <item>字典（文本 → 文本）</item>
+    </string-array>
+
+    <string-array name="http_method">
+        <item>GET</item>
+        <item>POST</item>
+        <item>PUT</item>
+        <item>DELETE</item>
+        <item>PATCH</item>
+        <item>HEAD</item>
+    </string-array>
+
+    <string-array name="touch_node_find_type">
+        <item>文本包含</item>
+        <item>文本精确</item>
+        <item>ViewId</item>
+        <item>当前焦点</item>
+        <item>坐标</item>
+    </string-array>
+
+    <string-array name="multi_touch_gesture_type">
+        <item>捏合缩放</item>
+        <item>双指旋转</item>
+    </string-array>
+
+    <string-array name="pinch_type">
+        <item>放大</item>
+        <item>缩小</item>
+    </string-array>
+
+    <string-array name="sunrise_sunset_type">
+        <item>日出</item>
+        <item>日落</item>
+    </string-array>
+
+    <!-- 与 SystemSettingAction.SETTINGS 映射表按同一顺序同步维护，条目数必须一致 -->
+    <string-array name="system_setting_items">
+        <item>屏幕亮度</item>
+        <item>自动亮度</item>
+        <item>屏幕超时</item>
+        <item>自动旋转</item>
+        <item>字体缩放</item>
+        <item>震动反馈</item>
+        <item>触摸音效</item>
+        <item>震动响铃</item>
+        <item>指针速度</item>
+        <item>24 小时制</item>
+        <item>铃声</item>
+        <item>通知铃声</item>
+        <item>自动日期时间</item>
+        <item>勿扰模式</item>
+        <item>飞行模式</item>
+        <item>充电时常亮</item>
+        <item>窗口动画缩放</item>
+        <item>过渡动画缩放</item>
+        <item>动画时长缩放</item>
+        <item>默认输入法</item>
+    </string-array>
+
+    <string-array name="system_setting_channel">
+        <item>自动</item>
+        <item>系统 API</item>
+        <item>Shell（root/Shizuku）</item>
+    </string-array>
+
+    <string-array name="sensor_type">
+        <item>摇一摇</item>
+        <item>翻转</item>
+        <item>接近</item>
+        <item>光线</item>
+    </string-array>
+
+    <!-- 翻转方向：与 FlipDetector 的方向掩码、SensorStartAction 的下拉索引逐位对应 -->
+    <string-array name="sensor_flip_direction">
+        <item>屏幕朝上 → 屏幕朝下</item>
+        <item>屏幕朝下 → 屏幕朝上</item>
+        <item>任意方向 → 屏幕朝下</item>
+    </string-array>
+
+    <!-- 传感器监听：与 SensorWaitManager 的 SENSOR_TYPES 逐位对应 -->
+    <string-array name="sensor_watch_type">
+        <item>加速度</item>
+        <item>磁力</item>
+        <item>陀螺仪</item>
+        <item>光线</item>
+        <item>距离</item>
+        <item>重力</item>
+        <item>线性加速度</item>
+        <item>旋转矢量</item>
+        <item>环境温度</item>
+        <item>气压</item>
+        <item>湿度</item>
+        <item>方向</item>
+        <item>计步</item>
+    </string-array>
+
+    <!-- 采样精度：与 SensorWaitManager 的 SENSOR_RATES 逐位对应 -->
+    <string-array name="sensor_watch_rate">
+        <item>最高</item>
+        <item>较高</item>
+        <item>普通</item>
+        <item>省电</item>
+    </string-array>
+
+    <string-array name="volume_key_type">
+        <item>音量加</item>
+        <item>音量减</item>
+    </string-array>
+
+    <string-array name="media_key_type">
+        <item>播放暂停</item>
+        <item>下一曲</item>
+        <item>上一曲</item>
+    </string-array>
+
+    <string-array name="app_install_type">
+        <item>安装</item>
+        <item>卸载</item>
+    </string-array>
+
+    <string-array name="zip_mode">
+        <item>压缩</item>
+        <item>解压</item>
+    </string-array>
+
+    <string-array name="zip_level">
+        <item>最快</item>
+        <item>标准</item>
+        <item>更高</item>
+        <item>最强</item>
+    </string-array>
+
+    <!-- cron 触发（C7）：与 CronTriggerAction.getZoneId 的取值约定一致 -->
+    <string-array name="cron_zone">
+        <item>系统时区</item>
+        <item>UTC</item>
+    </string-array>
+
+    <!-- cron 错过策略（C7）：与 CronTriggerAction.getMissPolicy 的取值约定一致 -->
+    <string-array name="cron_miss_policy">
+        <item>错过的跳过</item>
+        <item>错过补一次</item>
+    </string-array>
+
+    <!-- 语音识别语言（C5）：与 SpeechRecognizeAction.LANGUAGE_VALUES 逐位对应 -->
+    <string-array name="speech_language">
+        <item>跟随系统</item>
+        <item>中文（zh-CN）</item>
+        <item>英文（en-US）</item>
+    </string-array>
+
+    <!-- 倒立角度档位：与 InvertDetector.ANGLE_DEGREES 的下标逐位对应（0=严格 30°、1=适中 40°、2=宽松 55°） -->
+    <string-array name="invert_angle">
+        <item>严格（30°）</item>
+        <item>适中（40°）</item>
+        <item>宽松（55°）</item>
+    </string-array>
+
+    <!-- 熄屏模式：与 ScreenOffAction 的模式下标对应（0=自动、1=只熄屏、2=强制锁屏） -->
+    <string-array name="screen_off_mode">
+        <item>自动（优先只熄屏）</item>
+        <item>只熄屏（需 root）</item>
+        <item>强制锁屏</item>
+    </string-array>
+
+    <!-- 手柄触发方式：顺序与 GamepadEvent.Kind 一致（按下/松开/长按） -->
+    <string-array name="gamepad_trigger_type">
+        <item>按下</item>
+        <item>松开</item>
+        <item>长按</item>
+    </string-array>
+
+    <!-- 手柄设备范围：0=任意手柄 1=指定手柄 -->
+    <string-array name="gamepad_device_mode">
+        <item>任意手柄</item>
+        <item>指定手柄</item>
+    </string-array>
+    <string-array name="gamepad_send_mode">
+        <item>点按</item>
+        <item>摇杆</item>
+    </string-array>
+    <string-array name="gamepad_send_channel">
+        <item>自动</item>
+        <item>虚拟手柄设备</item>
+        <item>事件注入</item>
+    </string-array>
+    <string-array name="gamepad_send_button">
+        <item>@string/gamepad_send_button_south</item>
+        <item>@string/gamepad_send_button_east</item>
+        <item>@string/gamepad_send_button_west</item>
+        <item>@string/gamepad_send_button_north</item>
+        <item>@string/gamepad_send_button_dpad_up</item>
+        <item>@string/gamepad_send_button_dpad_down</item>
+        <item>@string/gamepad_send_button_dpad_left</item>
+        <item>@string/gamepad_send_button_dpad_right</item>
+        <item>@string/gamepad_send_button_l1</item>
+        <item>@string/gamepad_send_button_r1</item>
+        <item>@string/gamepad_send_button_l2</item>
+        <item>@string/gamepad_send_button_r2</item>
+        <item>@string/gamepad_send_button_l3</item>
+        <item>@string/gamepad_send_button_r3</item>
+        <item>@string/gamepad_send_button_start</item>
+        <item>@string/gamepad_send_button_select</item>
+    </string-array>
 </resources>

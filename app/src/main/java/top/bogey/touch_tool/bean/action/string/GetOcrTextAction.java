@@ -78,6 +78,8 @@ public class GetOcrTextAction extends ExecuteOrCalculateAction implements SyncAc
             textArray.add(new PinString(result.getText()));
             RectF area = result.getArea();
             Rect rect = new Rect((int) area.left, (int) area.top, (int) area.right, (int) area.bottom);
+            // C5：按图片与当前屏的实际尺寸换算 OCR 坐标
+            rect = runnable.mapImageAreaToDisplay(rect, bitmap);
             areaArray.add(new PinArea(rect));
             confArray.add(new PinInteger((int) (result.getValue() * 100)));
         }

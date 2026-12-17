@@ -18,34 +18,15 @@
         android:layout_height="wrap_content"
         android:orientation="vertical">
 
-        <com.google.android.material.button.MaterialButtonGroup
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="end"
-            android:spacing="0dp">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/lockButton"
-                style="?attr/iconButton"
-                android:backgroundTint="@color/fill_button_background_check"
-                android:checkable="true"
-                app:icon="@drawable/icon_lock_open"
-                app:iconTint="@color/button_container_check" />
+            <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/lockButton" android:contentDescription="@string/control_lock_card" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_lock_open" app:tint="@color/blueprint_button_container_check" app:bpCheckFill="@color/blueprint_fill_button_background_check" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/copyButton"
-                style="?attr/iconButton"
-                app:icon="@drawable/icon_content_copy" />
+            <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/copyButton" android:contentDescription="@string/control_copy_card" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_content_copy" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/removeButton"
-                style="?attr/iconButton"
-                android:backgroundTint="@color/fill_button_background_error_check"
-                android:checkable="true"
-                app:icon="@drawable/icon_delete"
-                app:iconTint="@color/button_container_check" />
+            <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/removeButton" android:contentDescription="@string/control_remove_card" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_delete" app:tint="@color/blueprint_button_container_error_check" app:bpCheckFill="@color/blueprint_fill_button_background_error_check" />
 
-        </com.google.android.material.button.MaterialButtonGroup>
+        </LinearLayout>
 
         <com.google.android.material.textfield.TextInputLayout
             android:id="@+id/textBox"
@@ -67,7 +48,7 @@
         </com.google.android.material.textfield.TextInputLayout>
 
         <com.google.android.material.card.MaterialCardView
-            style="@style/Widget.Material3.CardView.Filled"
+            style="?attr/materialCardViewFilledStyle"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:layout_margin="?attr/defaultPadding"

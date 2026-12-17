@@ -78,6 +78,8 @@ public class FindOcrTextAction extends FindExecuteAction implements SyncAction {
             if (AppUtil.isStringContains(result.getText(), value)) {
                 RectF area = result.getArea();
                 Rect rect = new Rect((int) area.left, (int) area.top, (int) area.right, (int) area.bottom);
+                // C5：图片针脚会按当前屏缩放，结果坐标换算回当前屏逻辑坐标
+                rect = runnable.mapImageAreaToDisplay(rect, bitmap);
                 resultAreaPin.getValue(PinArea.class).setValue(rect);
                 resultTextPin.getValue(PinString.class).setValue(result.getText());
                 resultConfidencePin.getValue(PinInteger.class).setValue((int) (result.getValue() * 100));

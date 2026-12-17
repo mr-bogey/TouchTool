@@ -109,6 +109,15 @@ public class VariableSaver {
         });
     }
 
+    public void renameVariablesTag(String oldTag, String newTag) {
+        getVars().forEach(variable -> {
+            if (!variable.getTags().contains(oldTag)) return;
+            variable.removeTag(oldTag);
+            variable.addTag(newTag);
+            variable.save();
+        });
+    }
+
     public void addListener(VariableSaveListener listener) {
         listeners.add(listener);
     }

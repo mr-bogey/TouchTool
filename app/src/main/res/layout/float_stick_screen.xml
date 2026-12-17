@@ -50,11 +50,13 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/saveButton"
+                android:contentDescription="@string/save"
                 style="?attr/iconButton"
                 app:icon="@drawable/icon_save" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/closeButton"
+                android:contentDescription="@string/close"
                 style="?attr/iconButton"
                 app:icon="@drawable/icon_close" />
 

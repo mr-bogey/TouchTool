@@ -1,0 +1,9 @@
+[package]
+name = "touch-runtime"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+touch-compiler = { path = "../touch-compiler" }
+touch-data = { path = "../touch-data" }

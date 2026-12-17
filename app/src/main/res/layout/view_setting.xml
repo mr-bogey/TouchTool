@@ -44,6 +44,16 @@
                 android:layout_width="match_parent"
                 android:layout_height="?attr/defaultPadding" />
 
+            <ViewStub
+                android:id="@+id/permissionBlockStub"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout="@layout/view_setting_permission_block" />
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="?attr/defaultPadding" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -65,7 +75,7 @@
                         android:layout_margin="?attr/defaultPadding"
                         android:layout_weight="1"
                         android:text="@string/app_setting"
-                        android:textSize="12sp" />
+                        style="@style/Theme.TouchTool.SectionHeader" />
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/versionText"
@@ -88,17 +98,6 @@
                     app:icon="@drawable/icon_notifications"
                     app:title="@string/app_setting_forge_service" />
 
-                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
-                    android:id="@+id/hideBackSwitch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="?attr/defaultOffset"
-                    android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="middle"
-                    app:description="@string/app_setting_hide_back_desc"
-                    app:icon="@drawable/icon_visibility_off"
-                    app:title="@string/app_setting_hide_back" />
-
                 <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
                     android:id="@+id/ignoreBatterySetting"
                     android:layout_width="match_parent"
@@ -110,6 +109,33 @@
                     app:descriptionAccent="true"
                     app:icon="@drawable/icon_battery_android_full"
                     app:title="@string/app_setting_ignore_battery" />
+
+                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetGroup
+                    android:id="@+id/startupGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="?attr/defaultOffset"
+                    android:layout_marginTop="?attr/defaultOffset"
+                    app:rowCorner="middle"
+                    app:icon="@drawable/icon_autoplay"
+                    app:title="@string/setting_group_startup">
+
+                    <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
+                        android:id="@+id/autoRestartSwitch"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:description="@string/app_setting_auto_reload_desc"
+                        app:icon="@drawable/icon_refresh"
+                        app:title="@string/app_setting_auto_reload" />
+
+                    <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
+                        android:id="@+id/autoStartSwitch"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        app:description="@string/app_setting_auto_start_desc"
+                        app:icon="@drawable/icon_autoplay"
+                        app:title="@string/app_setting_auto_start" />
+                </top.bogey.touch_tool.ui.setting.widget.SettingWidgetGroup>
 
                 <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSelect
                     android:id="@+id/autoBackupSelect"
@@ -143,193 +169,11 @@
                 android:layout_width="match_parent"
                 android:layout_height="?attr/defaultPadding" />
 
-            <LinearLayout
+            <ViewStub
+                android:id="@+id/taskBlockStub"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content">
-
-                    <Space
-                        android:layout_width="?attr/minTouchTargetSize"
-                        android:layout_height="wrap_content" />
-
-                    <com.google.android.material.textview.MaterialTextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_margin="?attr/defaultPadding"
-                        android:text="@string/permission_setting"
-                        android:textSize="12sp" />
-
-                </LinearLayout>
-
-                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSelect
-                    android:id="@+id/superUserSelect"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="?attr/defaultOffset"
-                    android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="top"
-                    app:collapsible="true"
-                    app:description="@string/permission_setting_super_user_desc"
-                    app:icon="@drawable/icon_adb"
-                    app:options="@array/super_user_type"
-                    app:title="@string/permission_setting_super_user" />
-
-                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSelect
-                    android:id="@+id/notificationTypeSelect"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="?attr/defaultOffset"
-                    android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="middle"
-                    app:collapsible="true"
-                    app:description="@string/permission_setting_notification_type_desc"
-                    app:icon="@drawable/icon_notifications_active"
-                    app:options="@array/notification_source_type"
-                    app:title="@string/permission_setting_notification_type" />
-
-                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
-                    android:id="@+id/notificationTypeCmd"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="?attr/defaultOffset"
-                    android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="middle"
-                    app:description="@string/permission_setting_notification_type_sensitive_desc"
-                    app:icon="@drawable/icon_visibility"
-                    app:title="@string/permission_setting_notification_type_sensitive" />
-
-                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
-                    android:id="@+id/alarmSwitch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="?attr/defaultOffset"
-                    android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="middle"
-                    app:description="@string/permission_setting_alarm_desc"
-                    app:icon="@drawable/icon_timer"
-                    app:title="@string/permission_setting_alarm" />
-
-                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
-                    android:id="@+id/bluetoothSwitch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="?attr/defaultOffset"
-                    android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="middle"
-                    app:description="@string/permission_setting_bluetooth_desc"
-                    app:icon="@drawable/icon_bluetooth"
-                    app:title="@string/permission_setting_bluetooth" />
-
-                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
-                    android:id="@+id/locationSwitch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="?attr/defaultOffset"
-                    android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="bottom"
-                    app:description="@string/permission_setting_location_desc"
-                    app:icon="@drawable/icon_my_location"
-                    app:title="@string/permission_setting_location" />
-
-            </LinearLayout>
-
-            <Space
-                android:layout_width="match_parent"
-                android:layout_height="?attr/defaultPadding" />
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical">
-
-                <LinearLayout
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content">
-
-                    <Space
-                        android:layout_width="?attr/minTouchTargetSize"
-                        android:layout_height="wrap_content" />
-
-                    <com.google.android.material.textview.MaterialTextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_margin="?attr/defaultPadding"
-                        android:text="@string/task_setting"
-                        android:textSize="12sp" />
-
-                </LinearLayout>
-
-                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
-                    android:id="@+id/showTouchSwitch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="?attr/defaultOffset"
-                    android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="top"
-                    app:description="@string/task_setting_show_touch_desc"
-                    app:icon="@drawable/icon_gesture"
-                    app:title="@string/task_setting_show_touch" />
-
-                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
-                    android:id="@+id/showTargetAreaSwitch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="?attr/defaultOffset"
-                    android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="middle"
-                    app:description="@string/task_setting_show_target_area_desc"
-                    app:icon="@drawable/icon_area"
-                    app:title="@string/task_setting_show_target_area" />
-
-                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
-                    android:id="@+id/taskTipsSwitch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="?attr/defaultOffset"
-                    android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="middle"
-                    app:description="@string/task_setting_start_tips_desc"
-                    app:icon="@drawable/icon_notifications"
-                    app:title="@string/task_setting_start_tips" />
-
-                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
-                    android:id="@+id/detailLogSwitch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="?attr/defaultOffset"
-                    android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="middle"
-                    app:description="@string/task_setting_detail_log_desc"
-                    app:icon="@drawable/icon_draw"
-                    app:title="@string/task_setting_detail_log" />
-
-                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
-                    android:id="@+id/resetLogSwitch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="?attr/defaultOffset"
-                    android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="middle"
-                    app:description="@string/task_setting_log_reset_on_start_desc"
-                    app:icon="@drawable/icon_refresh"
-                    app:title="@string/task_setting_log_reset_on_start" />
-
-                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
-                    android:id="@+id/volumeButtonExitSwitch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="?attr/defaultOffset"
-                    android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="bottom"
-                    app:description="@string/task_setting_volume_button_exit_desc"
-                    app:icon="@drawable/icon_keyboard"
-                    app:title="@string/task_setting_volume_button_exit" />
-
-            </LinearLayout>
+                android:layout="@layout/view_setting_task_block" />
 
             <Space
                 android:layout_width="match_parent"
@@ -353,7 +197,7 @@
                         android:layout_height="wrap_content"
                         android:layout_margin="?attr/defaultPadding"
                         android:text="@string/blueprint_setting"
-                        android:textSize="12sp" />
+                        style="@style/Theme.TouchTool.SectionHeader" />
 
                 </LinearLayout>
 
@@ -366,7 +210,7 @@
                     app:rowCorner="top"
                     app:collapsible="true"
                     app:description="@string/blueprint_setting_card_default_desc"
-                    app:icon="@drawable/icon_visibility"
+                    app:icon="@drawable/icon_mobile"
                     app:options="@array/card_default_type"
                     app:title="@string/blueprint_setting_card_default" />
 
@@ -376,7 +220,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="?attr/defaultOffset"
                     android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="bottom"
+                    app:rowCorner="middle"
                     app:collapsible="true"
                     app:description="@string/blueprint_setting_arrange_card_offset_desc"
                     app:icon="@drawable/icon_straighten"
@@ -384,6 +228,18 @@
                     app:min="1"
                     app:title="@string/blueprint_setting_arrange_card_offset"
                     app:value="1" />
+
+                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
+                    android:id="@+id/supportFreeFormSwitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="?attr/defaultOffset"
+                    android:layout_marginTop="?attr/defaultOffset"
+                    app:rowCorner="bottom"
+                    app:description="@string/preference_setting_support_free_form_desc"
+                    app:icon="@drawable/icon_mobile"
+                    app:options="@array/theme_type"
+                    app:title="@string/preference_setting_support_free_form" />
             </LinearLayout>
 
             <Space
@@ -408,32 +264,9 @@
                         android:layout_height="wrap_content"
                         android:layout_margin="?attr/defaultPadding"
                         android:text="@string/preference_setting"
-                        android:textSize="12sp" />
+                        style="@style/Theme.TouchTool.SectionHeader" />
 
                 </LinearLayout>
-
-                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
-                    android:id="@+id/manualPlaySetting"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="?attr/defaultOffset"
-                    android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="top"
-                    app:description="@string/preference_setting_manual_play_desc_1"
-                    app:icon="@drawable/icon_touch_app"
-                    app:title="@string/preference_setting_manual_play" />
-
-                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
-                    android:id="@+id/supportFreeFormSwitch"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginBottom="?attr/defaultOffset"
-                    android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="middle"
-                    app:description="@string/preference_setting_support_free_form_desc"
-                    app:icon="@drawable/icon_mobile"
-                    app:options="@array/theme_type"
-                    app:title="@string/preference_setting_support_free_form" />
 
                 <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSelect
                     android:id="@+id/themeSelect"
@@ -441,7 +274,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="?attr/defaultOffset"
                     android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="middle"
+                    app:rowCorner="top"
                     app:collapsible="true"
                     app:icon="@drawable/icon_dark_mode"
                     app:options="@array/theme_type"
@@ -453,10 +286,71 @@
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="?attr/defaultOffset"
                     android:layout_marginTop="?attr/defaultOffset"
-                    app:rowCorner="bottom"
+                    app:rowCorner="middle"
                     app:description="@string/preference_setting_color_desc"
                     app:icon="@drawable/icon_palette"
                     app:title="@string/preference_setting_color" />
+
+                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
+                    android:id="@+id/hideBackSwitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="?attr/defaultOffset"
+                    android:layout_marginTop="?attr/defaultOffset"
+                    app:rowCorner="bottom"
+                    app:description="@string/app_setting_hide_back_desc"
+                    app:icon="@drawable/icon_visibility_off"
+                    app:title="@string/app_setting_hide_back" />
+
+            </LinearLayout>
+
+            <Space
+                android:layout_width="match_parent"
+                android:layout_height="?attr/defaultPadding" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content">
+
+                    <Space
+                        android:layout_width="?attr/minTouchTargetSize"
+                        android:layout_height="wrap_content" />
+
+                    <com.google.android.material.textview.MaterialTextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_margin="?attr/defaultPadding"
+                        android:text="@string/developer_setting"
+                        style="@style/Theme.TouchTool.SectionHeader" />
+
+                </LinearLayout>
+
+                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
+                    android:id="@+id/showTouchesSwitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="?attr/defaultOffset"
+                    android:layout_marginTop="?attr/defaultOffset"
+                    app:rowCorner="top"
+                    app:description="@string/developer_setting_show_touches_desc"
+                    app:icon="@drawable/icon_gesture"
+                    app:title="@string/developer_setting_show_touches" />
+
+                <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
+                    android:id="@+id/pointerLocationSwitch"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="?attr/defaultOffset"
+                    android:layout_marginTop="?attr/defaultOffset"
+                    app:rowCorner="bottom"
+                    app:description="@string/developer_setting_pointer_location_desc"
+                    app:icon="@drawable/icon_my_location"
+                    app:title="@string/developer_setting_pointer_location" />
 
             </LinearLayout>
 

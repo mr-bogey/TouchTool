@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<CheckedTextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/choiceMenuItem"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="48dp"
+    android:background="@drawable/choice_menu_background"
+    android:checkMark="@null"
+    android:ellipsize="end"
+    android:gravity="start|center_vertical"
+    android:maxLines="2"
+    android:paddingHorizontal="16dp"
+    android:paddingVertical="8dp"
+    android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+    android:textColor="@color/choice_menu_text" />

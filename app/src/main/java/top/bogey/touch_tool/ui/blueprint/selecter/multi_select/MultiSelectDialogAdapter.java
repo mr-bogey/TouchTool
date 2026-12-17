@@ -114,18 +114,20 @@ public class MultiSelectDialogAdapter extends RecyclerView.Adapter<MultiSelectDi
         public void refresh(PinMultiSelect.MultiSelectObject selectObject) {
             this.selectObject = selectObject;
             binding.title.setText(selectObject.title());
-            binding.description.setText(selectObject.description());
-
-            binding.getRoot().setChecked(selectObjects.contains(selectObject));
+            String description = selectObject.description();
+            binding.description.setText(description);
+            binding.description.setVisibility(description == null || description.isEmpty()
+                    ? android.view.View.GONE : android.view.View.VISIBLE);
+            binding.check.setChecked(selectObjects.contains(selectObject));
         }
 
         private void selectObject() {
             if (selectObjects.contains(selectObject)) {
                 selectObjects.remove(selectObject);
-                binding.getRoot().setChecked(false);
+                binding.check.setChecked(false);
             } else {
                 selectObjects.add(selectObject);
-                binding.getRoot().setChecked(true);
+                binding.check.setChecked(true);
             }
         }
     }

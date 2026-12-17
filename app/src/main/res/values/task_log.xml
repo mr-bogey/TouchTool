@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="log_branch_number">分支 %1$d</string>
+    <string name="log_async_branch">异步分支</string>
+    <string name="log_executing">执行中 · %1$s</string>
+</resources>

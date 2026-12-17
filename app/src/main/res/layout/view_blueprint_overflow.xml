@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/overflowRow"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_gravity="end"
+    android:layout_marginTop="8dp"
+    android:visibility="gone">
+
+    <top.bogey.touch_tool.ui.blueprint.widget.BlueprintControlBar
+        style="@style/Theme.TouchTool.FloatingControlBar"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full">
+
+        <com.google.android.material.button.MaterialButtonGroup
+            android:layout_width="wrap_content"
+            android:layout_height="?attr/iconButtonSize"
+            android:spacing="?attr/defaultOffset">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/overflowUndoButton"
+                style="@style/Theme.TouchTool.BlueprintBarButton"
+                android:contentDescription="@string/blueprint_undo"
+                app:icon="@drawable/icon_undo" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/overflowRedoButton"
+                style="@style/Theme.TouchTool.BlueprintBarButton"
+                android:contentDescription="@string/blueprint_redo"
+                app:icon="@drawable/icon_redo" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/overflowAuxButton"
+                style="@style/Theme.TouchTool.BlueprintBarButton.Toggle"
+                android:contentDescription="@string/blueprint_edit_tools"
+                app:icon="@drawable/icon_zoom_in_map" />
+
+        </com.google.android.material.button.MaterialButtonGroup>
+
+    </top.bogey.touch_tool.ui.blueprint.widget.BlueprintControlBar>
+</LinearLayout>

@@ -32,13 +32,14 @@
         android:paddingEnd="0dp"
         android:paddingBottom="96dp"
         android:scrollbars="none"
-        app:layoutManager="androidx.recyclerview.widget.StaggeredGridLayoutManager"
+        app:layoutManager="top.bogey.touch_tool.utils.ui.SafeStaggeredGridLayoutManager"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
         app:spanCount="4"
         tools:listitem="@layout/view_tool_model_manager_item" />
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/addButton"
+        android:contentDescription="@string/control_model_add"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"

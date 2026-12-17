@@ -3,17 +3,14 @@ package top.bogey.touch_tool.ui.play;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.view.LayoutInflater;
-import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 
-import com.google.android.material.button.MaterialButton;
-
 import top.bogey.touch_tool.MainApplication;
 import top.bogey.touch_tool.R;
 import top.bogey.touch_tool.databinding.FloatPlayHideChoiceBinding;
-import top.bogey.touch_tool.utils.DisplayUtil;
+import top.bogey.touch_tool.databinding.ItemDialogChoiceBinding;
 import top.bogey.touch_tool.utils.EAnchor;
 import top.bogey.touch_tool.utils.callback.ResultCallback;
 import top.bogey.touch_tool.utils.float_window_manager.FloatInterface;
@@ -28,13 +25,14 @@ public class PlayFloatHideChoiceView extends FrameLayout implements FloatInterfa
 
         binding.closeButton.setOnClickListener(v -> dismiss());
 
+        // 沿用弹窗选择行，末项「手动选择」是打开本面板的入口，不可递归选择。
         String[] strings = getResources().getStringArray(R.array.manual_play_hide_type);
         for (int i = 0; i < strings.length - 1; i++) {
-            MaterialButton button = new MaterialButton(context);
+            var button = ItemDialogChoiceBinding.inflate(LayoutInflater.from(context), binding.buttonBox, false).getRoot();
             button.setText(strings[i]);
             button.setTag(i);
             binding.buttonBox.addView(button);
-            DisplayUtil.setViewWidth(button, ViewGroup.LayoutParams.MATCH_PARENT);
+            button.setFocusable(true);
 
             button.setOnClickListener(v -> {
                 callback.onResult((Integer) button.getTag());

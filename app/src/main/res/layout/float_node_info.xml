@@ -9,6 +9,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/expandButton"
+        android:contentDescription="@string/control_collapse_window"
         style="?attr/iconButton"
         android:layout_marginStart="?attr/defaultPadding"
         app:icon="@drawable/icon_zoom_in_map" />
@@ -32,6 +33,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/closeButton"
+                android:contentDescription="@string/close"
                 style="?attr/iconButton"
                 android:layout_gravity="end|center"
                 app:icon="@drawable/icon_close" />
@@ -61,6 +63,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/parentButton"
+                android:contentDescription="@string/control_parent"
                 style="?attr/iconButton"
                 android:layout_width="0dp"
                 android:layout_weight="1"
@@ -72,6 +75,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/preButton"
+                android:contentDescription="@string/control_sibling_left"
                 style="?attr/iconButton"
                 android:layout_width="0dp"
                 android:layout_weight="1"
@@ -83,6 +87,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/nextButton"
+                android:contentDescription="@string/control_sibling_right"
                 style="?attr/iconButton"
                 android:layout_width="0dp"
                 android:layout_weight="1"
@@ -94,6 +99,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/childButton"
+                android:contentDescription="@string/control_child"
                 style="?attr/iconButton"
                 android:layout_width="0dp"
                 android:layout_weight="1"

@@ -19,8 +19,21 @@ public class PinMultiSelect extends PinList {
         super(PinSubType.MULTI_SELECT, pinObject);
     }
 
+    protected PinMultiSelect(PinSubType subType, PinObject pinObject) {
+        super(subType, pinObject);
+    }
+
     public PinMultiSelect(JsonObject jsonObject) {
         super(jsonObject);
+    }
+
+    // 历史和剪贴板需要保持精确类型与临时选项，恢复后仍可用原多选控件编辑。
+    @Override
+    public PinMultiSelect copy() {
+        PinMultiSelect copy = new PinMultiSelect(getValueType());
+        for (PinObject value : this) copy.add((PinObject) value.copy());
+        copy.selectObjects.addAll(selectObjects);
+        return copy;
     }
 
     public void addSelectObject(MultiSelectObject object) {

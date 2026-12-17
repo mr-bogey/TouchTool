@@ -5,6 +5,7 @@ import android.text.Editable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.inputmethod.InputMethodManager;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
@@ -23,6 +24,7 @@ import top.bogey.touch_tool.databinding.DialogCreateTaskBinding;
 import top.bogey.touch_tool.databinding.ViewTagListItemBinding;
 import top.bogey.touch_tool.ui.recorder.RecorderFloatView;
 import top.bogey.touch_tool.utils.AppUtil;
+import top.bogey.touch_tool.utils.TagNameUtil;
 import top.bogey.touch_tool.utils.callback.BooleanResultCallback;
 
 public class EditTaskDialog extends MaterialAlertDialogBuilder {
@@ -48,10 +50,15 @@ public class EditTaskDialog extends MaterialAlertDialogBuilder {
         binding.recordButton.setVisibility(task.getActions().isEmpty() ? View.VISIBLE : View.GONE);
 
         binding.addTagBtn.setOnClickListener(v -> AppUtil.showEditDialog(context, R.string.task_tag_add, "", result -> {
-            if (result != null && !result.isEmpty()) {
-                TagSaver.getInstance().addTag(result);
-                createChip(result);
+            if (result == null) return;
+            String tag = result.trim();
+            if (!TagNameUtil.check(context, tag)) return;
+            // 重名不再新增芯片，直接把已有标签勾上
+            if (!TagSaver.getInstance().addTag(tag)) {
+                checkExistChip(tag);
+                return;
             }
+            createChip(tag);
         }));
 
         List<String> tags = TagSaver.getInstance().getTags();
@@ -111,6 +118,19 @@ public class EditTaskDialog extends MaterialAlertDialogBuilder {
         Editable text = binding.desEdit.getText();
         if (text != null && text.length() > 0) return text.toString();
         return "";
+    }
+
+    // 重名时勾选已有芯片，避免出现两个同名标签
+    private void checkExistChip(String tag) {
+        for (int i = 0; i < binding.tagBox.getChildCount(); i++) {
+            View child = binding.tagBox.getChildAt(i);
+            if (child instanceof Chip chip && tag.contentEquals(chip.getText())) {
+                chip.setChecked(true);
+                selectedTags.add(tag);
+                return;
+            }
+        }
+        Toast.makeText(getContext(), R.string.tag_exists, Toast.LENGTH_SHORT).show();
     }
 
     private void createChip(String tag) {

@@ -42,6 +42,10 @@ public class OcrModel extends LiteRTModel {
         recConfigs = GsonUtil.getAsObject(jsonObject, "recConfigs", TypeToken.getParameterized(List.class, OcrModelConfig.class).getType(), new ArrayList<>());
     }
 
+    public OcrModelConfig getDetConfig() {
+        return detConfig;
+    }
+
     @Override
     public boolean importModel(Context context, Uri uri) {
         String modelDirPath = getModelDirPath(context);
@@ -170,7 +174,8 @@ public class OcrModel extends LiteRTModel {
         if (output == null) return new ArrayList<>();
         if (output.length != inputWidth * inputHeight) return new ArrayList<>();
 
-        OcrRecInput[] inputs = detPostProcess(bitmap, output, inputWidth, inputHeight, widths, letterBoxInfo);
+        OcrRecInput[] inputs = detPostProcess(bitmap, output, inputWidth, inputHeight, widths, letterBoxInfo,
+                detConfig.getDetThreshold(), detConfig.getBoxScore(), detConfig.getUnclipRatio());
         List<OcrRecInput> list = Arrays.asList(inputs);
         list.sort((o1, o2) -> {
             if (Math.abs(o1.y - o2.y) < 20) {
@@ -218,7 +223,8 @@ public class OcrModel extends LiteRTModel {
         return recPostProcess(output, numClasses, timeStep);
     }
 
-    private static native OcrRecInput[] detPostProcess(Bitmap bitmap, float[] probMap, int width, int height, int[] widths, float[] letterBox);
+    // 检测后处理：阈值、框置信度、外扩比例由 OcrModelConfig 传入，默认值与旧版硬编码一致
+    private static native OcrRecInput[] detPostProcess(Bitmap bitmap, float[] probMap, int width, int height, int[] widths, float[] letterBox, float detThreshold, float boxScore, float unclipRatio);
 
     private static native OcrRecOutput recPostProcess(float[] output, int numClasses, int timeStep);
 }

@@ -18,14 +18,18 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 import top.bogey.touch_tool.MainApplication;
 import top.bogey.touch_tool.R;
 import top.bogey.touch_tool.bean.action.Action;
 import top.bogey.touch_tool.bean.action.start.ApplicationQuitStartAction;
 import top.bogey.touch_tool.bean.action.start.ApplicationStartAction;
+import top.bogey.touch_tool.bean.action.start.ApplicationFreeformStartAction;
 import top.bogey.touch_tool.bean.action.start.BatteryStartAction;
 import top.bogey.touch_tool.bean.action.start.BluetoothStartAction;
 import top.bogey.touch_tool.bean.action.start.BroadcastStartAction;
@@ -35,6 +39,16 @@ import top.bogey.touch_tool.bean.action.start.NotificationStartAction;
 import top.bogey.touch_tool.bean.action.start.ReceivedShareStartAction;
 import top.bogey.touch_tool.bean.action.start.ScreenStartAction;
 import top.bogey.touch_tool.bean.action.start.StartAction;
+import top.bogey.touch_tool.bean.action.start.UdpReceiveStartAction;
+import top.bogey.touch_tool.bean.action.start.VariableChangeStartAction;
+import top.bogey.touch_tool.bean.action.start.HttpServerStartAction;
+import top.bogey.touch_tool.bean.action.start.InvertStartAction;
+import top.bogey.touch_tool.bean.action.start.SensorStartAction;
+import top.bogey.touch_tool.bean.action.start.VolumeKeyStartAction;
+import top.bogey.touch_tool.bean.action.start.MediaButtonStartAction;
+import top.bogey.touch_tool.bean.action.start.GamepadStartAction;
+import top.bogey.touch_tool.bean.action.start.ApplicationInstalledStartAction;
+import top.bogey.touch_tool.bean.action.start.LogcatStartAction;
 import top.bogey.touch_tool.bean.pin.Pin;
 import top.bogey.touch_tool.bean.pin.pin_objects.PinObject;
 import top.bogey.touch_tool.bean.save.setting.SettingSaver;
@@ -47,6 +61,7 @@ import top.bogey.touch_tool.ui.play.SinglePlayView;
 import top.bogey.touch_tool.utils.AppLog;
 import top.bogey.touch_tool.utils.AppUtil;
 import top.bogey.touch_tool.utils.callback.ResultCallback;
+import top.bogey.touch_tool.utils.gamepad.GamepadEvent;
 
 public class TaskInfoSummary {
     private static final String XMLNS_ANDROID = "http://schemas.android.com/apk/res/android";
@@ -76,8 +91,26 @@ public class TaskInfoSummary {
     private BluetoothInfo lastBluetoothInfo;
     private WifiInfo wifiInfo;
     private BroadcastInfo broadcastInfo;
+    private UdpInfo udpInfo;
+    private VariableChangeInfo variableChangeInfo;
+    private PendingHttpRequest pendingHttpRequest;
+    private SensorInfo sensorInfo;
+    private GamepadEvent gamepadInfo;
+    // 倒立姿态：MonitorService 节流更新（纯赋值，不触发任务），供「倒立状态」卡读当前姿态。
+    // 与倒立开始卡的触发事件是两条通道，互不影响。
+    private volatile InvertInfo invertInfo;
+    // 最近一次倒立触发是否由亮屏快判发起（true 多为口袋/通知误亮屏，false 为亮屏期间持续倒立）。
+    // 姿态更新不会覆盖它，只有真正的触发才更新，所以状态卡在触发之后任意时刻读到的都是那次触发的来源。
+    private volatile boolean invertFromScreenOn;
+    private AppInstallInfo appInstallInfo;
+    private VolumeKeyInfo volumeKeyInfo;
+    private MediaButtonInfo mediaButtonInfo;
+    private LogcatInfo logcatInfo;
     private String lastClipboard;
     private List<NotworkState> networkState;
+    // 当前主屏小窗（freeform）应用（P1）：进入/离开时由 SmallWindowWatch 更新
+    private volatile String freeformPackage;
+    private volatile String freeformActivity;
 
     public void resetApps() {
         apps.clear();
@@ -316,12 +349,32 @@ public class TaskInfoSummary {
         MainAccessibilityService service = MainApplication.getInstance().getService();
         if (service == null || !service.isEnabled()) return;
 
+        // 事件稀释：电量/网络这类状态事件会成串上报，窗口内的后续事件合并成一次触发
+        if (DEBOUNCED_TRIGGERS.contains(clazz) && isDebounced(clazz)) return;
+
         for (Task task : TaskSaver.getInstance().getTasks(clazz)) {
             for (Action action : task.getActions(clazz)) {
                 StartAction startAction = (StartAction) action;
                 if (startAction.isEnable() && startAction.ready()) service.runTask(task, startAction);
             }
         }
+    }
+
+    // 需要去抖的触发器类型：短时间内重复上报的事件只触发一次
+    private final static Set<Class<?>> DEBOUNCED_TRIGGERS = Set.of(
+            BatteryStartAction.class,
+            NetworkStartAction.class,
+            NotificationStartAction.class
+    );
+    private final static long TRIGGER_DEBOUNCE_MS = 300;
+    private final Map<Class<?>, Long> triggerTimestamps = new ConcurrentHashMap<>();
+
+    private boolean isDebounced(Class<?> clazz) {
+        long now = System.currentTimeMillis();
+        Long last = triggerTimestamps.get(clazz);
+        if (last != null && now - last < TRIGGER_DEBOUNCE_MS) return true;
+        triggerTimestamps.put(clazz, now);
+        return false;
     }
 
     public void tryStartNotificationActions(Notification notification) {
@@ -447,6 +500,27 @@ public class TaskInfoSummary {
         return packageActivity;
     }
 
+    // 小窗（freeform）进入边沿（P1）：记录当前小窗应用并触发「应用进入小窗」开始动作
+    public void onFreeformEnter(String packageName, String activityName) {
+        if (packageName == null || packageName.isEmpty()) return;
+        freeformPackage = packageName;
+        freeformActivity = activityName;
+        tryStartActions(ApplicationFreeformStartAction.class);
+    }
+
+    public void onFreeformExit() {
+        freeformPackage = null;
+        freeformActivity = null;
+    }
+
+    public String getFreeformPackage() {
+        return freeformPackage;
+    }
+
+    public String getFreeformActivity() {
+        return freeformActivity;
+    }
+
     public PackageActivity getLastPackageActivity() {
         return lastPackageActivity;
     }
@@ -522,6 +596,143 @@ public class TaskInfoSummary {
         tryStartActions(BroadcastStartAction.class);
     }
 
+    public UdpInfo getUdpInfo() {
+        return udpInfo;
+    }
+
+    public void setUdpInfo(int port, String address, String content) {
+        udpInfo = new UdpInfo(port, address, content);
+        tryStartActions(UdpReceiveStartAction.class);
+    }
+
+    public VariableChangeInfo getVariableChangeInfo() {
+        return variableChangeInfo;
+    }
+
+    public void setVariableChangeInfo(String varId, String value) {
+        variableChangeInfo = new VariableChangeInfo(varId, value);
+        tryStartActions(VariableChangeStartAction.class);
+    }
+
+    public PendingHttpRequest getHttpServerInfo() {
+        return pendingHttpRequest;
+    }
+
+    public void setHttpServerInfo(PendingHttpRequest request) {
+        pendingHttpRequest = request;
+        tryStartActions(HttpServerStartAction.class);
+    }
+
+    public SensorInfo getSensorInfo() {
+        return sensorInfo;
+    }
+
+    public void setSensorInfo(int type, float value) {
+        setSensorInfo(type, value, 0);
+    }
+
+    public void setSensorInfo(int type, float value, int direction) {
+        SensorInfo snapshot = new SensorInfo(type, value, direction);
+        sensorInfo = snapshot;
+        tryStartSensorActions(snapshot);
+    }
+
+    // 传感器触发要带事件快照：ready() 在主线程判定，runTask 会把任务丢线程池，
+    // execute() 时 sensorInfo 可能已被后续的其它传感器事件覆盖
+    private void tryStartSensorActions(SensorInfo snapshot) {
+        MainAccessibilityService service = MainApplication.getInstance().getService();
+        if (service == null || !service.isEnabled()) return;
+
+        for (Task task : TaskSaver.getInstance().getTasks(SensorStartAction.class)) {
+            for (Action action : task.getActions(SensorStartAction.class)) {
+                SensorStartAction startAction = (SensorStartAction) action;
+                if (startAction.isEnable() && startAction.ready()) service.runTask(task, startAction, snapshot);
+            }
+        }
+    }
+
+    public InvertInfo getInvertInfo() {
+        return invertInfo;
+    }
+
+    // 最近一次倒立触发是否由亮屏快判发起；从未触发过时为 false
+    public boolean isInvertFromScreenOn() {
+        return invertFromScreenOn;
+    }
+
+    // 姿态更新：只赋值，不触发任务（「倒立状态」卡据此读当前姿态）
+    public void updateInvertInfo(float u) {
+        invertInfo = new InvertInfo(u, -1, false, null);
+    }
+
+    // 倒立触发：先写入本次姿态、命中的角度档、来源与判定参数签名，再启动倒立开始卡；
+    // ready() 在 runTask 前同步执行，读得到这几个字段
+    public void triggerInvert(float u, int angleIndex, boolean fromScreenOn, String signature) {
+        invertFromScreenOn = fromScreenOn;
+        invertInfo = new InvertInfo(u, angleIndex, fromScreenOn, signature);
+        tryStartActions(InvertStartAction.class);
+    }
+
+    public AppInstallInfo getAppInstallInfo() {
+        return appInstallInfo;
+    }
+
+    public void setAppInstallInfo(String action, String packageName) {
+        appInstallInfo = new AppInstallInfo(action, packageName);
+        tryStartActions(ApplicationInstalledStartAction.class);
+    }
+
+    public VolumeKeyInfo getVolumeKeyInfo() {
+        return volumeKeyInfo;
+    }
+
+    public GamepadEvent getGamepadInfo() {
+        return gamepadInfo;
+    }
+
+    // 手柄事件：先落快照，再按快照筛出已启用的卡，同一份快照交给该次运行
+    public void setGamepadInfo(GamepadEvent event) {
+        gamepadInfo = event;
+        tryStartGamepadActions(event);
+    }
+
+    private void tryStartGamepadActions(GamepadEvent snapshot) {
+        MainAccessibilityService service = MainApplication.getInstance().getService();
+        if (service == null || !service.isEnabled()) return;
+
+        for (Task task : TaskSaver.getInstance().getTasks(GamepadStartAction.class)) {
+            for (Action action : task.getActions(GamepadStartAction.class)) {
+                GamepadStartAction startAction = (GamepadStartAction) action;
+                if (startAction.isEnable() && startAction.ready(snapshot)) {
+                    service.runTask(task, startAction, snapshot);
+                }
+            }
+        }
+    }
+
+    public void setVolumeKeyInfo(int keyCode) {
+        volumeKeyInfo = new VolumeKeyInfo(keyCode);
+        tryStartActions(VolumeKeyStartAction.class);
+    }
+
+    public MediaButtonInfo getMediaButtonInfo() {
+        return mediaButtonInfo;
+    }
+
+    public void setMediaButtonInfo(int keyCode) {
+        mediaButtonInfo = new MediaButtonInfo(keyCode);
+        tryStartActions(MediaButtonStartAction.class);
+    }
+
+    public LogcatInfo getLogcatInfo() {
+        return logcatInfo;
+    }
+
+    public void setLogcatInfo(String line) {
+        logcatInfo = new LogcatInfo(line);
+        tryStartActions(LogcatStartAction.class);
+    }
+
     public PhoneState getPhoneState() {
         return AppUtil.getPhoneState(MainApplication.getInstance());
     }
@@ -581,6 +792,83 @@ public class TaskInfoSummary {
     }
 
     public record BroadcastInfo(String action, String data, Map<String, String> extras) {
+    }
+
+    public record UdpInfo(int port, String address, String content) {
+    }
+
+    public record VariableChangeInfo(String varId, String value) {
+    }
+
+    // direction 仅翻转使用：FlipDetector 的方向掩码，其它类型为 0
+    public record SensorInfo(int type, float value, int direction) {
+    }
+
+    // 倒立姿态：u = -y/|g|，1 = 完全倒立（顶部朝下），0 = 竖直，-1 = 完全正立。
+    // 平放时 |y| 接近 0，u 接近 0，天然不在倒立带内。
+    // angleIndex 为本次命中的角度档（-1 表示只是姿态更新、不是触发）；
+    // fromScreenOn 只对触发有意义：亮屏快判命中为 true，姿态更新时为 false；
+    // signature 是本次触发所用判定参数的指纹（姿态更新时为 null），卡片只响应与自己参数一致的事件。
+    public record InvertInfo(float u, int angleIndex, boolean fromScreenOn, String signature) {
+        // 偏离完全倒立的角度：0° = 完全倒立，180° = 正立
+        public float deviationDegrees() {
+            return (float) Math.toDegrees(Math.acos(Math.max(-1f, Math.min(1f, u))));
+        }
+
+        // 是否落在给定触发角的倒立带内
+        public boolean inBand(float triggerDeg) {
+            return u >= (float) Math.cos(Math.toRadians(triggerDeg));
+        }
+    }
+
+    public record AppInstallInfo(String action, String packageName) {
+    }
+
+    public record VolumeKeyInfo(int keyCode) {
+    }
+
+    public record MediaButtonInfo(int keyCode) {
+    }
+
+    public record LogcatInfo(String line) {
+    }
+
+    /**
+     * 待响应的 HTTP 请求：服务器线程派发后阻塞等待任务图写入响应（2-way 语义）。
+     */
+    public static class PendingHttpRequest {
+        public final int port;
+        public final String method;
+        public final String path;
+        public final Map<String, String> headers;
+        public final String body;
+
+        private final CompletableFuture<HttpServerResponse> future = new CompletableFuture<>();
+
+        public PendingHttpRequest(int port, String method, String path, Map<String, String> headers, String body) {
+            this.port = port;
+            this.method = method;
+            this.path = path;
+            this.headers = headers;
+            this.body = body;
+        }
+
+        // 任务图内由响应节点调用
+        public void respond(int code, String contentType, String content) {
+            future.complete(new HttpServerResponse(code, contentType, content));
+        }
+
+        // 服务器线程阻塞等待响应，超时返回 null（自动 500）
+        public HttpServerResponse await(long timeoutMs) {
+            try {
+                return future.get(timeoutMs, TimeUnit.MILLISECONDS);
+            } catch (Exception e) {
+                return null;
+            }
+        }
+
+        public record HttpServerResponse(int code, String contentType, String content) {
+        }
     }
 
     public record ManualExecuteInfo(Task task, ManualStartAction action) {

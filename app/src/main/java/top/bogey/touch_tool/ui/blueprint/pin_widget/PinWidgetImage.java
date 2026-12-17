@@ -19,6 +19,7 @@ import java.io.InputStream;
 
 import top.bogey.touch_tool.MainApplication;
 import top.bogey.touch_tool.R;
+import top.bogey.touch_tool.bean.action.image.ImageMatchPins;
 import top.bogey.touch_tool.bean.pin.pin_objects.pin_scale_able.PinImage;
 import top.bogey.touch_tool.databinding.PinWidgetImageBinding;
 import top.bogey.touch_tool.ui.MainActivity;
@@ -67,7 +68,8 @@ public class PinWidgetImage extends PinWidget<PinImage> {
                 pinBase.setImage(image);
                 pinView.getPin().notifyValueUpdated(card.getTask());
                 binding.image.setImageBitmap(image);
-            }, pinBase.getImage()).show());
+            }, pinBase.getImage(), card.getAction() instanceof ImageMatchPins.Owner owner
+                    && owner.imageOptions().isTemplate(pinView.getPin()) ? owner.imageOptions() : null).show());
             case WITH_ICON -> binding.pickButton.setOnClickListener(v -> new SelectIconDialog(getContext(), result -> {
                 pinBase.setImage(result);
                 pinView.getPin().notifyValueUpdated(card.getTask());

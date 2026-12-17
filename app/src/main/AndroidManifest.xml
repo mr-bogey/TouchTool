@@ -3,6 +3,16 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!-- HTTP/UDP 网络节点所需；原方案认为已有，实际缺失，一并补上 -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 自动重启无障碍：写安全设置需要该权限，用 adb pm grant 授予 -->
+    <uses-permission
+        android:name="android.permission.WRITE_SECURE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
+    <!-- 系统设置动作写 Settings.System 需要该权限（特殊权限，设置页引导授予） -->
+    <uses-permission
+        android:name="android.permission.WRITE_SETTINGS"
+        tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -23,6 +33,7 @@
 
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
     <uses-permission
@@ -44,11 +55,14 @@
         android:name="android.permission.QUERY_ALL_PACKAGES"
         tools:ignore="PackageVisibilityPolicy,QueryAllPackagesPermission" />
 
-    <uses-permission
-        android:name="android.permission.WRITE_SECURE_SETTINGS"
-        tools:ignore="ProtectedPermissions" />
+    <!-- 国内 ROM 在 QUERY_ALL_PACKAGES 之上增加的“获取应用列表”运行时权限；
+         AOSP/EMUI 等未定义该权限的机型会由 getPermissionInfo 探测后跳过申请 -->
+    <uses-permission android:name="com.android.permission.GET_INSTALLED_APPS" />
 
     <uses-permission android:name="android.permission.VIBRATE" />
+
+    <!-- 语音识别卡（C5） -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
     <queries>
         <intent>
@@ -62,6 +76,9 @@
         </intent>
         <intent>
             <action android:name="top.bogey.ocr.OcrService" />
+        </intent>
+        <intent>
+            <action android:name="top.bogey.yolo" />
         </intent>
     </queries>
 
@@ -105,11 +122,44 @@
         </activity>
 
         <activity
+            android:name=".ui.display.ScreenActivity"
+            android:exported="false"
+            android:label="@string/screen_manager" />
+
+        <activity
+            android:name=".ui.setting.DisplaySettingActivity"
+            android:exported="false"
+            android:label="@string/display_setting_title" />
+
+        <activity
             android:name=".ui.FloatViewActivity"
             android:excludeFromRecents="true"
             android:exported="false"
             android:launchMode="singleTask"
             android:taskAffinity="ui.FloatViewActivity" />
+
+        <!-- 桌面快捷方式执行入口：由 Launcher 直接启动，必须导出 -->
+        <activity
+            android:name=".ui.shortcut.ShortcutRunActivity"
+            android:excludeFromRecents="true"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:taskAffinity="ui.ShortcutRunActivity"
+            android:theme="@style/Theme.TouchTool.Transparent" />
+
+        <!-- Tasker/Locale 插件配置页：按插件协议响应 EDIT_SETTING -->
+        <activity
+            android:name=".ui.shortcut.TaskerPluginEditActivity"
+            android:exported="true"
+            android:label="@string/tasker_plugin_name"
+            android:taskAffinity="ui.TaskerPluginEditActivity"
+            android:theme="@style/Theme.TouchTool.DayNight">
+            <intent-filter>
+                <action android:name="com.twofortyfouram.locale.intent.action.EDIT_SETTING" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
 
         <activity
             android:name=".ui.PermissionActivity"
@@ -167,7 +217,36 @@
             android:foregroundServiceType="mediaProjection" />
 
         <service
+            android:name=".service.A11yRecoveryJob"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <service
             android:name=".service.KeepAliveService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
+
+        <service
+            android:name=".service.UdpReceiverService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
+
+        <service
+            android:name=".service.HttpServerService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
+
+        <service
+            android:name=".service.MonitorService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="specialUse" />
+
+        <service
+            android:name=".service.LogcatService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="specialUse" />
@@ -215,12 +294,53 @@
             </intent-filter>
         </service>
 
+        <service
+            android:name=".service.tile.TaskTileService"
+            android:exported="true"
+            android:icon="@drawable/icon_assignment"
+            android:label="@string/task_tile_service"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
+
         <receiver
             android:name=".service.receiver.BootCompletedReceiver"
             android:enabled="true"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
+        <receiver
+            android:name=".service.widget.TaskWidgetReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <receiver
+            android:name=".service.widget.TaskWidgetProvider"
+            android:enabled="true"
+            android:exported="true"
+            android:label="@string/task_widget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/task_widget_info" />
+        </receiver>
+
+        <!-- Tasker/Locale 插件触发入口：按插件协议接收 FIRE_SETTING 广播 -->
+        <receiver
+            android:name=".service.TaskerPluginReceiver"
+            android:enabled="true"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.twofortyfouram.locale.intent.action.FIRE_SETTING" />
+                <action android:name="com.twofortyfouram.locale.intent.action.QUERY_CONDITION" />
             </intent-filter>
         </receiver>
 
@@ -241,6 +361,16 @@
             android:exported="true"
             android:multiprocess="false"
             android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
+            <receiver
+            android:name=".service.BootReceiver"
+            android:enabled="true"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+            </intent-filter>
+        </receiver>
+
     </application>
 
 </manifest>

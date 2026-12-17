@@ -37,6 +37,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/editButton"
+                    android:contentDescription="@string/control_edit_task"
                     style="?attr/iconButton"
                     app:icon="@drawable/icon_edit" />
 
@@ -61,7 +62,7 @@
                 android:id="@+id/taskDesc"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:alpha="0.75"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
             <LinearLayout
@@ -80,7 +81,7 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:alpha="0.5"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
@@ -89,7 +90,7 @@
                     android:id="@+id/timeText"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:alpha="0.5"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 

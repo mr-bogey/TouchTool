@@ -54,6 +54,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/addTagBtn"
+            android:contentDescription="@string/control_tag_add"
             style="?attr/iconButtonFilled"
             android:layout_marginStart="?attr/defaultPadding"
             app:icon="@drawable/icon_add" />
@@ -65,6 +66,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/recordButton"
+            android:contentDescription="@string/control_record_task"
             style="?attr/iconButtonFilled"
             app:icon="@drawable/icon_video_call" />
 

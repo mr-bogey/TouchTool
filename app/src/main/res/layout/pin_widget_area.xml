@@ -95,6 +95,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/pickButton"
+        android:contentDescription="@string/control_area_pick"
         style="?attr/iconButtonOutlined"
         app:icon="@drawable/icon_area" />
 

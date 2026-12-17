@@ -17,6 +17,8 @@ import top.bogey.touch_tool.bean.save.task.TaskSaver;
 import top.bogey.touch_tool.bean.save.variable.VariableSaver;
 import top.bogey.touch_tool.bean.task.Task;
 import top.bogey.touch_tool.bean.task.Variable;
+import top.bogey.touch_tool.bean.task.VariableChangeBus;
+import top.bogey.touch_tool.runtime.engine.NotificationText;
 import top.bogey.touch_tool.service.TaskRunnable;
 import top.bogey.touch_tool.ui.blueprint.selecter.select_action.SelectActionDialog;
 import top.bogey.touch_tool.utils.GsonUtil;
@@ -50,12 +52,22 @@ public class SetVariableAction extends ExecuteAction implements SyncAction {
 
     @Override
     public void execute(TaskRunnable runnable, Pin pin) {
+        assign(runnable);
+        executeNext(runnable, outPin);
+    }
+
+    // 写入与通知属于同一次业务调用，不包含下一动作的调度。
+    public void assign(TaskRunnable runnable) {
         Task task = runnable.getTask();
         Variable var = task.upFindVariable(varId);
         if (var == null) var = VariableSaver.getInstance().getVar(varId);
         if (var != null && varPin != null) {
             PinObject value = getPinValue(runnable, varPin);
             var.setSaveValue(value);
+            // 运行期赋值通知变量变化事件中心；持久化路径（下面的 savePin 分支）不算变化
+            String text = runnable instanceof NotificationText.Owner owner
+                    ? owner.notificationText().format(value) : value == null ? "" : value.toString();
+            VariableChangeBus.notify(varId, text);
 
             // 保存变量，需要找到原始任务来保存
             if (savePin.getValue(PinBoolean.class).getValue()) {
@@ -70,7 +82,6 @@ public class SetVariableAction extends ExecuteAction implements SyncAction {
                 }
             }
         }
-        executeNext(runnable, outPin);
     }
 
     public String getVarId() {

@@ -1,0 +1,15 @@
+<resources>
+    <color name="check_pass">#146947</color>
+    <color name="check_warn">#8A4B00</color>
+    <string name="check_pass_label">通过</string>
+    <string name="check_warn_label">提醒</string>
+    <string name="check_fail_label">失败</string>
+    <string name="check_skip_label">跳过</string>
+    <string name="check_device">%1$s %2$s · Android %3$s · %4$s</string>
+    <string name="check_preset_match">虚拟屏已使用建议的「%1$s」预设</string>
+    <string name="check_preset_change">虚拟屏当前为「%1$s」，建议使用「%2$s」</string>
+    <string name="check_original">原文</string>
+    <string name="check_overview">概览</string>
+    <string name="check_copy_json">复制 JSON</string>
+    <string name="check_error">自检未完成，请关闭后重试。</string>
+</resources>

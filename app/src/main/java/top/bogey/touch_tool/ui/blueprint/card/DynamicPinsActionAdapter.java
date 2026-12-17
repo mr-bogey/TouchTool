@@ -1,11 +1,13 @@
 package top.bogey.touch_tool.ui.blueprint.card;
 
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DefaultItemAnimator;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -32,6 +34,7 @@ public class DynamicPinsActionAdapter extends RecyclerView.Adapter<DynamicPinsAc
     private final boolean out;
     private final int groupSize;
     private final ItemTouchHelper touchHelper;
+    private RecyclerView recyclerView;
 
     // vertical 为针脚自身的朝向，out 为是否输出针脚，两者决定这个列表装哪些针脚
     // groupSize 为一次添加的针脚数量，同组的针脚放在同一行
@@ -43,7 +46,7 @@ public class DynamicPinsActionAdapter extends RecyclerView.Adapter<DynamicPinsAc
         // 针脚有横竖两种排布方向，拖动也只允许沿这个方向
         // 长按整行拖动，拖动柄只作为可拖动位置的视觉提示
         int dirs = vertical ? DragViewHolderHelper.HORIZONTAL : DragViewHolderHelper.VERTICAL;
-        touchHelper = new ItemTouchHelper(new DragViewHolderHelper(dirs, this) {
+        touchHelper = new ItemTouchHelper(new PinReorderTouchHelper(dirs, this, card) {
             @Override
             public int getMovementFlags(@NonNull RecyclerView recyclerView, @NonNull RecyclerView.ViewHolder viewHolder) {
                 // 默认针脚所在的行不参与排序，长按和拖动柄都不生效
@@ -57,12 +60,45 @@ public class DynamicPinsActionAdapter extends RecyclerView.Adapter<DynamicPinsAc
     }
 
     public void attachToRecyclerView(RecyclerView recyclerView) {
+        this.recyclerView = recyclerView;
         // 竖直针脚横向排布，普通针脚纵向排布
         int orientation = vertical ? RecyclerView.HORIZONTAL : RecyclerView.VERTICAL;
         // 列表按内容撑开，本来就没有可滚动的余量，留着滚动只会把针脚里文本框的手势抢走
         recyclerView.setLayoutManager(new NoScrollLinearLayoutManager(recyclerView.getContext(), orientation, false));
+        // 拖动换位时给让位行一个短促的移动动画：默认 250ms 在高缩放画布上显得迟滞，
+        // 120ms 更跟手；针脚增删本来就走 notifyDataSetChanged，不需要变化动画
+        DefaultItemAnimator animator = new DefaultItemAnimator();
+        animator.setMoveDuration(120);
+        animator.setAddDuration(100);
+        animator.setRemoveDuration(100);
+        animator.setSupportsChangeAnimations(false);
+        recyclerView.setItemAnimator(animator);
         recyclerView.setAdapter(this);
         touchHelper.attachToRecyclerView(recyclerView);
+    }
+
+    // 竖直针脚横向排布：拖动轴是横轴，让位也只看 X
+    public boolean isHorizontalLayout() {
+        return vertical;
+    }
+
+    // 这个格位能否参与拖动排序（默认针脚所在行不行）
+    public boolean isDragRowAt(int index) {
+        if (index < 0 || index >= rows.size()) return false;
+        return isDragRow(rows.get(index));
+    }
+
+    // 行被平移（让位/落回）后，行内针脚的槽位跟着动，缓存的基准坐标要作废
+    public void invalidateSlotCacheOf(View view) {
+        if (view instanceof PinView pinView) {
+            pinView.invalidateSlotCache();
+            return;
+        }
+        if (view instanceof ViewGroup group) {
+            for (int i = 0, count = group.getChildCount(); i < count; i++) {
+                invalidateSlotCacheOf(group.getChildAt(i));
+            }
+        }
     }
 
     // 按动作的针脚列表重建行，保证界面顺序与动作数据始终一致
@@ -90,7 +126,18 @@ public class DynamicPinsActionAdapter extends RecyclerView.Adapter<DynamicPinsAc
                 rows.add(row);
             }
         }
+        clearRowTranslations();
         notifyDataSetChanged();
+    }
+
+    // 重建/收尾时清掉让位位移，避免复用行时残留半行的偏移
+    private void clearRowTranslations() {
+        if (recyclerView == null) return;
+        for (int i = 0, count = recyclerView.getChildCount(); i < count; i++) {
+            View child = recyclerView.getChildAt(i);
+            child.setTranslationX(0f);
+            child.setTranslationY(0f);
+        }
     }
 
     // 这个针脚是否归当前列表管
@@ -144,30 +191,24 @@ public class DynamicPinsActionAdapter extends RecyclerView.Adapter<DynamicPinsAc
 
     @Override
     public void swap(int from, int to) {
-        // 拖动过程中位置可能失效，越界直接忽略
-        if (from == to || from < 0 || to < 0 || from >= rows.size() || to >= rows.size()) return;
-        // 只有整行都是动态针脚时才允许排序，且拖动区间里不能夹着默认针脚
-        for (int i = Math.min(from, to); i <= Math.max(from, to); i++) {
-            if (!isDragRow(rows.get(i))) return;
-        }
+        // 拖动区间里不能夹着默认针脚，首末行越界也不换
+        boolean[] movable = new boolean[rows.size()];
+        for (int i = 0; i < rows.size(); i++) movable[i] = isDragRow(rows.get(i));
+        if (!PinReorderMath.canMove(from, to, movable)) return;
 
-        // 参与排序的针脚可能在针脚列表里并不连续，先把它们占用的位置记下来
+        // 参与排序的针脚可能在针脚列表里并不连续，先记下它原来的顺序
         List<Pin> oldPins = collectDragPins();
-        List<Pin> pins = card.getAction().getPins();
-        List<Integer> slots = new ArrayList<>();
-        for (int i = 0; i < pins.size(); i++) {
-            if (containsSame(oldPins, pins.get(i))) slots.add(i);
-        }
-        if (slots.size() != oldPins.size()) return;
-
         rows.add(to, rows.remove(from));
 
-        // 只把这些针脚按新的顺序写回它们原本占用的位置，默认针脚不动
-        List<Pin> newPins = collectDragPins();
-        for (int i = 0; i < slots.size(); i++) {
-            pins.set(slots.get(i), newPins.get(i));
+        // 只把这些针脚按新的顺序写回它们原本占用的位置，默认针脚不动；
+        // 写不回去（数量对不上）就把行顺序还原，别让界面与数据各走各的
+        List<Pin> pins = card.getAction().getPins();
+        if (!PinReorderMath.writeBack(pins, oldPins, collectDragPins())) {
+            rows.add(from, rows.remove(to));
+            return;
         }
 
+        card.getAction().invalidatePinOrder();
         notifyItemMoved(from, to);
     }
 
@@ -179,13 +220,6 @@ public class DynamicPinsActionAdapter extends RecyclerView.Adapter<DynamicPinsAc
             for (PinView pinView : row) pins.add(pinView.getPin());
         }
         return pins;
-    }
-
-    private boolean containsSame(List<Pin> pins, Pin pin) {
-        for (Pin item : pins) {
-            if (item == pin) return true;
-        }
-        return false;
     }
 
     private boolean isDragRow(List<PinView> row) {
@@ -204,11 +238,16 @@ public class DynamicPinsActionAdapter extends RecyclerView.Adapter<DynamicPinsAc
         }
 
         public void refresh(List<PinView> pinViews, boolean vertical, boolean out) {
+            // 复用的行可能还留着上一次拖动让位的位移，重新挂载前先清零
+            itemView.setTranslationX(0f);
+            itemView.setTranslationY(0f);
             row.removeAllViews();
             for (PinView pinView : pinViews) {
                 ViewGroup parent = (ViewGroup) pinView.getParent();
                 if (parent != null) parent.removeView(pinView);
                 row.addView(pinView);
+                // 换行挂载后针脚在卡片里的位置变了，槽位基准坐标要重算
+                pinView.invalidateSlotCache();
             }
 
             // 上方针脚靠顶、下方针脚靠底，输入针脚靠左、输出针脚靠右

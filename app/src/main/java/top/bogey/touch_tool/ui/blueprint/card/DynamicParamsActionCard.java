@@ -24,6 +24,7 @@ import top.bogey.touch_tool.ui.blueprint.pin.PinTopView;
 import top.bogey.touch_tool.ui.blueprint.pin.PinView;
 import top.bogey.touch_tool.utils.DisplayUtil;
 import top.bogey.touch_tool.utils.ui.DragViewHolderHelper;
+import android.view.View;
 
 @SuppressLint("ViewConstructor")
 public class DynamicParamsActionCard extends ActionCard implements IDynamicPinCard {
@@ -40,7 +41,7 @@ public class DynamicParamsActionCard extends ActionCard implements IDynamicPinCa
         adapter = new CustomActionCardAdapter(this);
         binding = CardDynamicParamsBinding.inflate(LayoutInflater.from(getContext()), this, true);
 
-        DragViewHolderHelper helper = new DragViewHolderHelper(DragViewHolderHelper.VERTICAL, adapter);
+        PinReorderTouchHelper helper = new PinReorderTouchHelper(DragViewHolderHelper.VERTICAL, adapter, this);
         ItemTouchHelper horizontalTouchHelper = new ItemTouchHelper(helper);
 
         binding.outPinBox.setAdapter(adapter);
@@ -53,7 +54,7 @@ public class DynamicParamsActionCard extends ActionCard implements IDynamicPinCa
         initLock(binding.lockButton);
         initPosView(binding.position);
 
-        binding.addButton.setOnClickListener(v -> action.addPin(new Pin(new PinString(), 0, true, true)));
+        binding.addButton.setOnClickListener(v -> addPin(new Pin(new PinString(), 0, true, true)));
     }
 
     @Override
@@ -130,8 +131,8 @@ public class DynamicParamsActionCard extends ActionCard implements IDynamicPinCa
     public boolean isEmptyPosition(float x, float y) {
         float scale = getScaleX();
 
-        List<MaterialButton> buttons = List.of(binding.expandButton, binding.lockButton, binding.addButton, binding.removeButton, binding.editButton);
-        for (MaterialButton button : buttons) {
+        List<View> buttons = List.of(binding.expandButton, binding.lockButton, binding.addButton, binding.removeButton, binding.editButton);
+        for (View button : buttons) {
             PointF pointF = DisplayUtil.getLocationRelativeToView(button, this);
             float px = pointF.x * scale;
             float py = pointF.y * scale;

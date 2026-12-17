@@ -1,6 +1,7 @@
 package top.bogey.touch_tool;
 
 import android.app.Application;
+import android.content.ComponentCallbacks2;
 import android.content.pm.PackageManager;
 
 import androidx.annotation.NonNull;
@@ -12,15 +13,18 @@ import java.io.StringWriter;
 import java.lang.ref.WeakReference;
 
 import top.bogey.touch_tool.bean.save.setting.SettingSaver;
+import top.bogey.touch_tool.service.A11yServiceController;
 import top.bogey.touch_tool.service.MainAccessibilityService;
 import top.bogey.touch_tool.ui.MainActivity;
+import top.bogey.touch_tool.ui.blueprint.CardLayoutView;
 import top.bogey.touch_tool.utils.AppUtil;
+import top.bogey.touch_tool.utils.ThreadUtil;
 
 public class MainApplication extends Application implements Thread.UncaughtExceptionHandler {
     private static MainApplication instance;
 
     private WeakReference<MainActivity> activity = new WeakReference<>(null);
-    private WeakReference<MainAccessibilityService> service = new WeakReference<>(null);
+    private volatile WeakReference<MainAccessibilityService> service = new WeakReference<>(null);
     public static String appName;
 
     public static MainApplication getInstance() {
@@ -32,6 +36,18 @@ public class MainApplication extends Application implements Thread.UncaughtExcep
     private String version;
 
     @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        // 系统报内存紧张时主动释放蓝图里视口外的卡片：它们可以按需重建，
+        // 留着只会让「加载下一个大任务」在堆满时直接 OOM
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW) {
+            CardLayoutView.trimAll();
+            top.bogey.touch_tool.vision.VisionEngine.trim();
+            top.bogey.touch_tool.runtime.engine.EngineOptions.trim();
+        }
+    }
+
+    @Override
     public void onCreate() {
         super.onCreate();
         instance = this;
@@ -40,9 +56,12 @@ public class MainApplication extends Application implements Thread.UncaughtExcep
         MMKV.initialize(this);
         SettingSaver.APP_RUN_TIMES.add();
         SettingSaver.getInstance().init(this);
+        // 进程被系统回收时没有解绑回调，从后台组件重建也要检查一次。
+        A11yServiceController.syncBackgroundCheck(this);
+        AppUtil.scheduleAccessibilityRestart(this);
 
-        // 创建外部存储的应用专属目录，方便用户自行往里放文件
-        AppUtil.initExternalDir(this);
+        // 创建外部存储的应用专属目录，方便用户自行往里放文件；只是 mkdirs，放后台线程别占首帧
+        ThreadUtil.execute(() -> AppUtil.initExternalDir(this));
 
         handler = Thread.getDefaultUncaughtExceptionHandler();
         Thread.setDefaultUncaughtExceptionHandler(this);

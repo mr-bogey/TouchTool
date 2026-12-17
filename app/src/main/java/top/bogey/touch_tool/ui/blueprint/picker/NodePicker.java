@@ -15,8 +15,6 @@ import android.os.Looper;
 import android.text.Editable;
 import android.view.LayoutInflater;
 import android.view.MotionEvent;
-import android.widget.ArrayAdapter;
-import android.widget.ListPopupWindow;
 
 import androidx.annotation.NonNull;
 
@@ -30,6 +28,7 @@ import java.util.Map;
 
 import top.bogey.touch_tool.MainApplication;
 import top.bogey.touch_tool.R;
+import top.bogey.touch_tool.bean.other.NodeFilter;
 import top.bogey.touch_tool.bean.other.NodeInfo;
 import top.bogey.touch_tool.bean.other.SavedScreenNodeInfo;
 import top.bogey.touch_tool.bean.pin.pin_objects.pin_string.PinNodePathString;
@@ -39,6 +38,7 @@ import top.bogey.touch_tool.service.TaskInfoSummary;
 import top.bogey.touch_tool.ui.MainActivity;
 import top.bogey.touch_tool.ui.custom.float_view.KeepAliveFloatView;
 import top.bogey.touch_tool.ui.custom.float_view.NodeInfoFloatView;
+import top.bogey.touch_tool.ui.custom.ChoiceMenu;
 import top.bogey.touch_tool.utils.AppLog;
 import top.bogey.touch_tool.utils.AppUtil;
 import top.bogey.touch_tool.utils.DisplayUtil;
@@ -52,7 +52,8 @@ public class NodePicker extends FullScreenPicker<NodeInfo> implements NodePicker
     private final FloatPickerNodeBinding binding;
     private final NodePickerTreeAdapter adapter;
 
-    private List<NodeInfo> roots = NodeInfo.getWindows();
+    // 选择/展示层用冻结快照：物化整棵树、断开无障碍引用，规避实时子数量与缓存不一致
+    private List<NodeInfo> roots = NodeInfo.snapshotWindows();
 
     private final Paint gridPaint;
     private final Paint markPaint;
@@ -60,6 +61,9 @@ public class NodePicker extends FullScreenPicker<NodeInfo> implements NodePicker
 
     private final PinNodePathString nodePath;
     private NodeInfo nodeInfo = null;
+
+    // 控件状态过滤器：与 pick 模式正交，过滤点按命中与树展示
+    private NodeFilter filter = NodeFilter.ALL;
 
     private List<NodeInfo> cachedFindNodes = new ArrayList<>();
 
@@ -84,7 +88,7 @@ public class NodePicker extends FullScreenPicker<NodeInfo> implements NodePicker
         binding.widgetRecyclerView.setAdapter(adapter);
         // 不知道为啥，webview需要第二次才能正常显示节点
         postDelayed(() -> {
-            roots = NodeInfo.getWindows();
+            roots = NodeInfo.snapshotWindows();
             adapter.setRoots(roots);
         }, 50);
 
@@ -102,7 +106,17 @@ public class NodePicker extends FullScreenPicker<NodeInfo> implements NodePicker
         bitmapPaint.setDither(true);
 
         binding.saveButton.setOnClickListener(v -> {
-            if (callback != null) callback.onResult(nodeInfo);
+            if (callback != null) {
+                if (nodeInfo == null) {
+                    callback.onResult(null);
+                } else {
+                    PinNodePathString pathString = new PinNodePathString();
+                    pathString.setValue(nodeInfo);
+                    // 冻结副本不带无障碍引用，保存前按路径回绑当前屏幕上的真实节点
+                    NodeInfo live = pathString.findNode(NodeInfo.getWindows(), false);
+                    callback.onResult(live != null ? live : nodeInfo);
+                }
+            }
             dismiss();
         });
 
@@ -161,26 +175,31 @@ public class NodePicker extends FullScreenPicker<NodeInfo> implements NodePicker
         binding.searchEdit.addTextChangedListener(new TextChangedListener() {
             @Override
             public void afterTextChanged(Editable s) {
-                adapter.searchNodes(s.toString());
+                adapter.searchNodes(s.toString(), filter);
             }
         });
 
         String[] strings = context.getResources().getStringArray(R.array.picker_node_type);
-        binding.typeButton.setOnClickListener(v -> {
-            ArrayAdapter<String> arrayAdapter = new ArrayAdapter<>(context, R.layout.widget_textview_item, strings);
-            ListPopupWindow popup = new ListPopupWindow(context);
-            popup.setAdapter(arrayAdapter);
-            popup.setAnchorView(binding.typeButton);
-            popup.setModal(true);
-            popup.setOnItemClickListener((parent, view, position, id) -> {
-                SettingSaver.NODE_PICKER_PICK_TYPE.set(position);
-                binding.typeButton.setText(strings[position]);
-                invalidate();
-                popup.dismiss();
-            });
-            popup.show();
-        });
+        binding.typeButton.setOnClickListener(v ->
+                ChoiceMenu.show(v, java.util.Arrays.asList(strings), SettingSaver.NODE_PICKER_PICK_TYPE.get(), position -> {
+                    SettingSaver.NODE_PICKER_PICK_TYPE.set(position);
+                    binding.typeButton.setText(strings[position]);
+                    // 切模式后按当前搜索词与过滤器重建树
+                    adapter.searchNodes(binding.searchEdit.getText().toString(), filter);
+                    invalidate();
+                }));
         binding.typeButton.setText(strings[SettingSaver.NODE_PICKER_PICK_TYPE.get()]);
+
+        String[] filterStrings = context.getResources().getStringArray(R.array.picker_node_filter);
+        binding.filterButton.setOnClickListener(v ->
+                ChoiceMenu.show(v, java.util.Arrays.asList(filterStrings), filter.ordinal(), position -> {
+                    // 状态过滤器与 pick 模式正交：选中后同步刷新命中过滤与树展示
+                    filter = NodeFilter.values()[position];
+                    binding.filterButton.setText(filterStrings[position]);
+                    adapter.searchNodes(binding.searchEdit.getText().toString(), filter);
+                    invalidate();
+                }));
+        binding.filterButton.setText(filterStrings[0]);
 
         binding.exportButton.setOnClickListener(v -> {
             if (screenInfo == null) return;
@@ -378,6 +397,7 @@ public class NodePicker extends FullScreenPicker<NodeInfo> implements NodePicker
                 case 0 -> node = findNodeByTop(Math.round(x), Math.round(y), true);
                 case 1 -> node = findNodeByTop(Math.round(x), Math.round(y), false);
                 case 2 -> node = findNodeByDepth(Math.round(x), Math.round(y), false);
+                case 3 -> node = findNodeByArea(Math.round(x), Math.round(y), false);
             }
             if (node != null) {
                 selectNode(node);
@@ -389,7 +409,7 @@ public class NodePicker extends FullScreenPicker<NodeInfo> implements NodePicker
 
     private NodeInfo findNodeByTop(int x, int y, boolean justUsable) {
         for (NodeInfo root : roots) {
-            List<NodeInfo> children = root.findChildren(new Rect(x, y, x, y), justUsable);
+            List<NodeInfo> children = root.findChildren(new Rect(x, y, x, y), justUsable, filter);
             if (children.isEmpty()) continue;
             if (cachedFindNodes.equals(children)) {
                 int index = children.indexOf(nodeInfo);
@@ -411,9 +431,11 @@ public class NodePicker extends FullScreenPicker<NodeInfo> implements NodePicker
 
         List<NodeInfo> children = new ArrayList<>();
         for (Map.Entry<NodeInfo, Integer> entry : map.entrySet()) {
-            if (!entry.getKey().visible) continue;
-            if (!justUsable || entry.getKey().usable) {
-                children.add(entry.getKey());
+            NodeInfo node = entry.getKey();
+            if (!node.visible) continue;
+            if (filter != null && !filter.test(node)) continue;
+            if (!justUsable || node.usable) {
+                children.add(node);
             }
         }
 
@@ -428,6 +450,25 @@ public class NodePicker extends FullScreenPicker<NodeInfo> implements NodePicker
         }
         cachedFindNodes = children;
         return children.get(children.size() - 1);
+    }
+
+    // 最小面积优先：同一屏幕点命中多个控件时，取面积最小（最内层）的控件
+    private NodeInfo findNodeByArea(int x, int y, boolean justUsable) {
+        List<NodeInfo> children = new ArrayList<>();
+        for (NodeInfo root : roots) {
+            children.addAll(root.findChildren(new Rect(x, y, x, y), justUsable, filter));
+        }
+        if (children.isEmpty()) return null;
+        // 面积升序：面积最小 = 最内层
+        children.sort(Comparator.comparingInt(node -> node.area.width() + node.area.height()));
+        // 同一点重复点按：与现有模式一致，在候选集合里循环（向上一层，即面积更大的）
+        if (cachedFindNodes.equals(children)) {
+            int index = children.indexOf(nodeInfo);
+            if (index < 0 || index >= children.size() - 1) return children.get(0);
+            return children.get(index + 1);
+        }
+        cachedFindNodes = children;
+        return children.get(0);
     }
 
     private static class NodePickerCallback extends FullScreenPickerCallback {

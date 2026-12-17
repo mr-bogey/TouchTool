@@ -69,10 +69,12 @@
         <attr name="collapsible" />
     </declare-styleable>
 
-    <declare-styleable name="ToolWidgetButton">
-        <attr name="icon" />
-        <attr name="title" />
-        <attr name="link" format="string" />
-    </declare-styleable>
+    <attr name="canvasControlContainer" format="color" />
+    <attr name="canvasControlPrimary" format="color" />
 
+    <!-- 蓝图卡片/针脚工具条用的轻量图标按钮（自绘，替代 MaterialButton） -->
+    <declare-styleable name="BlueprintIconButton">
+        <attr name="bpCheckFill" format="color|reference" />
+        <attr name="bpOutlined" format="boolean" />
+    </declare-styleable>
 </resources>

@@ -1,0 +1,23 @@
+<resources>
+    <string name="screen_manager">虚拟屏管理</string>
+    <string name="screen_run">选屏</string>
+    <string name="screen_run_desc">指定屏幕运行</string>
+    <string name="screen_hide_temporary">隐藏临时虚拟屏</string>
+    <string name="screen_show_temporary">显示临时虚拟屏</string>
+    <string name="screen_hide_thumbnail">隐藏画面缩略图</string>
+    <string name="screen_show_thumbnail">显示画面缩略图</string>
+    <string name="screen_release_all">释放全部虚拟屏</string>
+    <string name="screen_edit">编辑屏幕</string>
+    <string name="screen_rename">重命名</string>
+    <string name="screen_copy">复制配置</string>
+    <string name="screen_restart">重启屏幕</string>
+    <string name="screen_close">关闭屏幕</string>
+    <string name="screen_delete">删除屏幕</string>
+    <string name="screen_app_front">切到前台</string>
+    <string name="screen_app_home">移回主屏</string>
+    <string name="screen_app_move">移动到其他屏幕</string>
+    <string name="screen_app_info">查看应用信息</string>
+    <item name="screenPreviewChoice" type="id" />
+    <string name="app_picker_count">%1$d 个应用</string>
+    <string name="app_picker_empty">没有匹配的应用</string>
+</resources>

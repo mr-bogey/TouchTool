@@ -6,14 +6,6 @@
     android:layout_height="wrap_content"
     android:layout_marginBottom="?attr/defaultOffset">
 
-    <com.google.android.material.imageview.ShapeableImageView
-        android:id="@+id/icon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center|end"
-        android:layout_marginEnd="?attr/iconButtonSize"
-        android:alpha="0.5" />
-
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -28,6 +20,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/expandButton"
+                android:contentDescription="@string/control_log_branch"
                 style="?attr/iconButton"
                 app:icon="@drawable/icon_keyboard_arrow_down" />
 
@@ -50,14 +43,21 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginBottom="?attr/defaultOffset"
-                    android:alpha="0.75"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
 
 
             </LinearLayout>
 
+            <com.google.android.material.imageview.ShapeableImageView
+                android:id="@+id/icon"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                app:tint="?attr/colorOnSurfaceVariant" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/gotoButton"
+                android:contentDescription="@string/control_log_goto"
                 style="?attr/iconButton"
                 app:icon="@drawable/icon_keyboard_arrow_right" />
 

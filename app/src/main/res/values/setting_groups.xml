@@ -1,0 +1,31 @@
+<resources>
+    <declare-styleable name="SettingWidgetGroup">
+        <attr name="title" />
+        <attr name="icon" />
+    </declare-styleable>
+
+    <style name="ShapeAppearanceOverlay.TouchTool.SelfCheck" parent="">
+        <item name="cornerSizeTopLeft">20dp</item>
+        <item name="cornerSizeTopRight">20dp</item>
+        <item name="cornerSizeBottomLeft">8dp</item>
+        <item name="cornerSizeBottomRight">8dp</item>
+    </style>
+
+    <string name="setting_group_startup">启动与恢复</string>
+    <string name="setting_group_feedback">运行反馈</string>
+    <string name="setting_group_logs">任务日志</string>
+    <string name="setting_group_disabled">已关闭</string>
+    <string name="setting_group_all_enabled">全部开启</string>
+    <string name="setting_group_count">已开启 %1$d/%2$d</string>
+    <string name="setting_group_open">已展开</string>
+    <string name="setting_group_closed">已收起</string>
+    <string name="setting_log_summary">%1$s · %2$s</string>
+    <string name="setting_log_record_on">详细日志开启</string>
+    <string name="setting_log_record_off">详细日志关闭</string>
+    <string name="setting_log_reset">启动时清空</string>
+    <string name="setting_log_keep">保留历史</string>
+    <string name="setting_check_granted">%1$d/%2$d 已授予</string>
+    <string name="setting_check_missing">缺少 %1$d 项权限</string>
+    <string name="setting_check_wait">正在检查…</string>
+    <string name="setting_check_compatibility">系统与设备能力</string>
+</resources>
