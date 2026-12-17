@@ -12,6 +12,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import java.util.List;
+import java.util.Objects;
 
 import top.bogey.touch_tool.bean.action.Action;
 import top.bogey.touch_tool.bean.action.normal.ShowTextAction;
@@ -31,6 +32,10 @@ public class ShowTextActionCard extends ActionCard {
     private int originalWidth, originalHeight;
     private boolean isResizing = false;
     private float gridSize;
+    // 备注与尺寸的编辑起点（撤销用）
+    private String descBefore;
+    private boolean updatingDescription = false;
+    private Point resizeBefore;
 
     public ShowTextActionCard(Context context, Task task, Action action) {
         super(context, task, action);
@@ -48,10 +53,20 @@ public class ShowTextActionCard extends ActionCard {
         initCopy(binding.copyButton);
         initLock(binding.lockButton);
 
+        // 显示文字的备注就是卡片正文：边输入边记录，连续输入由撤销管理器合并成一条
+        descBefore = action.getDescription();
         binding.textEdit.addTextChangedListener(new TextChangedListener() {
             @Override
             public void afterTextChanged(Editable s) {
                 action.setDescription(s.toString());
+                if (updatingDescription) return;
+                String after = action.getDescription();
+                if (Objects.equals(descBefore, after)) return;
+                CardLayoutView layout = cardLayoutView();
+                if (layout != null) {
+                    layout.recordActionDescription(action, descBefore);
+                    descBefore = after;
+                }
             }
         });
         binding.textEdit.setText(action.getDescription());
@@ -83,6 +98,9 @@ public class ShowTextActionCard extends ActionCard {
                     // 保存原始尺寸
                     originalWidth = binding.linearLayout.getWidth();
                     originalHeight = binding.linearLayout.getHeight();
+                    if (action instanceof ShowTextAction showTextAction) {
+                        resizeBefore = new Point(showTextAction.getSize());
+                    }
                     isResizing = true;
                     requestDisallowInterceptTouchEvent(true);
                     break;
@@ -125,15 +143,36 @@ public class ShowTextActionCard extends ActionCard {
                 case MotionEvent.ACTION_UP:
                     isResizing = false;
                     requestDisallowInterceptTouchEvent(false);
+                    recordSizeChange();
+                    break;
+                case MotionEvent.ACTION_CANCEL:
+                    isResizing = false;
+                    requestDisallowInterceptTouchEvent(false);
+                    recordSizeChange();
                     break;
             }
             return true;
         });
     }
 
+    private void recordSizeChange() {
+        if (!(action instanceof ShowTextAction showTextAction) || resizeBefore == null) return;
+        Point before = resizeBefore;
+        resizeBefore = null;
+        CardLayoutView layout = cardLayoutView();
+        if (layout != null) layout.recordShowTextSize(showTextAction, before);
+    }
+
     @Override
     public void refreshCardInfo() {
-
+        if (binding == null) return;
+        String description = action.getDescription() == null ? "" : action.getDescription();
+        if (!description.contentEquals(binding.textEdit.getText())) {
+            updatingDescription = true;
+            binding.textEdit.setText(description);
+            updatingDescription = false;
+            descBefore = description;
+        }
     }
 
     @Override

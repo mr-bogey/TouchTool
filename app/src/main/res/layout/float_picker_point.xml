@@ -16,6 +16,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/backButton"
+            android:contentDescription="@string/control_back"
             style="?attr/defaultIconButtonFilled"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -23,6 +24,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/saveButton"
+            android:contentDescription="@string/save"
             style="?attr/defaultIconButtonFilled"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -40,7 +42,7 @@
             android:layout_width="6px"
             android:layout_height="6px"
             android:layout_gravity="center"
-            android:background="#FFFFFF"
+            android:background="?attr/colorSurface"
             app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
             app:strokeColor="?attr/colorOutline"
             app:strokeWidth="1px"

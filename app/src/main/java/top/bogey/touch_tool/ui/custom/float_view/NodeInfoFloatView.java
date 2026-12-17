@@ -23,6 +23,8 @@ import top.bogey.touch_tool.databinding.FloatNodeInfoItemBinding;
 import top.bogey.touch_tool.utils.AppUtil;
 import top.bogey.touch_tool.utils.DisplayUtil;
 import top.bogey.touch_tool.utils.EAnchor;
+import top.bogey.touch_tool.utils.ResourceResolver;
+import top.bogey.touch_tool.utils.ThreadUtil;
 import top.bogey.touch_tool.utils.callback.ResultCallback;
 import top.bogey.touch_tool.utils.float_window_manager.FloatInterface;
 import top.bogey.touch_tool.utils.float_window_manager.FloatWindow;
@@ -91,6 +93,7 @@ public class NodeInfoFloatView extends FrameLayout implements FloatInterface {
                 params.height = height;
                 binding.getRoot().setLayoutParams(params);
                 binding.expandButton.setIconResource(R.drawable.icon_zoom_in_map);
+                binding.expandButton.setContentDescription(getContext().getString(R.string.control_collapse_window));
             } else {
                 binding.contentBox.setVisibility(GONE);
                 DisplayUtil.setViewMargin(binding.expandButton, 0, 0, 0, 0);
@@ -100,13 +103,25 @@ public class NodeInfoFloatView extends FrameLayout implements FloatInterface {
                 params.width = binding.expandButton.getWidth();
                 params.height = binding.expandButton.getHeight();
                 binding.getRoot().setLayoutParams(params);
-                binding.expandButton.setIconResource(R.drawable.icon_zoom_out_map);
+                // 收起时显示本功能的图标，方便在桌面上认出是哪个窗口
+                binding.expandButton.setIconResource(R.drawable.icon_widgets);
+                binding.expandButton.setContentDescription(getContext().getString(R.string.control_expand_window));
 
             }
             FloatWindow.updateLayoutParam(NodeInfoFloatView.class.getName());
         });
     }
 
+    // 节点层级深度：从当前节点往上数父节点
+    private int getNodeDepth(NodeInfo nodeInfo) {
+        int depth = 0;
+        NodeInfo parent = nodeInfo.getParent();
+        while (parent != null) {
+            depth++;
+            parent = parent.getParent();
+        }
+        return depth;
+    }
     private void innerShowToast(NodeInfo nodeInfo) {
         this.nodeInfo = nodeInfo;
         if (nodeInfo == null) return;
@@ -135,6 +150,46 @@ public class NodeInfoFloatView extends FrameLayout implements FloatInterface {
                 case 9 -> nodeInfo.area.width() + " × " + nodeInfo.area.height();
                 case 10 -> parent == null ? "" : parent.toString();
                 case 11 -> String.valueOf(nodeInfo.getChildCount() != 0);
+                case 12 -> nodeInfo.node == null ? "" : String.valueOf(nodeInfo.node.getPackageName());
+                case 13 -> String.valueOf(nodeInfo.longClickable);
+                case 14 -> String.valueOf(nodeInfo.node != null && nodeInfo.node.isScrollable());
+                case 15 -> String.valueOf(nodeInfo.focusable);
+                case 16 -> String.valueOf(nodeInfo.editable);
+                case 17 -> String.valueOf(nodeInfo.selected);
+                case 18 -> String.valueOf(nodeInfo.checked);
+                case 19 -> String.valueOf(nodeInfo.focused);
+                case 20 -> String.valueOf(nodeInfo.enabled);
+                case 21 -> nodeInfo.node == null || nodeInfo.node.getHintText() == null ? "" : nodeInfo.node.getHintText().toString();
+                case 22 -> String.valueOf(getNodeDepth(nodeInfo));
+                case 23 -> {
+                    if (nodeInfo.node == null) yield "";
+                    java.util.List<android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction> actions = nodeInfo.node.getActionList();
+                    yield String.valueOf(actions == null ? 0 : actions.size());
+                }
+                case 24 -> nodeInfo.node == null ? "" : String.valueOf(nodeInfo.node.getWindowId());
+                case 25 -> nodeInfo.node == null ? "" : String.valueOf(nodeInfo.node.getInputType());
+                case 26 -> {
+                    String name = ResourceResolver.resolveName(getContext(), nodeInfo.id);
+                    yield name == null ? "" : name;
+                }
+                case 27 -> {
+                    // 来源布局扫描耗时：先回显缓存，未扫描过则放子线程计算后回填
+                    String cached = ResourceResolver.getCachedLayout(nodeInfo.clazz, nodeInfo.id);
+                    if (cached != null) yield cached;
+                    if (nodeInfo.id == null || nodeInfo.id.isEmpty()) yield "";
+                    int index = i;
+                    NodeInfo target = nodeInfo;
+                    ThreadUtil.execute(() -> {
+                        String layout = ResourceResolver.findLayout(getContext(), target.clazz, target.id);
+                        new Handler(Looper.getMainLooper()).post(() -> {
+                            // 扫描期间已切到别的节点，丢弃本次回填
+                            if (NodeInfoFloatView.this.nodeInfo != target) return;
+                            String value = layout == null ? "" : layout;
+                            adapter.updateContent(index, new NodeInfoContent(array[index], value, value));
+                        });
+                    });
+                    yield "";
+                }
                 default -> "";
             };
             String copyValue = switch (i) {
@@ -197,6 +252,13 @@ public class NodeInfoFloatView extends FrameLayout implements FloatInterface {
             this.contents = contents;
             if (size == 0) notifyItemRangeInserted(0, contents.size());
             else notifyItemRangeChanged(0, size);
+        }
+
+        // 后台算出结果后回填单行（如来源布局扫描）
+        public void updateContent(int index, NodeInfoContent content) {
+            if (index < 0 || index >= contents.size()) return;
+            contents.set(index, content);
+            notifyItemChanged(index);
         }
     }
 

@@ -26,6 +26,11 @@ public class PinValueArea extends PinObject {
         max = GsonUtil.getAsInt(jsonObject, "max", 0);
     }
 
+    // 日志在原始时点取值，不能调用会排序回写的 getMin/getMax。
+    public int rawMin() { return min; }
+
+    public int rawMax() { return max; }
+
     private void sort() {
         if (min > max) {
             int temp = min;
@@ -58,6 +63,11 @@ public class PinValueArea extends PinObject {
     public String toString() {
         sort();
         return "(" + min + "~" + max + ")";
+    }
+
+    // 快照只读原始端点。常规 getter 会就地排序，反向范围不能因编译而改写存档。
+    public long packedEndpoints() {
+        return (min & 0xffffffffL) | ((long) max << 32);
     }
 
     public int getMin() {

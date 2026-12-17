@@ -48,5 +48,6 @@ public class SettingWidgetNormal extends FrameLayout {
 
     public void setDescription(String description) {
         binding.description.setText(description);
+        binding.description.setVisibility(description == null || description.isEmpty() ? GONE : VISIBLE);
     }
 }

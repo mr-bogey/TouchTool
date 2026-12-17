@@ -2,6 +2,7 @@ package top.bogey.touch_tool.ui.blueprint.pin_widget;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.view.LayoutInflater;
@@ -12,6 +13,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import top.bogey.touch_tool.R;
+import top.bogey.touch_tool.utils.DisplayUtil;
 import top.bogey.touch_tool.bean.pin.pin_objects.PinSubType;
 import top.bogey.touch_tool.bean.pin.pin_objects.pin_application.PinApplication;
 import top.bogey.touch_tool.bean.pin.pin_objects.pin_list.PinApplications;
@@ -76,6 +78,8 @@ public class PinWidgetApp extends PinWidget<PinApplication> {
         PackageInfo info = TaskInfoSummary.getInstance().getAppInfo(pinBase.getPackageName());
         if (info == null || info.applicationInfo == null) {
             itemBinding.icon.setImageResource(R.drawable.icon_help);
+            itemBinding.icon.setImageTintList(ColorStateList.valueOf(
+                    DisplayUtil.getAttrColor(getContext(), com.google.android.material.R.attr.colorOnSurface)));
         } else {
             itemBinding.icon.setImageDrawable(info.applicationInfo.loadIcon(manager));
         }

@@ -20,6 +20,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/closeButton"
+            android:contentDescription="@string/close"
             style="?attr/iconButton"
             android:layout_gravity="end|center"
             app:icon="@drawable/icon_close" />
@@ -58,6 +59,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/cancelButton"
+                android:contentDescription="@string/control_timeout"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end"

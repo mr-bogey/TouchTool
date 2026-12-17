@@ -54,6 +54,7 @@ public class PinWidgetExecute extends PinWidget<PinExecute> {
                     public void afterTextChanged(Editable s) {
                         stringExecute.setValue(s.toString());
                         pinView.getPin().notifyValueUpdated(card.getTask());
+                        saveNow();
                     }
                 });
             }
@@ -74,9 +75,22 @@ public class PinWidgetExecute extends PinWidget<PinExecute> {
                     public void afterTextChanged(Editable s) {
                         iconExecute.setValue(s.toString());
                         pinView.getPin().notifyValueUpdated(card.getTask());
+                        saveNow();
                     }
                 });
             }
+        }
+    }
+
+    // 名字类针脚编辑后防抖保存，避免只改了内存、运行时读存档拿不到
+    private void saveNow() {
+        try {
+            if (card != null && card.getTask() != null) {
+                card.getTask().save();
+                top.bogey.touch_tool.utils.AppLog.e("分支命名", "saved");
+            }
+        } catch (Throwable e) {
+            top.bogey.touch_tool.utils.AppLog.e("分支命名", "save failed");
         }
     }
 

@@ -9,7 +9,9 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/expandButton"
-        style="?attr/iconButton"
+        android:contentDescription="@string/control_collapse_window"
+        style="@style/Theme.TouchTool.IconButton.Compact"
+        android:layout_height="?attr/iconButtonSize"
         android:layout_marginStart="?attr/defaultPadding"
         app:icon="@drawable/icon_zoom_in_map" />
 
@@ -25,9 +27,7 @@
             android:layout_gravity="end|bottom"
             android:scaleType="centerInside"
             android:src="@drawable/icon_line_curve"
-            android:tint="?attr/colorOutlineVariant"
-            android:translationX="?attr/defaultOffset"
-            android:translationY="?attr/defaultOffset" />
+            android:tint="?attr/colorOnSurfaceVariant" />
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -43,8 +43,10 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/exportButton"
-                    style="?attr/iconButton"
-                    android:layout_marginStart="?attr/iconButtonSize"
+                    android:contentDescription="@string/control_log_export"
+                    style="@style/Theme.TouchTool.IconButton.Compact"
+                    android:layout_height="?attr/iconButtonSize"
+                    android:layout_marginStart="@dimen/compact_control_size"
                     app:icon="@drawable/icon_upload" />
 
                 <com.google.android.material.button.MaterialButton
@@ -53,7 +55,8 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_gravity="center"
-                    android:layout_marginHorizontal="72dp"
+                    android:layout_marginHorizontal="64dp"
+                    android:paddingHorizontal="0dp"
                     android:ellipsize="end"
                     android:gravity="center"
                     android:maxLines="1"
@@ -66,12 +69,16 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/clearButton"
-                        style="?attr/iconButton"
+                        android:contentDescription="@string/control_log_clear"
+                        style="@style/Theme.TouchTool.IconButton.Compact"
+                        android:layout_height="?attr/iconButtonSize"
                         app:icon="@drawable/icon_delete" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/closeButton"
-                        style="?attr/iconButton"
+                        android:contentDescription="@string/close"
+                        style="@style/Theme.TouchTool.IconButton.Compact"
+                        android:layout_height="?attr/iconButtonSize"
                         app:icon="@drawable/icon_close" />
 
                 </LinearLayout>
@@ -113,14 +120,17 @@
                     app:boxStrokeWidthFocused="0dp"
                     app:endIconMode="clear_text"
                     app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
-                    app:startIconDrawable="@drawable/icon_search"
-                    app:startIconMinSize="?attr/iconButtonSize">
+                    app:hintEnabled="false"
+                    app:endIconMinSize="@dimen/compact_control_size">
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/searchEdit"
                         android:layout_width="match_parent"
                         android:layout_height="?attr/iconButtonSize"
-                        android:padding="0dp"
+                        android:hint="@string/task_code_search"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="4dp"
+                        android:paddingVertical="0dp"
                         android:singleLine="true" />
 
                 </com.google.android.material.textfield.TextInputLayout>
@@ -128,136 +138,76 @@
                 <LinearLayout
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/preButton"
-                        style="?attr/materialIconButtonStyle"
-                        android:layout_width="?attr/smallIconButtonSize"
-                        android:layout_height="?attr/smallIconButtonSize"
-                        android:insetLeft="0dp"
-                        android:insetTop="0dp"
-                        android:insetRight="0dp"
-                        android:insetBottom="0dp"
-                        android:padding="0dp"
-                        android:visibility="visible"
-                        app:icon="@drawable/icon_keyboard_arrow_up"
-                        app:iconSize="?attr/smallIconButtonSize" />
+                        android:contentDescription="@string/control_previous"
+                        style="@style/Theme.TouchTool.IconButton.Compact"
+                        app:icon="@drawable/icon_keyboard_arrow_up" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/nextButton"
-                        style="?attr/materialIconButtonStyle"
-                        android:layout_width="?attr/smallIconButtonSize"
-                        android:layout_height="?attr/smallIconButtonSize"
-                        android:insetLeft="0dp"
-                        android:insetTop="0dp"
-                        android:insetRight="0dp"
-                        android:insetBottom="0dp"
-                        android:padding="0dp"
-                        android:visibility="visible"
-                        app:icon="@drawable/icon_keyboard_arrow_down"
-                        app:iconSize="?attr/smallIconButtonSize" />
+                        android:contentDescription="@string/control_next"
+                        style="@style/Theme.TouchTool.IconButton.Compact"
+                        app:icon="@drawable/icon_keyboard_arrow_down" />
 
                 </LinearLayout>
+            </LinearLayout>
 
+            <!-- 168dp 的最窄窗口仍为右下角缩放手柄留出空间。 -->
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="?attr/defaultOffset"
+                android:orientation="horizontal">
 
-                <LinearLayout
+                <com.google.android.material.button.MaterialButtonGroup
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical">
+                    android:baselineAligned="false"
+                    android:spacing="?attr/defaultOffset">
 
-                    <com.google.android.material.button.MaterialButtonGroup
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:baselineAligned="false"
-                        android:spacing="?attr/defaultOffset">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/pinyinCheck"
+                        android:contentDescription="@string/control_pinyin"
+                        style="@style/Theme.TouchTool.IconButton.Compact.Filter"
+                        android:layout_width="28dp"
+                        app:icon="@drawable/icon_pinyin" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/pinyinCheck"
-                            style="?attr/materialIconButtonStyle"
-                            android:layout_width="?attr/halfIconButtonSize"
-                            android:layout_height="?attr/halfIconButtonSize"
-                            android:backgroundTint="@color/fill_button_background_check"
-                            android:checkable="true"
-                            android:checked="false"
-                            android:insetLeft="0dp"
-                            android:insetTop="0dp"
-                            android:insetRight="0dp"
-                            android:insetBottom="0dp"
-                            android:padding="2dp"
-                            app:icon="@drawable/icon_pinyin"
-                            app:iconSize="14dp"
-                            app:iconTint="@color/button_container_check" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/posCheck"
+                        android:contentDescription="@string/control_position"
+                        style="@style/Theme.TouchTool.IconButton.Compact.Filter"
+                        android:layout_width="28dp"
+                        app:icon="@drawable/icon_123" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/posCheck"
-                            style="?attr/materialIconButtonStyle"
-                            android:layout_width="?attr/halfIconButtonSize"
-                            android:layout_height="?attr/halfIconButtonSize"
-                            android:backgroundTint="@color/fill_button_background_check"
-                            android:checkable="true"
-                            android:checked="false"
-                            android:insetLeft="0dp"
-                            android:insetTop="0dp"
-                            android:insetRight="0dp"
-                            android:insetBottom="0dp"
-                            android:padding="0dp"
-                            app:icon="@drawable/icon_123"
-                            app:iconSize="?attr/halfIconButtonSize"
-                            app:iconTint="@color/button_container_check" />
+                </com.google.android.material.button.MaterialButtonGroup>
 
-                    </com.google.android.material.button.MaterialButtonGroup>
+                <Space
+                    android:layout_width="4dp"
+                    android:layout_height="1dp" />
 
-                    <Space
-                        android:layout_width="wrap_content"
-                        android:layout_height="?attr/defaultOffset" />
+                <com.google.android.material.button.MaterialButtonGroup
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:spacing="?attr/defaultOffset">
 
-                    <com.google.android.material.button.MaterialButtonGroup
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:spacing="?attr/defaultOffset">
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/caseCheck"
+                        android:contentDescription="@string/control_match_case"
+                        style="@style/Theme.TouchTool.IconButton.Compact.Filter"
+                        android:layout_width="28dp"
+                        app:icon="@drawable/icon_match_case" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/caseCheck"
-                            style="?attr/materialIconButtonStyle"
-                            android:layout_width="?attr/halfIconButtonSize"
-                            android:layout_height="?attr/halfIconButtonSize"
-                            android:layout_row="1"
-                            android:layout_column="1"
-                            android:backgroundTint="@color/fill_button_background_check"
-                            android:checkable="true"
-                            android:checked="false"
-                            android:insetLeft="0dp"
-                            android:insetTop="0dp"
-                            android:insetRight="0dp"
-                            android:insetBottom="0dp"
-                            android:padding="2dp"
-                            app:icon="@drawable/icon_match_case"
-                            app:iconSize="14dp"
-                            app:iconTint="@color/button_container_check" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/regCheck"
+                        android:contentDescription="@string/control_regex"
+                        style="@style/Theme.TouchTool.IconButton.Compact.Filter"
+                        android:layout_width="28dp"
+                        app:icon="@drawable/icon_regular_expression" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/regCheck"
-                            style="?attr/materialIconButtonStyle"
-                            android:layout_width="?attr/halfIconButtonSize"
-                            android:layout_height="?attr/halfIconButtonSize"
-                            android:layout_row="1"
-                            android:layout_column="2"
-                            android:backgroundTint="@color/fill_button_background_check"
-                            android:checkable="true"
-                            android:checked="false"
-                            android:insetLeft="0dp"
-                            android:insetTop="0dp"
-                            android:insetRight="0dp"
-                            android:insetBottom="0dp"
-                            android:padding="2dp"
-                            app:icon="@drawable/icon_regular_expression"
-                            app:iconSize="14dp"
-                            app:iconTint="@color/button_container_check" />
-
-                    </com.google.android.material.button.MaterialButtonGroup>
-
-                </LinearLayout>
+                </com.google.android.material.button.MaterialButtonGroup>
 
             </LinearLayout>
 

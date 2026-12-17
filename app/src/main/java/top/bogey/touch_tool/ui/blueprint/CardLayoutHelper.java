@@ -4,11 +4,17 @@ import android.graphics.Path;
 import android.graphics.Point;
 import android.graphics.PointF;
 import android.graphics.RectF;
+import android.util.Size;
+import android.view.View;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import top.bogey.touch_tool.bean.action.Action;
 import top.bogey.touch_tool.bean.pin.Pin;
@@ -21,14 +27,22 @@ public class CardLayoutHelper {
     public static final int CORNER_GRID_COUNT = 2;
 
     public static Path calculateLinkPath(float gridSize, PointF start, PointF end, boolean vertical) {
+        return calculateLinkPath(new Path(), gridSize, start, end, vertical);
+    }
+
+    /**
+     * 复用传入 Path 的版本：连线的几何缓存每帧可能被重算（拖卡），
+     * 复用同一个 Path 可以少一次「新建 + 丢弃」。
+     */
+    public static Path calculateLinkPath(Path out, float gridSize, PointF start, PointF end, boolean vertical) {
+        out.rewind();
         float dx = Math.abs(start.x - end.x);
         float dy = Math.abs(start.y - end.y);
         float minOffset = gridSize * CORNER_GRID_COUNT;
         if (dx <= minOffset && dy <= minOffset) {
-            Path path = new Path();
-            path.moveTo(start.x, start.y);
-            path.lineTo(end.x, end.y);
-            return path;
+            out.moveTo(start.x, start.y);
+            out.lineTo(end.x, end.y);
+            return out;
         }
 
         List<PointF> points = new ArrayList<>();
@@ -145,16 +159,15 @@ public class CardLayoutHelper {
         points.add(end);
 
         points = keepCorners(points);
-        Path path = new Path();
         for (int i = 0; i < points.size(); i++) {
             if (i == 0) {
-                path.moveTo(points.get(i).x, points.get(i).y);
+                out.moveTo(points.get(i).x, points.get(i).y);
             } else {
-                path.lineTo(points.get(i).x, points.get(i).y);
+                out.lineTo(points.get(i).x, points.get(i).y);
             }
         }
 
-        return path;
+        return out;
     }
 
 
@@ -219,198 +232,208 @@ public class CardLayoutHelper {
         return result;
     }
 
-    public static class ActionArea {
-        private final int ORIGIN_OFFSET = SettingSaver.BLUEPRINT_CARD_ARRANGE_PADDING.get();
-        private final int OFFSET = ORIGIN_OFFSET * 2;
+    // 主线程读取布局和连线，后台排列只读这份快照。
+    static Arrangement captureArrangement(CardLayoutView layout, Task task, List<Action> startActions) {
+        float gridSize = layout.getGridSize();
+        float scaledDensity = layout.getResources().getDisplayMetrics().scaledDensity;
+        Map<String, ArrangeCard> cards = new LinkedHashMap<>();
+        for (Action action : task.getActions()) {
+            Size size = arrangementSize(layout, action, gridSize, scaledDensity);
+            List<ArrangeLink> links = new ArrayList<>();
+            for (Pin pin : action.getPins()) {
+                boolean execute = pin.getValue() instanceof PinExecute;
+                if (!pin.isLinked() || execute != pin.isOut()) continue;
+                Pin linked = pin.getLinkedPin(task);
+                if (linked != null) links.add(new ArrangeLink(linked.getOwnerId(), execute));
+            }
+            cards.put(action.getId(), new ArrangeCard(action.getId(), action.isLocked(), size, links));
+        }
+        List<String> roots = new ArrayList<>(startActions.size());
+        for (Action action : startActions) roots.add(action.getId());
+        return new Arrangement(cards, roots, gridSize, SettingSaver.BLUEPRINT_CARD_ARRANGE_PADDING.get() * 2);
+    }
 
-        public Action action;
-        public boolean execute;
+    // 已挂载卡片用实际尺寸，离屏卡片优先复用量过的尺寸，未测量时为针脚预留空间。
+    private static Size arrangementSize(CardLayoutView layout, Action action, float grid, float scaledDensity) {
+        View card = layout.mountedView(action);
+        if (card != null && card.getMeasuredWidth() > 0 && card.getMeasuredHeight() > 0) {
+            return new Size(card.getMeasuredWidth(), card.getMeasuredHeight());
+        }
+        long size = ActionCard.measuredSizeOf(action.getId());
+        if (size == 0) size = ActionCard.cachedMeasureSize(action, scaledDensity);
+        if (size != 0) return new Size((int) (size >>> 32), (int) size);
+        int inputs = 0;
+        int outputs = 0;
+        for (Pin pin : action.getPins()) {
+            if (pin.isOut()) outputs++;
+            else inputs++;
+        }
+        return new Size(Math.round(24 * grid), Math.round((10 + 4 * Math.max(inputs, outputs)) * grid));
+    }
 
-        public final Point pos;
+    record ArrangeLink(String id, boolean execute) {
+    }
 
-        public RectF allArea = new RectF(); // 动作使用的所有参数+参数使用的参数+自身共同占据的区域大小
-        public RectF actionArea = new RectF(); // 动作对应卡片区域
-        public RectF paramsArea = new RectF(); // 参数区域
-        public final RectF commonParamsArea; // 公共参数区域，完整包含参数区域
-        public final RectF occupiedArea = new RectF(); // 执行真实占用区域，包含子树
+    record ArrangeCard(String id, boolean locked, Size size, List<ArrangeLink> links) {
+    }
 
-        public List<ActionArea> executes = new ArrayList<>();
-        public List<ActionArea> params = new ArrayList<>();
-
-        private final float gridSize;
-
-        public ActionArea(CardLayoutView cardLayoutView, Set<Action> handledActions, Action action, RectF commonParamsArea, boolean execute) {
-            this.action = action;
-            this.execute = execute;
-            this.commonParamsArea = commonParamsArea;
-
-            pos = new Point(action.getPos());
-            gridSize = cardLayoutView.getGridSize();
-            float gridOffset = gridSize * OFFSET;
-
-            ActionCard card = cardLayoutView.getActionCard(action);
-            actionArea = new RectF(0, 0, formatToGridPx(card.getWidth()), formatToGridPx(card.getHeight()));
-
-            // 统计动作参数连接和向下执行连接
-            Task task = cardLayoutView.getTask();
-            List<Action> executes = new ArrayList<>();
-            List<Action> params = new ArrayList<>();
-            action.getPins().forEach(pin -> {
-                if (!pin.isLinked()) return;
-                boolean isExecute = pin.getValue() instanceof PinExecute;
-                if (isExecute && !pin.isOut()) return;
-                if (pin.isOut() && !(isExecute)) return;
-
-                Pin linkedPin = pin.getLinkedPin(task);
-                if (linkedPin == null) return;
-
-                Action linkedAction = task.getAction(linkedPin.getOwnerId());
-                if (linkedAction == null) return;
-
-                if (handledActions.contains(linkedAction)) return;
-                handledActions.add(linkedAction);
-
-                if (isExecute) {
-                    executes.add(linkedAction);
-                } else {
-                    params.add(linkedAction);
-                }
+    record Arrangement(Map<String, ArrangeCard> cards, List<String> roots, float gridSize, int spacing) {
+        // 计算整张蓝图的新坐标，保持未连到开始卡的动作与锁定动作不动。
+        Map<String, Point> calculate() {
+            List<ActionArea> order = ActionArea.build(this);
+            for (int i = order.size() - 1; i >= 0; i--) order.get(i).measure();
+            for (ActionArea area : order) area.arrange();
+            ActionArea root = order.get(0);
+            root.compact();
+            Map<String, Point> positions = new LinkedHashMap<>();
+            root.visit(area -> {
+                if (area.card != null && !area.card.locked) positions.put(area.card.id, area.pos);
             });
+            return positions;
+        }
+    }
 
-            // 计算参数区域，递归计算
-            for (int i = 0; i < params.size(); i++) {
-                Action paramAction = params.get(i);
-                ActionArea area = new ActionArea(cardLayoutView, handledActions, paramAction, new RectF(), false);
-                this.params.add(area);
-                paramsArea.right = Math.max(paramsArea.width(), area.allArea.width());
-                paramsArea.bottom += (area.allArea.height() + (i == params.size() - 1 ? 0 : gridSize));
-            }
+    private static class ActionArea {
+        private final ArrangeCard card;
+        private final boolean execute;
+        private final Point pos = new Point();
+        private final RectF allArea = new RectF();
+        private final RectF actionArea = new RectF();
+        private final RectF paramsArea = new RectF();
+        private final RectF commonParamsArea;
+        private final RectF occupiedArea = new RectF();
+        private final List<ActionArea> executes = new ArrayList<>();
+        private final List<ActionArea> params = new ArrayList<>();
+        private final float gridSize;
+        private final float gridOffset;
 
-            commonParamsArea.right = Math.max(commonParamsArea.width(), paramsArea.width());
-            commonParamsArea.bottom += Math.max(actionArea.height(), paramsArea.height());
-
-            allArea.right = paramsArea.width() + gridOffset + actionArea.width();
-            allArea.bottom = Math.max(actionArea.height(), paramsArea.height());
-
-            // 继续计算向下的执行
-            for (int i = 0, executesSize = executes.size(); i < executesSize; i++) {
-                Action executeAction = executes.get(i);
-                // 第一个执行共用通用参数区域
-                ActionArea area = new ActionArea(cardLayoutView, handledActions, executeAction, i == 0 ? commonParamsArea : new RectF(), true);
-                this.executes.add(area);
-            }
+        private ActionArea(ArrangeCard card, RectF commonParamsArea, float gridSize, float gridOffset, boolean execute) {
+            this.card = card;
+            this.commonParamsArea = commonParamsArea;
+            this.gridSize = gridSize;
+            this.gridOffset = gridOffset;
+            this.execute = execute;
         }
 
-        public ActionArea(CardLayoutView cardLayoutView, List<Action> startActions) {
-            gridSize = cardLayoutView.getGridSize();
-            commonParamsArea = new RectF();
-            pos = new Point();
-
-            Set<Action> handledActions = new HashSet<>();
-
-            for (Action action : startActions) {
-                if (handledActions.contains(action)) return;
-                handledActions.add(action);
-
-                ActionArea area = new ActionArea(cardLayoutView, handledActions, action, new RectF(), true);
-                executes.add(area);
-            }
-        }
-
-        /**
-         * 整理动作区域
-         *
-         * @param start  动作区域的开始位置
-         * @param offset 偏移
-         * @return 动作区域最终占据的宽度
-         */
-        public RectF arrange(PointF start, float offset) {
-            float gridOffset = gridSize * OFFSET;
-
-            // 设置动作位置
-            if (action != null) {
-                float actionStartX = start.x + offset;
-                float actionStartY = start.y;
-                int x = formatToGrid(actionStartX);
-                int y = formatToGrid(actionStartY);
-                pos.x = x;
-                pos.y = y;
-                if (!action.isLocked()) action.setPos(x, y);
-            }
-
-            // 每个子执行需要互不干扰，所以需要每次偏移之前的执行宽度
-            float areaTotalWidth = 0;
-            float areaTotalHeight = 0;
-
-            float executeStartX = start.x;
-            float executeStartY = start.y + allArea.height() + (action == null ? 0 : gridOffset);
-            for (int i = 0; i < executes.size(); i++) {
-                ActionArea area = executes.get(i);
-                RectF areaOccupiedArea = area.arrange(new PointF(executeStartX, executeStartY), area.commonParamsArea.width());
-
-                float realExecuteWidth = area.commonParamsArea.width() + areaOccupiedArea.width() + gridOffset;
-                executeStartX += realExecuteWidth;
-
-                if (i == 0) areaTotalWidth += areaOccupiedArea.width();
-                else areaTotalWidth += realExecuteWidth;
-
-                areaTotalHeight = Math.max(areaTotalHeight, areaOccupiedArea.height());
-            }
-
-            float paramStartX = start.x;
-            float paramStartY = start.y;
-            for (ActionArea area : params) {
-                float paramOffset = commonParamsArea.width() - area.actionArea.width() - gridOffset;
-                if (!execute) paramOffset = offset - area.actionArea.width() - gridOffset;
-                area.arrange(new PointF(paramStartX, paramStartY), paramOffset);
-                paramStartY += (area.allArea.height() + gridSize);
-            }
-
-            areaTotalHeight += (allArea.height() + gridOffset);
-
-            occupiedArea.right = Math.max(actionArea.width(), areaTotalWidth);
-            occupiedArea.bottom = Math.max(allArea.height(), areaTotalHeight);
-            return occupiedArea;
-        }
-
-        // 计算当前支线块
-        public void compact() {
-            float gridOffset = gridSize * OFFSET;
-
-            List<RectF> rectList = new ArrayList<>();
-            for (int i = 0; i < executes.size(); i++) {
-                ActionArea area = executes.get(i);
-                area.compact();
-
-                if (i != 0) {
-                    ActionArea prevArea = executes.get(i - 1);
-                    getAllActionArea(rectList, prevArea);
-                    RectF rectF = calculateRealActionArea(area);
-                    float left = rectF.left - area.commonParamsArea.width();
-                    float top = rectF.top;
-                    float right = rectF.left + area.occupiedArea.width();
-                    float bottom = Math.max(rectF.bottom, rectF.top + area.occupiedArea.height());
-                    RectF blockArea = new RectF(left, top, right, bottom);
-
-                    float minLeft = findMinLeft(rectList, blockArea);
-                    float targetLeft = minLeft + gridOffset + area.commonParamsArea.width();
-
-                    offsetActionArea(area, formatToGrid(targetLeft - rectF.left));
+        // 与原先递归顺序相同，先占用全部直接相邻节点，再依次遍历参数和执行分支。
+        // 父先于子保存在列表中，反向计算边界、正向摆位，万级长链不消耗调用栈。
+        private static List<ActionArea> build(Arrangement snapshot) {
+            ActionArea root = new ActionArea(null, new RectF(), snapshot.gridSize, snapshot.gridSize * snapshot.spacing, true);
+            List<ActionArea> order = new ArrayList<>(snapshot.cards.size() + 1);
+            order.add(root);
+            Set<String> handled = new HashSet<>();
+            ArrayDeque<ActionArea> pending = new ArrayDeque<>();
+            for (String id : snapshot.roots) {
+                ArrangeCard first = snapshot.cards.get(id);
+                if (first == null || !handled.add(id)) continue;
+                ActionArea start = new ActionArea(first, new RectF(), root.gridSize, root.gridOffset, true);
+                root.executes.add(start);
+                pending.push(start);
+                while (!pending.isEmpty()) {
+                    ActionArea area = pending.pop();
+                    order.add(area);
+                    for (ArrangeLink link : area.card.links) {
+                        ArrangeCard child = snapshot.cards.get(link.id);
+                        if (child == null || !handled.add(link.id)) continue;
+                        RectF column = link.execute && area.executes.isEmpty() ? area.commonParamsArea : new RectF();
+                        (link.execute ? area.executes : area.params).add(
+                                new ActionArea(child, column, root.gridSize, root.gridOffset, link.execute));
+                    }
+                    pushReversed(pending, area.executes);
+                    pushReversed(pending, area.params);
                 }
             }
+            return order;
         }
 
-        private static void offsetActionArea(ActionArea area, int grid) {
-            if (grid == 0) return;
-            area.pos.offset(grid, 0);
-            if (!area.action.isLocked()) area.action.getPos().offset(grid, 0);
+        private static void pushReversed(ArrayDeque<ActionArea> pending, List<ActionArea> children) {
+            for (int i = children.size() - 1; i >= 0; i--) pending.push(children.get(i));
+        }
 
-            for (ActionArea execute : area.executes) {
-                offsetActionArea(execute, grid);
+        // 子区域已完成测量。连续执行的第一条分支共用参数列的最宽值。
+        private void measure() {
+            if (card != null) {
+                actionArea.set(0, 0, formatToGridPx(card.size.getWidth()), formatToGridPx(card.size.getHeight()));
+                for (int i = 0; i < params.size(); i++) {
+                    ActionArea area = params.get(i);
+                    if (i > 0) paramsArea.bottom += gridSize;
+                    paramsArea.right = Math.max(paramsArea.width(), area.allArea.width());
+                    paramsArea.bottom += area.allArea.height();
+                }
+                commonParamsArea.right = Math.max(commonParamsArea.width(), paramsArea.width());
+                allArea.right = paramsArea.width() + gridOffset + actionArea.width();
+                allArea.bottom = Math.max(actionArea.height(), paramsArea.height());
             }
+            float width = 0, height = 0;
+            for (int i = 0; i < executes.size(); i++) {
+                ActionArea area = executes.get(i);
+                width += i == 0 ? area.occupiedArea.width() : area.branchWidth();
+                height = Math.max(height, area.occupiedArea.height());
+            }
+            occupiedArea.right = Math.max(actionArea.width(), width);
+            occupiedArea.bottom = Math.max(allArea.height(), height + (allArea.height() + gridOffset));
+        }
 
-            for (ActionArea param : area.params) {
-                offsetActionArea(param, grid);
+        private float branchWidth() {
+            return commonParamsArea.width() + occupiedArea.width() + gridOffset;
+        }
+
+        private float startX, startY, offset;
+
+        // 保留浮点起点，到当前动作真正落位时才取整到网格。
+        private void arrange() {
+            if (card != null) pos.set(formatToGrid(startX + offset), formatToGrid(startY));
+            float x = startX, y = startY + allArea.height() + (card == null ? 0 : gridOffset);
+            for (ActionArea area : executes) {
+                area.startX = x;
+                area.startY = y;
+                area.offset = area.commonParamsArea.width();
+                x += area.branchWidth();
+            }
+            y = startY;
+            for (ActionArea area : params) {
+                area.startX = startX;
+                area.startY = y;
+                area.offset = (execute ? commonParamsArea.width() : offset) - area.actionArea.width() - gridOffset;
+                y += area.allArea.height() + gridSize;
+            }
+        }
+
+        // 仅压缩执行分支，参数子树保持相对位置。先压缩子树再移动整支。
+        private void compact() {
+            List<ActionArea> branches = new ArrayList<>();
+            branches.add(this);
+            for (int i = 0; i < branches.size(); i++) branches.addAll(branches.get(i).executes);
+            for (int i = branches.size() - 1; i >= 0; i--) {
+                ActionArea parent = branches.get(i);
+                if (parent.executes.size() > 1) parent.compactBranches();
+            }
+        }
+
+        private void compactBranches() {
+            List<RectF> occupied = new ArrayList<>();
+            for (int i = 1; i < executes.size(); i++) {
+                executes.get(i - 1).visit(area -> occupied.add(calculateRealActionArea(area)));
+                ActionArea branch = executes.get(i);
+                RectF rect = calculateRealActionArea(branch);
+                float column = branch.commonParamsArea.width();
+                RectF block = new RectF(rect.left - column, rect.top, rect.left + branch.occupiedArea.width(),
+                        Math.max(rect.bottom, rect.top + branch.occupiedArea.height()));
+                float targetLeft = findMinLeft(occupied, block) + gridOffset + column;
+                int delta = formatToGrid(targetLeft - rect.left);
+                if (delta != 0) branch.visit(area -> area.pos.offset(delta, 0));
+            }
+        }
+
+        // 收集结果保持执行在前、参数在后的既有顺序。
+        private void visit(Consumer<ActionArea> visitor) {
+            ArrayDeque<ActionArea> pending = new ArrayDeque<>();
+            pending.push(this);
+            while (!pending.isEmpty()) {
+                ActionArea area = pending.pop();
+                visitor.accept(area);
+                pushReversed(pending, area.params);
+                pushReversed(pending, area.executes);
             }
         }
 
@@ -422,17 +445,6 @@ public class CardLayoutHelper {
                 minLeft = Math.max(rectF.right, minLeft);
             }
             return minLeft;
-        }
-
-        private static void getAllActionArea(List<RectF> rectList, ActionArea area) {
-            rectList.add(calculateRealActionArea(area));
-
-            for (ActionArea execute : area.executes) {
-                getAllActionArea(rectList, execute);
-            }
-            for (ActionArea param : area.params) {
-                getAllActionArea(rectList, param);
-            }
         }
 
         private static RectF calculateRealActionArea(ActionArea area) {

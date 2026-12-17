@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="false"
+    android:orientation="vertical">
+
+    <top.bogey.touch_tool.ui.blueprint.widget.BlueprintControlBar
+        android:id="@+id/searchBox"
+        style="@style/Theme.TouchTool.FloatingControlBar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/iconButtonSize"
+        android:visibility="gone"
+        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:baselineAligned="false">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/preButton"
+                android:contentDescription="@string/control_previous"
+                style="@style/Theme.TouchTool.IconButton.Compact"
+                android:layout_height="match_parent"
+                app:icon="@drawable/icon_keyboard_arrow_left" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                style="?attr/textInputFilledStyle"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginVertical="?attr/defaultOffset"
+                android:layout_weight="1"
+                android:minWidth="0dp"
+                app:boxBackgroundColor="?attr/colorSurfaceBright"
+                app:boxStrokeWidth="0dp"
+                app:boxStrokeWidthFocused="0dp"
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/searchEdit"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:paddingVertical="0dp"
+                    android:singleLine="true" />
+
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/nextButton"
+                android:contentDescription="@string/control_next"
+                style="@style/Theme.TouchTool.IconButton.Compact"
+                android:layout_height="match_parent"
+                app:icon="@drawable/icon_keyboard_arrow_right" />
+
+        </LinearLayout>
+
+    </top.bogey.touch_tool.ui.blueprint.widget.BlueprintControlBar>
+
+    <LinearLayout
+        android:id="@+id/searchOptionBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:elevation="10dp"
+        android:gravity="center"
+        android:visibility="gone">
+
+        <top.bogey.touch_tool.ui.blueprint.widget.BlueprintControlBar
+            style="@style/Theme.TouchTool.FloatingControlBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full">
+
+            <com.google.android.material.button.MaterialButtonGroup
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:padding="?attr/defaultOffset"
+                android:spacing="?attr/defaultOffset">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/pinyinCheck"
+                    android:contentDescription="@string/control_pinyin"
+                    style="@style/Theme.TouchTool.IconButton.Compact.Filter"
+                    app:icon="@drawable/icon_pinyin" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/posCheck"
+                    android:contentDescription="@string/control_position"
+                    style="@style/Theme.TouchTool.IconButton.Compact.Filter"
+                    app:icon="@drawable/icon_123" />
+
+            </com.google.android.material.button.MaterialButtonGroup>
+
+        </top.bogey.touch_tool.ui.blueprint.widget.BlueprintControlBar>
+
+        <com.google.android.material.card.MaterialCardView
+            style="?attr/materialCardViewFilledStyle"
+            android:id="@+id/resultCountBox"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="?attr/defaultPadding"
+            app:cardBackgroundColor="?attr/colorTertiaryContainer"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/resultCount"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingHorizontal="8dp"
+                android:paddingVertical="4dp"
+                android:gravity="center"
+                android:textColor="?attr/colorOnTertiaryContainer"
+                android:textAppearance="?attr/textAppearanceLabelMedium" />
+
+        </com.google.android.material.card.MaterialCardView>
+
+        <top.bogey.touch_tool.ui.blueprint.widget.BlueprintControlBar
+            style="@style/Theme.TouchTool.FloatingControlBar"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full">
+
+            <com.google.android.material.button.MaterialButtonGroup
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:baselineAligned="false"
+                android:padding="?attr/defaultOffset"
+                android:spacing="?attr/defaultOffset">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/caseCheck"
+                    android:contentDescription="@string/control_match_case"
+                    style="@style/Theme.TouchTool.IconButton.Compact.Filter"
+                    app:icon="@drawable/icon_match_case" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/regCheck"
+                    android:contentDescription="@string/control_regex"
+                    style="@style/Theme.TouchTool.IconButton.Compact.Filter"
+                    app:icon="@drawable/icon_regular_expression" />
+
+            </com.google.android.material.button.MaterialButtonGroup>
+
+        </top.bogey.touch_tool.ui.blueprint.widget.BlueprintControlBar>
+
+    </LinearLayout>
+
+</LinearLayout>

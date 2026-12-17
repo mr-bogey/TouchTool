@@ -2,6 +2,7 @@ package top.bogey.touch_tool.ui.tool;
 
 import android.content.Context;
 import android.view.LayoutInflater;
+import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
@@ -9,6 +10,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.List;
 
+import top.bogey.touch_tool.R;
 import top.bogey.touch_tool.databinding.ViewToolItemBinding;
 import top.bogey.touch_tool.utils.AppUtil;
 
@@ -46,7 +48,10 @@ public class ToolViewAdapter extends RecyclerView.Adapter<ToolViewAdapter.ViewHo
             this.binding = binding;
             context = binding.getRoot().getContext();
 
-            binding.getRoot().setOnClickListener(v -> ToolView.openTool(context, item.id()));
+            binding.getRoot().setOnClickListener(v -> {
+                if (item.localAction() != null) item.localAction().run();
+                else ToolView.openTool(context, item.id());
+            });
             binding.link.setOnClickListener(v -> AppUtil.copyToClipboard(context, "tt://open_tool?" + item.id()));
         }
 
@@ -54,6 +59,8 @@ public class ToolViewAdapter extends RecyclerView.Adapter<ToolViewAdapter.ViewHo
             this.item = item;
             binding.icon.setImageResource(item.icon());
             binding.title.setText(item.name());
+            binding.link.setContentDescription(context.getString(R.string.control_tool_link_named, binding.title.getText()));
+            binding.link.setVisibility(item.localAction() == null ? View.VISIBLE : View.GONE);
         }
     }
 }

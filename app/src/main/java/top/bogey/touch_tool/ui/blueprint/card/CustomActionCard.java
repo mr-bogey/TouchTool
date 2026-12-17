@@ -45,10 +45,10 @@ public class CustomActionCard extends ActionCard implements IDynamicPinCard {
         verticalAdapter = new CustomActionCardAdapter(this);
         binding = CardCustomBinding.inflate(LayoutInflater.from(getContext()), this, true);
 
-        DragViewHolderHelper horizontalHelper = new DragViewHolderHelper(DragViewHolderHelper.VERTICAL, horizontalAdapter);
+        PinReorderTouchHelper horizontalHelper = new PinReorderTouchHelper(DragViewHolderHelper.VERTICAL, horizontalAdapter, this);
         ItemTouchHelper horizontalTouchHelper = new ItemTouchHelper(horizontalHelper);
 
-        DragViewHolderHelper verticalHelper = new DragViewHolderHelper(DragViewHolderHelper.HORIZONTAL, verticalAdapter);
+        PinReorderTouchHelper verticalHelper = new PinReorderTouchHelper(DragViewHolderHelper.HORIZONTAL, verticalAdapter, this);
         ItemTouchHelper verticalTouchHelper = new ItemTouchHelper(verticalHelper);
 
 
@@ -82,8 +82,8 @@ public class CustomActionCard extends ActionCard implements IDynamicPinCard {
         initLock(binding.lockButton);
         initPosView(binding.position);
 
-        binding.addButton.setOnClickListener(v -> action.addPin(new Pin(new PinString(), 0, isOut, true)));
-        binding.addExecuteButton.setOnClickListener(v -> action.addPin(new Pin(new PinExecute(), 0, isOut, true)));
+        binding.addButton.setOnClickListener(v -> addPin(new Pin(new PinString(), 0, isOut, true)));
+        binding.addExecuteButton.setOnClickListener(v -> addPin(new Pin(new PinExecute(), 0, isOut, true)));
     }
 
     @Override
@@ -171,8 +171,8 @@ public class CustomActionCard extends ActionCard implements IDynamicPinCard {
     public boolean isEmptyPosition(float x, float y) {
         float scale = getScaleX();
 
-        List<MaterialButton> buttons = List.of(binding.lockButton, binding.addButton, binding.copyButton, binding.addExecuteButton, binding.removeButton, binding.editButton);
-        for (MaterialButton button : buttons) {
+        List<View> buttons = List.of(binding.lockButton, binding.addButton, binding.copyButton, binding.addExecuteButton, binding.removeButton, binding.editButton);
+        for (View button : buttons) {
             PointF pointF = DisplayUtil.getLocationRelativeToView(button, this);
             float px = pointF.x * scale;
             float py = pointF.y * scale;

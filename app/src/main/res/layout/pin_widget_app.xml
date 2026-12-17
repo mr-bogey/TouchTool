@@ -14,6 +14,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/selectAppButton"
+        android:contentDescription="@string/control_app_pick"
         style="?attr/iconButtonOutlined"
         app:icon="@drawable/icon_apps" />
 

@@ -22,6 +22,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/tagButton"
+                android:contentDescription="@string/control_tags"
                 style="?attr/materialIconButtonStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -45,13 +46,14 @@
             </FrameLayout>
 
             <com.google.android.material.button.MaterialButton
-                android:id="@+id/importButton"
+                android:id="@+id/moreButton"
                 style="?attr/materialIconButtonStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center"
+                android:contentDescription="@string/more"
                 android:padding="?attr/defaultPadding"
-                app:icon="@drawable/icon_download" />
+                app:icon="@drawable/icon_more_vert" />
 
         </LinearLayout>
 
@@ -80,11 +82,14 @@
 
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/addButton"
+        android:contentDescription="@string/control_task_new"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|end"
         android:layout_margin="?attr/smallIconButtonSize"
+        android:backgroundTint="?attr/colorPrimary"
         android:src="@drawable/icon_add"
+        app:tint="?attr/colorOnPrimary"
         tools:ignore="ContentDescription" />
 
     <com.google.android.material.dockedtoolbar.DockedToolbarLayout
@@ -157,6 +162,26 @@
             </FrameLayout>
 
             <FrameLayout
+                android:id="@+id/screenRunBox"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:focusable="false">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/screenRunButton"
+                    style="?attr/materialButtonStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:padding="0dp"
+                    android:text="@string/screen_run"
+                    android:contentDescription="@string/screen_run_desc"
+                    app:icon="@drawable/icon_mobile"
+                    app:iconGravity="top" />
+            </FrameLayout>
+
+            <FrameLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
@@ -225,6 +250,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/cleanButton"
+                    android:contentDescription="@string/task_search_clean"
                     style="?attr/defaultIconButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -257,7 +283,7 @@
                 android:paddingEnd="0dp"
                 android:paddingBottom="96dp"
                 android:scrollbars="none"
-                app:layoutManager="androidx.recyclerview.widget.StaggeredGridLayoutManager"
+                app:layoutManager="top.bogey.touch_tool.utils.ui.SafeStaggeredGridLayoutManager"
                 app:spanCount="4"
                 tools:listitem="@layout/view_task_search_item" />
 

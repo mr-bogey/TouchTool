@@ -33,6 +33,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/pickButton"
+        android:contentDescription="@string/control_pin_pick"
         style="?attr/iconButtonOutlined"
         android:visibility="gone" />
 

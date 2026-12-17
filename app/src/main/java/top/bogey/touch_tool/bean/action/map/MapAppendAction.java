@@ -38,7 +38,7 @@ public class MapAppendAction extends MapExecuteAction implements DynamicPinsActi
     @Override
     public void execute(TaskRunnable runnable, Pin pin) {
         PinMap result = resultPin.getValue(PinMap.class);
-        for (Pin p : getDynamicPins()) {
+        for (Pin p : runnable.inputPins(this)) {
             PinMap map = getPinValue(runnable, p);
             if (map != null) {
                 result.putAll(map);

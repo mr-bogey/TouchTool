@@ -38,11 +38,12 @@ public class StringAppendAction extends CalculateAction implements DynamicPinsAc
     @Override
     public void calculate(TaskRunnable runnable, Pin pin) {
         StringBuilder builder = new StringBuilder();
-        getDynamicPins().forEach(dynamicPin -> {
+        List<Pin> inputs = runnable.inputPins(this);
+        for (int i = 0; i < inputs.size(); i++) {
+            Pin dynamicPin = inputs.get(i);
             PinObject string = getPinValue(runnable, dynamicPin);
-            if (string == null) return;
-            builder.append(string);
-        });
+            if (string != null) builder.append(string);
+        }
         resultPin.getValue(PinString.class).setValue(builder.toString());
     }
 

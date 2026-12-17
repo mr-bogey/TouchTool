@@ -25,7 +25,9 @@
 
     <string name="application_quit_start_action">退出应用时执行</string>
     <string name="application_quit_start_action_desc">退出对应应用时自动执行</string>
-    <string name="application_quit_start_action_app">触发界面</string>
+    <string name="application_freeform_start_action">应用进入小窗时执行</string>
+    <string name="application_freeform_start_action_desc">选定应用以系统小窗（自由窗口）打开时执行一次；可在任务里用「移动应用到屏幕」把它收进虚拟屏</string>
+    <string name="application_freeform_start_action_app">触发应用</string>
 
     <string name="time_start_action">定时执行</string>
     <string name="time_start_action_desc">在设定的时间执行</string>
@@ -38,7 +40,6 @@
 
     <string name="notification_start_action">收到新通知时执行</string>
     <string name="notification_start_action_desc">收到新通知或Toast时执行</string>
-    <string name="notification_start_action_match">匹配文本</string>
     <string name="notification_start_action_type">通知类型</string>
     <string name="notification_start_action_notify_app">通知应用</string>
     <string name="notification_start_action_notify_text">通知文本</string>
@@ -47,6 +48,7 @@
     <string name="network_start_action">网络状态变更时执行</string>
     <string name="network_start_action_desc">WIFI、数据、VPN变更时执行</string>
     <string name="network_start_action_state">网络</string>
+    <string name="network_start_action_wifi_filter">指定WiFi（留空不限）</string>
 
     <string name="battery_start_action">电池状态变更时执行</string>
     <string name="battery_start_action_desc">电量变更或充电变更时执行</string>
@@ -61,6 +63,8 @@
     <string name="bluetooth_start_action_desc">蓝牙设备连接或断开时执行</string>
     <string name="bluetooth_start_action_device">设备名</string>
     <string name="bluetooth_start_action_state">连接或断开</string>
+    <string name="bluetooth_start_action_device_filter">指定设备（留空不限）</string>
+    <string name="bluetooth_start_action_only_connected">仅连接时触发</string>
 
     <string name="received_share_start_action">收到分享时执行</string>
     <string name="received_share_start_action_desc">接受分享行为，分享的内容将自动转换为对应参数</string>
@@ -68,9 +72,6 @@
     <string name="broadcast_start_action">收到广播时执行</string>
     <string name="broadcast_start_action_desc">收到指定广播时自动执行</string>
     <string name="broadcast_start_action_name">广播动作</string>
-    <string name="broadcast_start_action_uri_scheme">Uri Scheme</string>
-    <string name="broadcast_start_action_category">分类(Category)</string>
-    <string name="broadcast_start_action_data">Uri数据</string>
     <string name="broadcast_start_action_extra">参数</string>
 
     <string name="out_call_start_action">外部调用</string>
@@ -86,11 +87,8 @@
     <string name="wait_if_action">等待条件成立</string>
     <string name="wait_if_action_desc">在一定时间内满足条件就执行，否则执行未达成节点</string>
     <string name="wait_if_action_timeout">超时(ms)</string>
-    <string name="wait_if_action_else">未达成</string>
 
-    <string name="find_execute_action">搜索查找</string>
-    <string name="find_execute_action_timeout">超时(ms)"</string>
-    <string name="find_execute_action_interval">检查间隔(ms)"</string>
+    <string name="find_execute_action_interval">检查间隔(ms)</string>
 
     <string name="switch_action">选择执行</string>
     <string name="switch_action_desc">根据文本值执行对应针脚</string>
@@ -130,8 +128,6 @@
     <string name="parallel_action_desc">多条执行并行执行，直到超时或者达成指定完成数量</string>
     <string name="parallel_action_count">完成数</string>
     <string name="parallel_action_timeout">超时(ms)</string>
-    <string name="parallel_action_result">结果</string>
-    <string name="parallel_action_complete">结束</string>
 
 
     <!-- 动作-Task -->
@@ -179,6 +175,8 @@
     <string name="log_action_desc">输出日志到日志界面</string>
     <string name="log_action_text">日志</string>
     <string name="log_action_show">弹出提示</string>
+    <string name="log_action_alignment">对齐点</string>
+    <string name="log_action_position">位置</string>
     <string name="log_action_save">保存日志</string>
 
     <string name="stick_screen_action">贴图到屏幕上</string>
@@ -189,12 +187,7 @@
     <string name="stick_close_action_desc">关闭对应贴图</string>
     <string name="stick_close_action_id">标志</string>
 
-    <string name="stick_close_all_action">关闭所有贴图</string>
-    <string name="stick_close_all_action_desc">关闭屏幕所有贴图</string>
 
-    <string name="input_param_action">手动输入参数</string>
-    <string name="input_param_action_desc">手动输入任务运行需要的参数</string>
-    <string name="input_param_action_param">参数</string>
 
     <string name="input_config_action">配置面板</string>
     <string name="input_config_action_desc">手动输入任务运行需要的配置</string>
@@ -240,11 +233,82 @@
 
     <string name="wait_in_app_action">等待在应用内</string>
     <string name="wait_in_app_action_desc">等待当前处于某个应用或界面内</string>
+    <string name="wait_freeform_action">等待应用进入小窗</string>
+    <string name="wait_freeform_action_desc">等到选定应用以系统小窗（自由窗口）打开时走「执行」，超时走「未达成」</string>
+    <string name="wait_freeform_action_app">应用</string>
 
     <!-- 动作-System -->
     <string name="execute_shell_action">执行Shell命令</string>
     <string name="execute_shell_action_desc">执行Shell命令</string>
     <string name="execute_shell_action_cmd">命令</string>
+    <string name="execute_shell_action_timeout">超时（秒）</string>
+    <string name="execute_shell_action_stream">流式输出</string>
+    <string name="execute_shell_action_stream_unsupported">当前通道不支持流式输出，命令未执行</string>
+    <string name="execute_shell_action_timeout_error">命令执行超时（%1$d 秒），已结束进程树</string>
+
+    <string name="sensor_watch_action">等待传感器</string>
+    <string name="sensor_watch_action_desc">等待一次符合条件的传感器采样，超时走「未达成」；任务结束时注销监听</string>
+    <string name="sensor_watch_action_type">传感器</string>
+    <string name="sensor_watch_action_threshold">阈值（0 为任意变化）</string>
+    <string name="sensor_watch_action_rate">采样精度</string>
+    <string name="sensor_watch_action_timeout">超时（秒）</string>
+    <string name="sensor_watch_action_values">采样值</string>
+    <string name="sensor_watch_action_accuracy">精度</string>
+    <string name="sensor_watch_action_error">传感器监听失败：%1$s</string>
+
+    <!-- 组合条件查找 / 等待控件 / 滚动容器 -->
+    <string name="find_node_filter_text">文本（正则）</string>
+    <string name="find_node_filter_desc">描述（正则）</string>
+    <string name="find_node_filter_id">ID（正则）</string>
+    <string name="find_node_filter_class">类名（正则）</string>
+    <string name="find_node_filter_flags">要求的状态</string>
+    <string name="find_node_filter_depth_min">最小深度（-1 不限）</string>
+    <string name="find_node_filter_depth_max">最大深度（-1 不限）</string>
+    <string name="find_node_filter_child_count">最少子控件数</string>
+    <string name="find_node_filter_order">搜索顺序</string>
+    <string name="find_node_filter_limit">结果数量上限</string>
+    <string name="find_node_scroll_find">先滚动查找</string>
+    <string name="find_node_scroll_direction">滚动方向</string>
+    <string name="find_node_scroll_times">最多滚动次数</string>
+    <string name="find_node_filter_list">附加条件（类型=参数）</string>
+    <string name="pin_node_filter_list">条件列表</string>
+    <string name="node_filter_list_empty">无条件</string>
+    <string name="node_filter_list_count">%1$d 条条件</string>
+    <string name="node_filter_condition_add">添加条件</string>
+    <string name="node_filter_condition_type">条件类型</string>
+    <string name="node_filter_condition_param">参数</string>
+    <string name="node_filter_condition_param_hint">参数（正则）</string>
+    <string name="node_filter_condition_area_hint">左,上,右,下</string>
+    <string name="node_filter_condition_no_param">（无参数）</string>
+    <string name="node_filter_condition_delete">删除条件</string>
+
+    <string name="wait_node_action">等待控件</string>
+    <string name="wait_node_action_desc">等待控件出现、消失或界面稳定，超时走「未达成」；条件留空时按界面整体判断</string>
+    <string name="wait_node_action_mode">等待模式</string>
+    <string name="wait_node_action_timeout">超时（秒）</string>
+    <string name="wait_node_action_interval">检查间隔（毫秒）</string>
+    <string name="wait_node_action_result">已达成</string>
+
+    <string name="scroll_action">滚动容器</string>
+    <string name="scroll_action_desc">在可滚动容器内按次数滚动，或一直滚到内容不再变化</string>
+    <string name="scroll_action_container">容器（留空自动查找）</string>
+    <string name="scroll_action_direction">方向</string>
+    <string name="scroll_action_count">滚动次数（0 为滚到底）</string>
+    <string name="scroll_action_interval">间隔（毫秒）</string>
+    <string name="scroll_action_result">已滚动</string>
+    <string name="scroll_action_failed">没有可滚动的容器，滚动未执行</string>
+
+    <string name="image_action_pyramid">金字塔加速</string>
+    <string name="image_action_pyramid_level">金字塔层数（0=按开关自动）</string>
+
+    <string name="find_multi_colors_action">多点找色</string>
+    <string name="find_multi_colors_action_desc">首色 + 偏移点阵逐个校验，命中整组颜色才算找到</string>
+    <string name="find_multi_colors_action_pattern">点阵（首行颜色，之后每行 横偏移,纵偏移,颜色）</string>
+    <string name="find_multi_colors_action_threshold">颜色容差（0-255）</string>
+    <string name="find_multi_colors_action_all">查找全部</string>
+    <string name="find_multi_colors_action_results">匹配区域</string>
+    <string name="find_multi_colors_action_count">匹配数量</string>
+    <string name="find_multi_colors_action_invalid">点阵或图片无效：点阵首行是颜色，之后每行「横偏移,纵偏移,颜色」</string>
     <string name="execute_shell_action_output">输出</string>
     <string name="execute_shell_action_else">未达成</string>
 
@@ -339,6 +403,31 @@
     <string name="switch_screen_action_desc">打开或关闭屏幕</string>
     <string name="switch_screen_action_switch">开关</string>
 
+    <string name="screen_off_action">熄屏</string>
+    <string name="screen_off_action_desc">熄屏但不锁屏（需 root 或 Shizuku），不可用时降级为锁屏</string>
+    <string name="screen_off_action_mode">模式</string>
+    <string name="screen_off_action_result">是否成功</string>
+
+    <string name="invert_start_action">倒立开始</string>
+    <string name="invert_start_action_desc">手机竖直倒立时触发；亮屏后仍倒立会再次触发</string>
+    <string name="invert_start_action_angle">翻转角度</string>
+    <string name="invert_start_action_scope">仅桌面与锁屏</string>
+    <string name="invert_start_action_wake">亮屏时立即复判</string>
+    <string name="invert_start_action_release">释放滞回(°)</string>
+    <string name="invert_start_action_dwell">持续确认(ms)</string>
+    <string name="invert_start_action_quick_window">亮屏快判窗口(ms)</string>
+    <string name="invert_start_action_fuse_window">熔断窗口(s)</string>
+    <string name="invert_start_action_fuse_count">熔断次数</string>
+    <string name="invert_start_action_fuse_pause">熔断暂停(s)</string>
+    <string name="invert_start_action_angle_value">偏离角度</string>
+
+    <string name="invert_state_action">倒立状态</string>
+    <string name="invert_state_action_desc">读取当前姿态：是否倒立与偏离角度</string>
+    <string name="invert_state_action_angle">翻转角度</string>
+    <string name="invert_state_action_invert">是否倒立</string>
+    <string name="invert_state_action_from_screen">亮屏触发</string>
+    <string name="invert_state_action_degree">偏离角度</string>
+
     <string name="get_screen_status_action">获取屏幕状态</string>
     <string name="get_screen_status_action_desc">获取屏幕当前开关或锁定状态</string>
     <string name="get_screen_status_action_state">锁屏状态</string>
@@ -364,12 +453,31 @@
     <string name="get_bluetooth_devices_action_desc">获取当前已连接的蓝牙设备列表</string>
     <string name="get_bluetooth_devices_action_result">设备列表</string>
 
+    <string name="connect_bluetooth_action">连接蓝牙设备</string>
+    <string name="connect_bluetooth_action_desc">尝试连接已配对的指定蓝牙设备，仅尝试一次；需 Root 或 Shizuku</string>
+    <string name="connect_bluetooth_action_target">设备名称或地址</string>
+    <string name="connect_bluetooth_action_timeout">超时(秒)</string>
+    <string name="connect_bluetooth_action_success">已连接蓝牙设备：%s</string>
+    <string name="connect_bluetooth_action_fail">连接蓝牙设备失败：%s</string>
+    <string name="connect_bluetooth_action_empty">设备名称或地址为空</string>
+
+    <string name="connect_wifi_action">连接 WiFi</string>
+    <string name="connect_wifi_action_desc">尝试连接指定 WiFi，仅尝试一次；已保存网络可免密码；需 Root 或 Shizuku</string>
+    <string name="connect_wifi_action_ssid">WiFi名称</string>
+    <string name="connect_wifi_action_password">密码</string>
+    <string name="connect_wifi_action_security">安全类型</string>
+    <string name="connect_wifi_action_timeout">超时(秒)</string>
+    <string name="connect_wifi_action_success">已连接 WiFi：%s</string>
+    <string name="connect_wifi_action_fail">连接 WiFi 失败：%s</string>
+    <string name="connect_wifi_action_empty">WiFi名称为空</string>
+
     <!-- 动作-Number -->
     <string name="math_expression_action">数学公式</string>
     <string name="math_expression_action_desc">支持复杂的公式计算</string>
     <string name="math_expression_action_express">公式</string>
     <string name="math_expression_action_result">结果</string>
-    <string name="math_expression_action_tips">表达式错误</string>
+    <string name="math_expression_functions_title">常用函数（点一下就能插入）</string>
+    <string name="math_expression_operators">变量要用英文字母或下划线开头，后面可以跟字母、数字、下划线，长短不限，大写和小写算不同变量。加、减、乘、除分别用 +、-、*、/，乘方用 ^，取余用 %。换行会直接接在一起、不留空格，留意别把两行的名字连成一个变量。公式也可以由文本拼接等针脚连入：这时请把数值直接拼进公式里（例如 3*sqrt(4)+2），不要留下字母变量名；连入公式时不会生成变量针脚，运行时没地方给它们赋值，公式会算不出来。</string>
 
     <string name="number_add_action">数值相加</string>
     <string name="number_add_action_desc">将多个数值相加</string>
@@ -390,15 +498,10 @@
     <string name="number_abs_action_desc">取一个数值的绝对值</string>
     <string name="number_abs_action_value">绝对值</string>
 
-    <string name="number_equal_action">数值比较 =</string>
-    <string name="number_equal_action_desc">判断两个数值是否相等</string>
-    <string name="number_equal_action_offset">精度</string>
 
-    <string name="number_less_action">数值比较 &lt;</string>
-    <string name="number_less_action_desc">判断第一个数值是否小于第二个数值</string>
 
-    <string name="number_greater_action">数值比较 &gt;</string>
-    <string name="number_greater_action_desc">判断第一个数值是否大于第二个数值</string>
+    <string name="number_greater_action">数值比较</string>
+    <string name="number_greater_action_desc">按所选方式比较两个数值</string>
 
     <string name="number_random_action">随机数</string>
     <string name="number_random_action_desc">生成一个随机数值</string>
@@ -468,6 +571,19 @@
     <string name="string_encrypt_action_desc">将文本加密为指定编码</string>
     <string name="string_encrypt_action_type">加密方式</string>
 
+    <string name="crypto_action">通用加解密</string>
+    <string name="crypto_action_desc">摘要、对称加解密与 RSA，编码可选 Base64 或 HEX</string>
+    <string name="crypto_action_mode">操作</string>
+    <string name="crypto_action_text">文本</string>
+    <string name="crypto_action_digest">摘要算法</string>
+    <string name="crypto_action_cipher">加解密方式</string>
+    <string name="crypto_action_key">密钥</string>
+    <string name="crypto_action_iv">IV/偏移（留空由密钥派生）</string>
+    <string name="crypto_action_encoding">编码</string>
+    <string name="crypto_action_result">结果</string>
+    <string name="crypto_action_success">成功</string>
+    <string name="crypto_action_error">加解密失败：%1$s</string>
+
     <string name="get_ocr_text_action">OCR识别文本</string>
     <string name="get_ocr_text_action_desc">识别图片中指定区域文字</string>
     <string name="get_ocr_text_action_similar">置信度</string>
@@ -502,7 +618,6 @@
 
     <string name="area_offset_action">区域偏移</string>
     <string name="area_offset_action_desc">将区域进行偏移</string>
-    <string name="area_offset_action_offset">偏移</string>
 
     <string name="check_area_contain_pos_action">位置是否在区域里</string>
     <string name="check_area_contain_pos_action_desc">判断一个位置是否在指定区域内</string>
@@ -555,27 +670,17 @@
     <string name="touch_point_action_type">点击方式</string>
 
     <!-- 动作-Boolean -->
-    <string name="boolean_and_action">所有条件达成</string>
-    <string name="boolean_and_action_desc">所有条件达成结果才是达成</string>
+    <string name="boolean_and_action">条件组合</string>
+    <string name="boolean_and_action_desc">组合多个布尔条件，可选与/或，并可开启短路</string>
 
-    <string name="boolean_or_action">任意条件达成</string>
-    <string name="boolean_or_action_desc">任意条件达成结果就能达成</string>
 
     <string name="boolean_not_action">反转条件</string>
     <string name="boolean_not_action_desc">取与条件相反的结果</string>
 
-    <string name="boolean_and_short_action">短路所有条件达成</string>
-    <string name="boolean_and_short_action_desc">短路所有条件达成结果才是达成（遇到false则停止）</string>
-    <string name="boolean_and_short_action_index">短路索引</string>
 
-    <string name="boolean_or_short_action">短路任意条件达成</string>
-    <string name="boolean_or_short_action_desc">短路任意条件达成结果就能达成（遇到true则停止）</string>
-    <string name="boolean_or_short_action_index">短路索引</string>
 
 
     <!-- 动作-Node -->
-    <string name="pin_node_first">首个控件</string>
-    <string name="pin_node_top">最上层控件</string>
 
     <string name="find_node_action">查找控件</string>
     <string name="find_node_action_desc">根据条件获取控件</string>
@@ -595,18 +700,32 @@
     <string name="is_node_exist_action_id">控件ID</string>
     <string name="is_node_exist_action_class">类名</string>
     <string name="is_node_exist_action_node_desc">描述</string>
-    <string name="is_node_exist_action_regex_path">正则路径</string>
 
-    <string name="find_nodes_in_area_action">获取区域内控件</string>
-    <string name="find_nodes_in_area_action_desc">获取与区域相交的所有控件</string>
 
     <string name="get_node_info_action">获取控件信息</string>
     <string name="get_node_info_action_desc">获取控件详细信息</string>
+    <string name="get_node_info_action_show_types">显示类型</string>
     <string name="get_node_info_action_clazz">类名</string>
     <string name="get_node_info_action_id">控件ID</string>
     <string name="get_node_info_action_node_desc">描述</string>
     <string name="get_node_info_action_visible">是否可见</string>
     <string name="get_node_info_action_usable">是否可用</string>
+    <string name="get_node_info_action_package">包名</string>
+    <string name="get_node_info_action_long_clickable">可长按</string>
+    <string name="get_node_info_action_scrollable">可滚动</string>
+    <string name="get_node_info_action_focusable">可获得焦点</string>
+    <string name="get_node_info_action_editable">可编辑</string>
+    <string name="get_node_info_action_selected">已选中</string>
+    <string name="get_node_info_action_checked">已勾选</string>
+    <string name="get_node_info_action_focused">已聚焦</string>
+    <string name="get_node_info_action_enabled">是否启用</string>
+    <string name="get_node_info_action_hint">提示文本</string>
+    <string name="get_node_info_action_depth">层级深度</string>
+    <string name="get_node_info_action_action_count">支持操作数</string>
+    <string name="get_node_info_action_window_id">窗口ID</string>
+    <string name="get_node_info_action_input_type">输入类型</string>
+    <string name="get_node_info_action_index">同级序号</string>
+    <string name="get_node_info_action_child_count">子节点数</string>
 
     <string name="get_node_children_action">获取子控件</string>
     <string name="get_node_children_action_desc">获取控件所有子控件</string>
@@ -632,6 +751,7 @@
     <string name="edit_text_input_action_edit_text">输入框(默认首个)</string>
     <string name="edit_text_input_action_append">追加</string>
     <string name="edit_text_input_action_enter">尝试模拟回车</string>
+    <string name="edit_text_input_action_verify">校验输入结果</string>
 
     <string name="edit_text_paste_action">输入框粘贴</string>
     <string name="edit_text_paste_action_desc">对文本输入框粘贴文本</string>
@@ -646,6 +766,7 @@
     <!-- 动作-Image -->
     <string name="pin_area_first">首个区域</string>
     <string name="image_action_scale">缩放加速</string>
+    <string name="image_action_scales">多尺度搜索</string>
     <string name="image_action_canny">去色加速</string>
 
     <string name="get_image_action">获取屏幕界面</string>
@@ -689,7 +810,6 @@
     <string name="touch_image_action_template">目标</string>
     <string name="touch_image_action_similarity">相似度</string>
     <string name="touch_image_action_area">区域限制</string>
-    <string name="touch_image_action_use_accessibility">无障碍截屏</string>
     <string name="touch_image_action_offset">随机偏移</string>
 
     <string name="create_qrcode_action">生成二维码</string>
@@ -703,12 +823,20 @@
     <string name="parse_qrcode_action_image">图片</string>
     <string name="parse_qrcode_action_content">内容</string>
 
+    <string name="parse_barcode_action">条码识别</string>
+    <string name="parse_barcode_action_desc">识别二维码与一维码（EAN/UPC/Code128/DataMatrix/Aztec 等），图像留空时识别当前屏幕</string>
+    <string name="parse_barcode_action_image">图片(默认截屏)</string>
+    <string name="parse_barcode_action_texts">文本列表</string>
+    <string name="parse_barcode_action_formats">码制列表</string>
+    <string name="parse_barcode_action_areas">区域列表</string>
+    <string name="parse_barcode_action_success">识别成功</string>
+    <string name="parse_barcode_action_error">条码识别失败：%1$s</string>
+
     <string name="yolo_detect_action">目标识别</string>
     <string name="yolo_detect_action_desc">识别图片中的目标</string>
     <string name="yolo_detect_action_model">模型</string>
     <string name="yolo_detect_action_similarity">置信度</string>
     <string name="yolo_detect_action_target">所有目标</string>
-    <string name="yolo_detect_action_area">所有区域</string>
 
     <!-- 动作-Color -->
     <string name="get_color_action">获取颜色</string>
@@ -721,12 +849,11 @@
 
     <string name="is_color_exist_action">颜色是否存在</string>
     <string name="is_color_exist_action_desc">判断指定颜色是否存在</string>
-    <string name="is_color_exist_action_template">颜色</string>
-    <string name="is_color_exist_action_similarity">相似度</string>
 
     <string name="color_equal_action">颜色比较</string>
     <string name="color_equal_action_desc">判断两个颜色是否相似</string>
     <string name="color_equal_action_offset">RGB偏移</string>
+    <string name="color_equal_action_distance">距离算法</string>
 
     <string name="touch_color_action">点击颜色</string>
     <string name="touch_color_action_desc">点击指定颜色</string>
@@ -821,8 +948,6 @@
     <string name="map_contain_value_action">字典是否包含值</string>
     <string name="map_contain_value_action_desc">判断字典是否包含值</string>
 
-    <string name="map_add_action">添加键值对</string>
-    <string name="map_add_action_desc">向字典中添加键值对</string>
 
     <string name="map_remove_action">移除键值对</string>
     <string name="map_remove_action_desc">从字典中移除键值对</string>
@@ -839,7 +964,6 @@
 
     <string name="map_set_action">添加或替换值</string>
     <string name="map_set_action_desc">向字典中添加或替换值</string>
-    <string name="map_set_action_pre_value">替换前的值</string>
 
     <string name="map_keys_action">获取所有键</string>
     <string name="map_keys_action_desc">获取字典中的所有键</string>
@@ -851,4 +975,123 @@
     <string name="map_foreach_action_desc">遍历字典中的每个键值对</string>
     <string name="map_foreach_action_break">跳出循环</string>
 
+    <string name="stick_close_action_all">全部</string>
+    <string name="boolean_combine_mode">组合方式</string>
+    <string name="boolean_combine_short">短路</string>
+    <string name="number_compare_mode">比较方式</string>
+    <string name="file_action_read">读取文件</string>
+    <string name="file_action_read_desc">把文件内容读取为文本</string>
+    <string name="file_action_write">写入文件</string>
+    <string name="file_action_write_desc">写入文本，可选覆盖整个文件或追加一行</string>
+            <string name="file_action_exists">文件是否存在</string>
+    <string name="file_action_exists_desc">判断文件或文件夹是否存在</string>
+    <string name="file_action_delete">删除文件</string>
+    <string name="file_action_delete_desc">删除文件或文件夹（文件夹会递归删除）</string>
+    <string name="file_action_list_dir">列出目录</string>
+    <string name="file_action_list_dir_desc">列出目录下的文件名</string>
+    <string name="file_action_copy">复制文件</string>
+    <string name="file_action_copy_desc">把文件复制到目标路径，已存在则覆盖</string>
+    <string name="zip_action">压缩/解压</string>
+    <string name="zip_action_desc">把文件或文件夹压成 zip，或把 zip 解压到目录</string>
+    <string name="zip_action_mode">模式</string>
+    <string name="zip_action_source">源路径</string>
+    <string name="zip_action_target">目标路径</string>
+    <string name="zip_action_password">密码(可选)</string>
+    <string name="zip_action_level">压缩级别</string>
+    <string name="zip_action_result">成功</string>
+    <string name="zip_action_error">压缩/解压失败：%1$s</string>
+    <string name="file_action_path">文件路径</string>
+    <string name="file_action_content">内容</string>
+    <string name="file_action_files">文件列表</string>
+    <string name="file_action_source">源文件</string>
+    <string name="file_action_target">目标文件</string>
+    <string name="file_action_read_line">读取一行</string>
+    <string name="file_action_read_line_desc">读取文件指定行号的文本，行号从 1 开始</string>
+    <string name="file_action_read_all_lines">读取所有行</string>
+    <string name="file_action_read_all_lines_desc">把文件所有行读取为文本列表</string>
+            <string name="file_action_create_file">创建</string>
+    <string name="file_action_create_file_desc">创建文件或文件夹，已存在则不处理</string>
+            <string name="file_action_line_no">行号</string>
+    <string name="file_action_texts">文本列表</string>
+    <string name="file_action_write_line">编辑行</string>
+    <string name="file_action_write_line_desc">按行号写入、替换或删除行</string>
+            <string name="file_action_write_mode">写入方式</string>
+    <string name="file_action_create_mode">类型</string>
+    <string name="file_action_line_mode">操作</string>
+                            <string name="picker_test_paste_area">粘贴区域</string>
+    <string name="blueprint_steering_wheel_on">方向盘：一键到边界已开启，四向跳到边界并选中边界卡片</string>
+    <string name="blueprint_steering_wheel_off">方向盘：一键到边界已关闭，四向按屏幕中心平移画布</string>
+    <string name="blueprint_copy_group_title">选择复制组</string>
+    <string name="blueprint_copy_group_item">第 %1$d 组（%2$d 张）</string>
+    <string name="blueprint_copy_group_name">复制组名称</string>
+    <!-- 线程 -->
+    <string name="mutex_lock_action">加锁</string>
+    <string name="mutex_lock_action_desc">按名字互斥，防止多个并行分支同时执行同一段</string>
+    <string name="mutex_lock_name">锁名</string>
+    <string name="mutex_lock_timeout">超时(ms)</string>
+    <string name="mutex_lock_result">是否拿到锁</string>
+    <string name="mutex_lock_fail">失败</string>
+    <string name="mutex_unlock_action">解锁</string>
+    <string name="mutex_unlock_action_desc">释放同名的锁，与「加锁」配对使用</string>
+    <string name="atomic_add_action">原子累加</string>
+    <string name="atomic_add_action_desc">跨分支安全累加计数，输出累加后的值</string>
+    <string name="atomic_add_name">计数器名</string>
+    <string name="atomic_add_delta">增量</string>
+    <string name="atomic_add_result">结果</string>    <string name="async_action">异步执行</string>
+    <string name="async_action_desc">把分支放到另一条线程执行，主流程立刻继续</string>
+    <string name="async_action_branch">异步</string>
+    <string name="async_action_handle">句柄</string>
+    <string name="await_async_action">等待完成</string>
+    <string name="await_async_action_desc">等待异步分支结束，句柄留空则等待本次运行的全部异步分支</string>
+    <string name="await_async_timeout">超时(ms)</string>
+    <string name="await_async_timeout_result">是否超时</string>
+    <string name="cancel_async_action">取消子任务</string>
+    <string name="cancel_async_action_desc">结束异步分支，句柄留空则结束本次运行的全部异步分支</string>
+    <string name="cancel_async_result">是否取消成功</string>
+    <string name="blueprint_run_task">运行任务</string>
+    <string name="blueprint_run_hint">无障碍服务未开启，无法运行</string>
+    <string name="blueprint_run_no_manual">任务里没有手动执行卡，无法用运行按钮启动</string>
+    <string name="blueprint_run_trigger_only">该任务由触发条件启动，无法用运行按钮测试，请做出对应的触发动作</string>
+
+    <!-- cron 定时触发（C7） -->
+    <string name="cron_trigger_action">cron 定时</string>
+    <string name="cron_trigger_action_desc">按「分 时 日 月 周」cron 表达式定时执行，到点自动重排下一次</string>
+    <string name="cron_trigger_action_cron">cron 表达式（分 时 日 月 周）</string>
+    <string name="cron_trigger_action_zone">时区</string>
+    <string name="cron_trigger_action_miss_policy">错过策略</string>
+    <string name="cron_trigger_action_next_fire">下次触发时间</string>
+    <string name="cron_trigger_action_set_tips">下次触发时间：%1$s</string>
+    <string name="cron_trigger_action_invalid">cron 表达式不合法（分 时 日 月 周，如 0 9 * * 1-5）</string>
+
+    <!-- 脚本卡（C2） -->
+    <string name="script_action">脚本</string>
+    <string name="script_action_desc">在 Rhino 沙箱里执行 JavaScript，可读写变量、执行任务、发 HTTP、查节点</string>
+    <string name="script_action_script">脚本文本</string>
+    <string name="script_action_timeout">超时（秒）</string>
+    <string name="script_action_result">返回值</string>
+    <string name="script_action_error_pin">错误输出</string>
+    <string name="script_action_error">脚本执行失败：%1$s</string>
+    <string name="script_edit_title">编辑脚本</string>
+    <string name="script_edit_hint">Rhino 沙箱 · ES6 · 用 return 返回结果</string>
+    <string name="script_edit_sample">插入示例</string>
+    <string name="script_edit_test">试运行</string>
+    <string name="script_edit_testing">运行中…</string>
+    <string name="script_edit_test_hint">试运行最多 5 秒；只读沙箱：不能写变量、执行任务或发 POST</string>
+    <string name="script_edit_result">返回值：%1$s</string>
+    <string name="script_edit_no_result">无返回值（脚本没有 return）</string>
+    <string name="script_edit_error">错误：%1$s</string>
+    <string name="script_edit_logs">日志：</string>
+    <string name="script_edit_elapsed">耗时 %1$d ms</string>
+    <string name="script_edit_sample_code">// 读取全局变量「计数」，加一后返回\nconst n = Number(api.getVariable(\"计数\") || \"0\");\napi.log(`当前值：${n}`);\nreturn String(n + 1);</string>
+
+    <!-- 语音识别（C5） -->
+    <string name="speech_recognize_action">语音识别</string>
+    <string name="speech_recognize_action_desc">把说出的语音识别为文本，输出文本、是否最终结果与错误码</string>
+    <string name="speech_action_language">语言</string>
+    <string name="speech_action_timeout">最长等待（秒）</string>
+    <string name="speech_action_max_results">结果数</string>
+    <string name="speech_action_text">文本</string>
+    <string name="speech_action_final">是否最终</string>
+    <string name="speech_action_error_code">错误码</string>
+    <string name="speech_action_error">语音识别失败：%1$s</string>
 </resources>

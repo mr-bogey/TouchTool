@@ -16,6 +16,7 @@ import androidx.annotation.NonNull;
 import java.util.Arrays;
 import java.util.List;
 
+import top.bogey.touch_tool.R;
 import top.bogey.touch_tool.bean.pin.pin_objects.pin_scale_able.PinColor;
 import top.bogey.touch_tool.databinding.FloatPickerColorBinding;
 import top.bogey.touch_tool.utils.DisplayUtil;
@@ -54,6 +55,7 @@ public class ColorPicker extends FullScreenPicker<PinColor.ColorInfo> {
         });
 
         binding.lastColor.setBackgroundColor(color.getColor());
+        binding.lastColor.setContentDescription(getResources().getString(R.string.control_last_color, String.format("#%06X", color.getColor() & 0xFFFFFF)));
 
         binding.slider.setLabelFormatter(value -> String.valueOf(Math.round(value)));
         binding.slider.addOnChangeListener((slider, value, fromUser) -> {
@@ -177,6 +179,9 @@ public class ColorPicker extends FullScreenPicker<PinColor.ColorInfo> {
             int pixel = screenShot.getPixel((int) currentX, (int) currentY);
             binding.colorPreview.setBackgroundColor(pixel);
             binding.currentColor.setBackgroundColor(pixel);
+            if (binding.currentColor.getContentDescription() == null || colorInfo.getColor() != pixel) {
+                binding.currentColor.setContentDescription(getResources().getString(R.string.control_current_color, String.format("#%06X", pixel & 0xFFFFFF)));
+            }
             colorInfo.setColor(pixel);
         }
 

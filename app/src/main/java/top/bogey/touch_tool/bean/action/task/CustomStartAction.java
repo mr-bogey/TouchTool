@@ -34,6 +34,11 @@ public class CustomStartAction extends Action implements DynamicPinsAction {
 
     @Override
     public void execute(TaskRunnable runnable, Pin pin) {
+        executeNext(runnable, enter(runnable, pin));
+    }
+
+    // 输入 UID 映射与原始执行路径共用，避免调度器重复记录进度。
+    public Pin enter(TaskRunnable runnable, Pin pin) {
         runnable.addExecuteProgress(this);
         runnable.addDebugLog(this, 1);
         Pin pinByUid = getPinByUid(pin.getUid());
@@ -46,7 +51,7 @@ public class CustomStartAction extends Action implements DynamicPinsAction {
                 }
             }
         }
-        executeNext(runnable, pinByUid);
+        return pinByUid;
     }
 
     @Override

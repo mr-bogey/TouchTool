@@ -26,6 +26,10 @@ file(GLOB SOURCES
 )
 add_library(native SHARED ${SOURCES})
 
+# 临界分数与非有限值检查必须保留，不允许快速数学或跨文件内联改变运算顺序。
+set_source_files_properties(vision-strict.cpp PROPERTIES
+    COMPILE_OPTIONS "-fno-fast-math;-ffp-contract=off;-fno-lto")
+
 target_link_libraries(
         native
 

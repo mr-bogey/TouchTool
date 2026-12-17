@@ -127,7 +127,18 @@ public class SelectAppDialogAdapter extends RecyclerView.Adapter<SelectAppDialog
             binding.getRoot().setOnClickListener(v -> {
                 selectApp();
                 callback.onResult(true);
-                notifyItemChanged(getBindingAdapterPosition());
+                int index = getBindingAdapterPosition();
+                if (index != RecyclerView.NO_POSITION) notifyItemChanged(index);
+            });
+
+            // 长按只查看完整名称及包名，不触发选择或修改针脚。
+            binding.getRoot().setOnLongClickListener(v -> {
+                new MaterialAlertDialogBuilder(context)
+                        .setTitle(binding.appName.getText())
+                        .setMessage(info.packageName)
+                        .setPositiveButton(R.string.close, null)
+                        .show();
+                return true;
             });
 
             binding.activityButton.setOnClickListener(v -> {
@@ -141,7 +152,8 @@ public class SelectAppDialogAdapter extends RecyclerView.Adapter<SelectAppDialog
                         .setPositiveButton(R.string.enter, (dialog, which) -> {
                             selectApp(finalApp);
                             callback.onResult(true);
-                            notifyItemChanged(getBindingAdapterPosition());
+                            int index = getBindingAdapterPosition();
+                            if (index != RecyclerView.NO_POSITION) notifyItemChanged(index);
                         })
                         .setView(view)
                         .show();
@@ -152,15 +164,20 @@ public class SelectAppDialogAdapter extends RecyclerView.Adapter<SelectAppDialog
             this.info = info;
 
             binding.pkgName.setText(info.packageName);
+            binding.getRoot().setLongClickable(!info.packageName.equals(context.getString(R.string.common_package)));
             if (info.packageName.equals(context.getString(R.string.common_package))) {
                 binding.appName.setText(context.getString(R.string.common_name));
                 binding.icon.setImageDrawable(context.getApplicationInfo().loadIcon(manager));
                 binding.activityButton.setVisibility(ViewGroup.GONE);
                 binding.getRoot().setCheckedIconResource(R.drawable.icon_check_circle);
             } else {
-                if (info.applicationInfo != null) {
+                try {
                     binding.appName.setText(info.applicationInfo.loadLabel(manager));
                     binding.icon.setImageDrawable(info.applicationInfo.loadIcon(manager));
+                } catch (RuntimeException ignored) {
+                    // 列表打开后应用可能已卸载，复用行不能残留上一个图标。
+                    binding.appName.setText(info.packageName);
+                    binding.icon.setImageDrawable(manager.getDefaultActivityIcon());
                 }
                 binding.activityButton.setVisibility(applications.isJustApp() || info.activities == null || info.activities.length == 0 ? ViewGroup.GONE : ViewGroup.VISIBLE);
 
@@ -174,9 +191,11 @@ public class SelectAppDialogAdapter extends RecyclerView.Adapter<SelectAppDialog
             if (app == null || app.getActivityClasses() == null || app.getActivityClasses().isEmpty()) {
                 binding.activityButton.setText(null);
                 binding.activityButton.setIconResource(R.drawable.icon_more_horiz);
+                binding.activityButton.setContentDescription(binding.activityButton.getContext().getString(R.string.control_activities));
             } else {
                 binding.activityButton.setText(String.valueOf(app.getActivityClasses().size()));
                 binding.activityButton.setIcon(null);
+                binding.activityButton.setContentDescription(binding.activityButton.getContext().getString(R.string.control_app_count, app.getActivityClasses().size()));
             }
         }
 
@@ -188,7 +207,7 @@ public class SelectAppDialogAdapter extends RecyclerView.Adapter<SelectAppDialog
                     for (PinObject value : applications) {
                         if (value instanceof PinApplication pinApplication) {
                             int index = getAppIndex(pinApplication.getPackageName());
-                            notifyItemChanged(index);
+                            if (index != RecyclerView.NO_POSITION) notifyItemChanged(index);
                         }
                     }
                     applications.clear();
@@ -202,7 +221,7 @@ public class SelectAppDialogAdapter extends RecyclerView.Adapter<SelectAppDialog
                 for (PinObject value : applications) {
                     if (value instanceof PinApplication pinApplication) {
                         int index = getAppIndex(pinApplication.getPackageName());
-                        notifyItemChanged(index);
+                        if (index != RecyclerView.NO_POSITION) notifyItemChanged(index);
                     }
                 }
             }
@@ -214,7 +233,7 @@ public class SelectAppDialogAdapter extends RecyclerView.Adapter<SelectAppDialog
                 for (PinObject value : applications) {
                     if (value instanceof PinApplication pinApplication) {
                         int index = getAppIndex(pinApplication.getPackageName());
-                        notifyItemChanged(index);
+                        if (index != RecyclerView.NO_POSITION) notifyItemChanged(index);
                     }
                 }
                 applications.clear();

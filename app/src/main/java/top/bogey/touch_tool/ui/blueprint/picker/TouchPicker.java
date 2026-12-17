@@ -83,7 +83,7 @@ public class TouchPicker extends FullScreenPicker<PinTouchPath> {
         paint.setStrokeJoin(Paint.Join.ROUND);
         paint.setStyle(Paint.Style.STROKE);
 
-        padding = Math.round(DisplayUtil.dp2px(context, 20));
+        padding = getResources().getDimensionPixelSize(R.dimen.compact_control_size) + Math.round(DisplayUtil.dp2px(context, 8));
     }
 
     @Override
@@ -278,33 +278,25 @@ public class TouchPicker extends FullScreenPicker<PinTouchPath> {
             binding.buttonBox.setVisibility(VISIBLE);
             binding.markBox.setVisibility(VISIBLE);
 
-            int width = pathArea.width() + padding * 2;
-            int height = pathArea.height() + padding * 2;
+            // 只调整标记框，不移动轨迹。单点和贴边手势也要能分别点到四个角。
+            int width = Math.min(getWidth(), pathArea.width() + padding * 2);
+            int height = Math.min(getHeight(), pathArea.height() + padding * 2);
             DisplayUtil.setViewWidth(binding.markBox, width);
             DisplayUtil.setViewHeight(binding.markBox, height);
-            binding.markBox.setX(pathArea.left - padding);
-            binding.markBox.setY(pathArea.top - padding);
-
-            binding.topRightButton.setX(width - binding.topRightButton.getWidth());
-            binding.bottomLeftButton.setY(height - binding.bottomLeftButton.getHeight());
-            binding.bottomRightButton.setX(width - binding.bottomRightButton.getWidth());
-            binding.bottomRightButton.setY(height - binding.bottomRightButton.getHeight());
+            binding.markBox.setX(Math.clamp(pathArea.left - padding, 0, getWidth() - width));
+            binding.markBox.setY(Math.clamp(pathArea.top - padding, 0, getHeight() - height));
 
             float x = pathArea.left + (pathArea.width() - binding.buttonBox.getWidth()) / 2f;
             x = Math.clamp(x, 0, getWidth() - binding.buttonBox.getWidth());
             binding.buttonBox.setX(x);
 
-            int doubleOffset = padding * 2;
-            if (getHeight() < pathArea.height() + binding.buttonBox.getHeight() + doubleOffset) {
-                // 内部
-                binding.buttonBox.setY(pathArea.bottom - binding.buttonBox.getHeight() - doubleOffset);
-            } else if (getHeight() < pathArea.bottom + binding.buttonBox.getHeight() + doubleOffset) {
-                // 外部 顶上
-                binding.buttonBox.setY(pathArea.top - binding.buttonBox.getHeight() - doubleOffset);
-            } else {
-                // 外部 底下
-                binding.buttonBox.setY(pathArea.bottom + doubleOffset);
-            }
+            // 优先贴在标记框外；上下空间都不足时留在窗口内，避开四角。
+            float gap = DisplayUtil.dp2px(getContext(), 8);
+            float below = binding.markBox.getY() + height + gap;
+            float above = binding.markBox.getY() - binding.buttonBox.getHeight() - gap;
+            int bottom = getHeight() - binding.buttonBox.getHeight();
+            float y = below <= bottom ? below : above >= 0 ? above : binding.markBox.getY() + (height - binding.buttonBox.getHeight()) / 2f;
+            binding.buttonBox.setY(Math.clamp(y, 0, Math.max(0, bottom)));
         } else {
             binding.buttonBox.setVisibility(INVISIBLE);
             binding.markBox.setVisibility(INVISIBLE);
@@ -315,9 +307,13 @@ public class TouchPicker extends FullScreenPicker<PinTouchPath> {
     private void setAnchor(EAnchor anchor) {
         this.anchor = anchor;
         binding.topLeftButton.setIconResource(anchor == EAnchor.TOP_LEFT ? R.drawable.icon_radio_button_checked : R.drawable.icon_radio_button_unchecked);
+        binding.topLeftButton.setSelected(anchor == EAnchor.TOP_LEFT);
         binding.topRightButton.setIconResource(anchor == EAnchor.TOP_RIGHT ? R.drawable.icon_radio_button_checked : R.drawable.icon_radio_button_unchecked);
+        binding.topRightButton.setSelected(anchor == EAnchor.TOP_RIGHT);
         binding.bottomLeftButton.setIconResource(anchor == EAnchor.BOTTOM_LEFT ? R.drawable.icon_radio_button_checked : R.drawable.icon_radio_button_unchecked);
+        binding.bottomLeftButton.setSelected(anchor == EAnchor.BOTTOM_LEFT);
         binding.bottomRightButton.setIconResource(anchor == EAnchor.BOTTOM_RIGHT ? R.drawable.icon_radio_button_checked : R.drawable.icon_radio_button_unchecked);
+        binding.bottomRightButton.setSelected(anchor == EAnchor.BOTTOM_RIGHT);
     }
 
     private Map<Integer, Path> getPathMap() {

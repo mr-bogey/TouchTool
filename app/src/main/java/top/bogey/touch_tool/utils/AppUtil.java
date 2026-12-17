@@ -33,6 +33,8 @@ import android.os.Looper;
 import android.os.PowerManager;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.util.SparseArray;
+import android.view.Display;
 import android.view.LayoutInflater;
 import android.view.accessibility.AccessibilityManager;
 import android.view.accessibility.AccessibilityNodeInfo;
@@ -48,9 +50,12 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import org.lsposed.hiddenapibypass.HiddenApiBypass;
 
+import top.bogey.touch_tool.utils.permission.AppListPermissionHelper;
+
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -62,6 +67,7 @@ import java.nio.ByteOrder;
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.Calendar;
+import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Function;
@@ -131,14 +137,53 @@ public class AppUtil {
         }, 100);
     }
 
+    // 口令输入：与文本输入一致，但输入框走密码键盘
+    public static void showPasswordDialog(Context context, @StringRes int title, StringResultCallback callback) {
+        DialogInputTextBinding binding = DialogInputTextBinding.inflate(LayoutInflater.from(context));
+        binding.titleEdit.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD);
+
+        new MaterialAlertDialogBuilder(context).setTitle(title).setView(binding.getRoot()).setPositiveButton(R.string.enter, (dialog, which) -> {
+            if (binding.titleEdit.getText() == null) {
+                callback.onResult(null);
+            } else {
+                callback.onResult(binding.titleEdit.getText().toString());
+            }
+        }).setNegativeButton(R.string.cancel, null).show();
+
+        binding.getRoot().postDelayed(() -> {
+            binding.titleEdit.requestFocus();
+            InputMethodManager imm = (InputMethodManager) context.getSystemService(Context.INPUT_METHOD_SERVICE);
+            imm.showSoftInput(binding.titleEdit, 0);
+        }, 100);
+    }
+
     public static void gotoAppDetailView(Context context) {
+        gotoAppDetailView(context, context.getPackageName());
+    }
+
+    // 打开任意包的应用详情页；系统没有该页面时返回 false，由调用方提示
+    public static boolean gotoAppDetailView(Context context, String packageName) {
+        if (packageName == null || packageName.isEmpty()) return false;
         try {
             Intent intent = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
-            intent.setData(Uri.parse("package:" + context.getPackageName()));
+            intent.setData(Uri.parse("package:" + packageName));
             context.startActivity(intent);
+            return true;
         } catch (Exception e) {
             AppLog.e(e);
+            return false;
         }
+    }
+
+    // 应用列表权限没有 AOSP 统一页面：MIUI/HyperOS 有「获取应用列表」权限页（APP_PERM_EDITOR），
+    // 其它机型没有经过验证的厂商入口，统一退回应用详情页，避免硬编码未知组件。
+    public static void gotoAppListPermission(Activity activity) {
+        if (AppListPermissionHelper.isMiui(activity)
+                && AppListPermissionHelper.openMiuiPermissionEditor(activity)) {
+            return;
+        }
+        AppLog.d("应用列表权限", "非 MIUI 或厂商权限页不可用，退回应用详情页");
+        gotoAppDetailView(activity);
     }
 
     public static void gotoIgnoreBattery(Context context) {
@@ -204,6 +249,16 @@ public class AppUtil {
         return new TaskInfoSummary.WifiInfo(wifiName, gatewayIp, ip);
     }
 
+    // 系统返回的 SSID 通常带双引号，比较和填写时统一去掉首尾引号
+    public static String normalizeSsid(String ssid) {
+        if (ssid == null) return "";
+        String value = ssid.trim();
+        if (value.length() >= 2 && value.startsWith("\"") && value.endsWith("\"")) {
+            value = value.substring(1, value.length() - 1);
+        }
+        return value;
+    }
+
     public static void wakePhone(Context context) {
         PowerManager powerManager = (PowerManager) context.getSystemService(Context.POWER_SERVICE);
         PowerManager.WakeLock wakeLock = powerManager.newWakeLock(PowerManager.FULL_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP, context.getPackageName());
@@ -264,6 +319,28 @@ public class AppUtil {
         }
     }
 
+    // 是否拥有「所有文件访问权限」
+    public static boolean hasAllFilesAccess() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return Environment.isExternalStorageManager();
+        return true;
+    }
+
+    // 跳系统设置申请「所有文件访问权限」
+    public static void requestAllFilesAccess(Context context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                Intent intent = new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION);
+                intent.setData(Uri.parse("package:" + context.getPackageName()));
+                context.startActivity(intent);
+                return;
+            } catch (Exception ignored) {
+            }
+            try {
+                context.startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+            } catch (Exception ignored) {
+            }
+        }
+    }
     public static void copyToClipboard(Context context, String text) {
         AppUtil.copyToClipboard(context, text, true);
     }
@@ -319,8 +396,9 @@ public class AppUtil {
 
     public static boolean isAccessibilityServiceEnabled(Context context) {
         AccessibilityManager manager = (AccessibilityManager) context.getSystemService(Context.ACCESSIBILITY_SERVICE);
+        String component = top.bogey.touch_tool.service.A11yServiceController.selfComponent(context);
         for (AccessibilityServiceInfo info : manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)) {
-            if (info.getId().contains(context.getPackageName() + "/")) {
+            if (component.equals(info.getId())) {
                 return true;
             }
         }
@@ -679,6 +757,75 @@ public class AppUtil {
         }
     }
 
+    // 直接把已经生成的图片文件存进相册，避免再解码成 Bitmap 占内存
+    public static Uri writePictureFile(Context context, String parent, String fileName, File source) {
+        if (source == null || !source.exists()) return null;
+
+        int index = fileName.lastIndexOf(".");
+        if (index > 0) fileName = fileName.substring(0, index);
+        fileName = fileName + ".png";
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            ContentValues contentValues = new ContentValues();
+            contentValues.put(MediaStore.Images.Media.DISPLAY_NAME, fileName);
+            contentValues.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+            contentValues.put(MediaStore.Images.Media.RELATIVE_PATH, parent == null
+                    ? Environment.DIRECTORY_PICTURES
+                    : Environment.DIRECTORY_PICTURES + File.separator + parent);
+
+            try {
+                Uri uri = context.getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, contentValues);
+                if (uri == null) return null;
+                try (OutputStream outputStream = context.getContentResolver().openOutputStream(uri);
+                     InputStream inputStream = new FileInputStream(source)) {
+                    if (outputStream == null) return null;
+                    copyStream(inputStream, outputStream);
+                }
+                return uri;
+            } catch (IOException ignored) {
+                return null;
+            }
+        }
+
+        File fileParent = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES);
+        if (parent != null) fileParent = new File(fileParent, parent);
+        if (!fileParent.exists() && !fileParent.mkdirs()) return null;
+
+        File target = new File(fileParent, fileName);
+        try (InputStream inputStream = new FileInputStream(source);
+             OutputStream outputStream = new FileOutputStream(target)) {
+            copyStream(inputStream, outputStream);
+            MediaScannerConnection.scanFile(context, new String[]{target.getAbsolutePath()}, new String[]{"image/png"}, null);
+        } catch (IOException ignored) {
+            return null;
+        }
+        return FileProvider.getUriForFile(context, context.getPackageName() + ".file_provider", target);
+    }
+
+    // 分享已经生成好的图片文件，走系统分享面板
+    public static void shareImageFile(Context context, File source) {
+        if (source == null || !source.exists()) return;
+
+        Uri uri = FileProvider.getUriForFile(context, context.getPackageName() + ".file_provider", source);
+        Intent intent = new Intent(Intent.ACTION_SEND);
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        intent.setType("image/png");
+        intent.putExtra(Intent.EXTRA_STREAM, uri);
+
+        Intent chooser = Intent.createChooser(intent, null);
+        chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        context.startActivity(chooser);
+    }
+
+    private static void copyStream(InputStream inputStream, OutputStream outputStream) throws IOException {
+        byte[] buffer = new byte[64 * 1024];
+        int count;
+        while ((count = inputStream.read(buffer)) > 0) {
+            outputStream.write(buffer, 0, count);
+        }
+    }
+
     public static void shareText(Context context, String text) {
         Intent intent = new Intent(Intent.ACTION_SEND);
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -696,9 +843,13 @@ public class AppUtil {
     }
 
     public static List<AccessibilityNodeInfo> getWindows(AccessibilityService service) {
+        return getWindows(service, Display.DEFAULT_DISPLAY);
+    }
+
+    // 按屏取窗口根节点：Android 11+ 用 getWindowsOnAllDisplays 读副屏窗口，低版本只支持主屏
+    public static List<AccessibilityNodeInfo> getWindows(AccessibilityService service, int displayId) {
         List<AccessibilityNodeInfo> windows = new ArrayList<>();
-        List<AccessibilityWindowInfo> list = service.getWindows();
-        for (AccessibilityWindowInfo window : list) {
+        for (AccessibilityWindowInfo window : getWindowInfos(service, displayId)) {
             if (window == null) continue;
             if (window.getType() == AccessibilityWindowInfo.TYPE_ACCESSIBILITY_OVERLAY) continue;
             AccessibilityNodeInfo root = window.getRoot();
@@ -707,5 +858,50 @@ public class AppUtil {
             windows.add(root);
         }
         return windows;
+    }
+
+    // 指定屏的原始窗口列表（含无障碍浮层），供按屏取激活窗口使用
+    public static List<AccessibilityWindowInfo> getWindowInfos(AccessibilityService service, int displayId) {
+        if (service == null) return Collections.emptyList();
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            SparseArray<List<AccessibilityWindowInfo>> all = service.getWindowsOnAllDisplays();
+            if (all == null) return Collections.emptyList();
+            List<AccessibilityWindowInfo> list = all.get(displayId);
+            return list == null ? Collections.emptyList() : list;
+        }
+        if (displayId != Display.DEFAULT_DISPLAY) return Collections.emptyList();
+        List<AccessibilityWindowInfo> windows = service.getWindows();
+        return windows == null ? Collections.emptyList() : windows;
+    }
+
+    // 指定屏的「活动窗口」根节点：getRootInActiveWindow 只返回主屏，副屏要从该屏窗口里挑
+    public static AccessibilityNodeInfo getActiveWindow(AccessibilityService service, int displayId) {
+        if (service == null) return null;
+        if (displayId == Display.DEFAULT_DISPLAY) return service.getRootInActiveWindow();
+        AccessibilityNodeInfo fallback = null;
+        for (AccessibilityWindowInfo window : getWindowInfos(service, displayId)) {
+            if (window == null) continue;
+            if (window.getType() != AccessibilityWindowInfo.TYPE_APPLICATION) continue;
+            AccessibilityNodeInfo root = window.getRoot();
+            if (root == null) continue;
+            if (window.isActive()) return root;
+            // 没有激活窗口时取该屏最上层的 App 窗口兜底
+            fallback = root;
+        }
+        return fallback;
+    }
+    // 通过安全设置重绑无障碍服务：先摘掉自己再写回，可让系统重新拉起服务
+    public static boolean canWriteSecureSettings(Context context) {
+        return context.checkSelfPermission(android.Manifest.permission.WRITE_SECURE_SETTINGS) == android.content.pm.PackageManager.PERMISSION_GRANTED;
+    }
+
+    // 强制重启无障碍绑定：由自愈控制器按可用通道写启用列表并等重绑
+    public static boolean restartAccessibilityService(Context context) {
+        return top.bogey.touch_tool.service.A11yServiceController.restart(context);
+    }
+
+    // 前台恢复用：只登记后台重启，不阻塞主线程（onResume 里不能等解绑/重绑）
+    public static void scheduleAccessibilityRestart(Context context) {
+        top.bogey.touch_tool.service.A11yServiceController.scheduleRestart(context);
     }
 }

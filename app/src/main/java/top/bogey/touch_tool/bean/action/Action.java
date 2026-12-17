@@ -15,13 +15,16 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.HashMap;
 import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 
+import top.bogey.touch_tool.MainApplication;
 import top.bogey.touch_tool.R;
 import top.bogey.touch_tool.bean.base.Identity;
 import top.bogey.touch_tool.bean.pin.Pin;
+import top.bogey.touch_tool.service.RuntimeBindings;
 import top.bogey.touch_tool.bean.pin.PinListener;
 import top.bogey.touch_tool.bean.pin.pin_objects.PinAdd;
 import top.bogey.touch_tool.bean.pin.pin_objects.PinBase;
@@ -43,11 +46,39 @@ public abstract class Action extends Identity implements PinListener {
 
     private final ActionType type;
     private final List<Pin> pins = new ArrayList<>();
+    private static final int INDEX_THRESHOLD = 16;
+    private transient volatile int pinVersion;
+    private transient volatile PinIndex pinIndex;
+
+    // 索引只保存指向当前动作的引用，重复 UID 与原线性查询一致，取第一项。
+    private static final class PinIndex {
+        final HashMap<String, Pin> ids = new HashMap<>();
+        final HashMap<String, Pin> uids = new HashMap<>();
+
+        PinIndex(List<Pin> pins) {
+            for (Pin pin : pins) {
+                ids.putIfAbsent(pin.getId(), pin);
+                uids.putIfAbsent(pin.getUid(), pin);
+            }
+        }
+    }
+
+    public int pinVersion() {
+        return pinVersion;
+    }
+
+    // 增删、拖动回写、历史恢复和标识更新都让旧输入序列与查找索引失效。
+    public void invalidatePinOrder() {
+        pinIndex = null;
+        pinVersion++;
+    }
 
     private ExpandType expandType;
     private boolean locked = false;
     private Point pos = new Point();
 
+    // 反序列化整张蓝图时复用针脚列表类型。
+    private static final Type PIN_LIST_TYPE = TypeToken.getParameterized(ArrayList.class, Pin.class).getType();
     protected transient List<Pin> tmpPins = new ArrayList<>();
     protected final transient Set<ActionListener> listeners = new HashSet<>();
 
@@ -60,12 +91,12 @@ public abstract class Action extends Identity implements PinListener {
 
     protected Action(JsonObject jsonObject) {
         super(jsonObject);
-        type = GsonUtil.getAsObject(jsonObject, "type", ActionType.class, null);
+        type = GsonUtil.getNamedEnum(jsonObject, "type", ActionType.class, null);
         assert type != null;
-        expandType = GsonUtil.getAsObject(jsonObject, "expandType", ExpandType.class, ExpandType.HALF);
+        expandType = GsonUtil.getNamedEnum(jsonObject, "expandType", ExpandType.class, ExpandType.HALF);
         locked = GsonUtil.getAsBoolean(jsonObject, "locked", false);
         pos = GsonUtil.getAsObject(jsonObject, "pos", Point.class, new Point());
-        tmpPins = GsonUtil.getAsObject(jsonObject, "pins", TypeToken.getParameterized(ArrayList.class, Pin.class).getType(), new ArrayList<>());
+        tmpPins = GsonUtil.getAsObject(jsonObject, "pins", PIN_LIST_TYPE, tmpPins);
     }
 
     public void addPin(Pin pin) {
@@ -80,8 +111,9 @@ public abstract class Action extends Identity implements PinListener {
 
     public void addPin(int index, Pin pin) {
         if (pin == null) return;
-        if (getPinById(pin.getId()) != null) return;
+        if (findPin(pin.getId(), false) != null) return;
         pins.add(index, pin);
+        invalidatePinOrder();
         pin.setOwnerId(getId());
         pin.addListener(this);
         listeners.stream().filter(Objects::nonNull).forEach(listener -> listener.onPinAdded(pin, index));
@@ -160,6 +192,7 @@ public abstract class Action extends Identity implements PinListener {
     public void removePin(Pin pin) {
         if (pin == null) return;
         if (pins.remove(pin)) {
+            invalidatePinOrder();
             pin.removeListener(this);
             listeners.stream().filter(Objects::nonNull).forEach(listener -> listener.onPinRemoved(pin));
         }
@@ -171,12 +204,38 @@ public abstract class Action extends Identity implements PinListener {
         removePin(pin);
     }
 
+    // 按给定顺序重排针脚（撤销/重做针脚拖动排序用）：对象不变，只改列表顺序
+    public void reorderPins(List<Pin> order) {
+        if (order == null || order.size() != pins.size() || !pins.containsAll(order)) return;
+        if (new HashSet<>(order).size() != pins.size()) return;
+        pins.clear();
+        pins.addAll(order);
+        invalidatePinOrder();
+    }
+
+    // 构建阶段只做重复检查，避免每加一针就重建两张表。
+    private Pin findPin(String key, boolean byUid) {
+        for (int i = 0; i < pins.size(); i++) {
+            Pin pin = pins.get(i);
+            if (Objects.equals(byUid ? pin.getUid() : pin.getId(), key)) return pin;
+        }
+        return null;
+    }
+
+    private PinIndex index() {
+        PinIndex current = pinIndex;
+        if (current == null) pinIndex = current = new PinIndex(pins);
+        return current;
+    }
+
     public Pin getPinById(String id) {
-        return pins.stream().filter(pin -> pin.getId().equals(id)).findFirst().orElse(null);
+        if (!RuntimeBindings.JAVA_RUNTIME_INDEX) return pins.stream().filter(pin -> pin.getId().equals(id)).findFirst().orElse(null);
+        return pins.size() < INDEX_THRESHOLD ? findPin(id, false) : index().ids.get(id);
     }
 
     public Pin getPinByUid(String uid) {
-        return pins.stream().filter(pin -> pin.getUid().equals(uid)).findFirst().orElse(null);
+        if (!RuntimeBindings.JAVA_RUNTIME_INDEX) return pins.stream().filter(pin -> pin.getUid().equals(uid)).findFirst().orElse(null);
+        return pins.size() < INDEX_THRESHOLD ? findPin(uid, true) : index().uids.get(uid);
     }
 
     public Pin getPinByTitle(String title) {
@@ -231,7 +290,7 @@ public abstract class Action extends Identity implements PinListener {
         if (pin == null) return;
         if (!pin.isOut()) return;
 
-        Pin linkedPin = pin.getLinkedPin(runnable.getTask());
+        Pin linkedPin = runnable.resolveLink(pin);
         if (linkedPin == null) return;
         Action action = runnable.getTask().getAction(linkedPin.getOwnerId());
         if (action == null) return;
@@ -262,7 +321,7 @@ public abstract class Action extends Identity implements PinListener {
         }
 
         if (pin.isLinked()) {
-            Pin linkedPin = pin.getLinkedPin(runnable.getTask());
+            Pin linkedPin = runnable.resolveLink(pin);
             if (linkedPin != null) {
                 Action action = runnable.getTask().getAction(linkedPin.getOwnerId());
                 if (action != null) {
@@ -390,7 +449,7 @@ public abstract class Action extends Identity implements PinListener {
         @Override
         public Action deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
             JsonObject jsonObject = json.getAsJsonObject();
-            ActionType type = GsonUtil.getAsObject(jsonObject, "type", ActionType.class, null);
+            ActionType type = GsonUtil.getNamedEnum(jsonObject, "type", ActionType.class, null);
             if (type == null) return null;
             ActionInfo info = ActionInfo.getActionInfo(type);
             if (info == null) return null;

@@ -1,4 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="AppPinColor">#CCCCCC</color>
+    <color name="StringPinColor">#F2A6F1</color>
+    <color name="IntegerPinColor">#B0DC87</color>
+    <color name="FloatPinColor">#85DFAF</color>
+    <color name="LongPinColor">#76DFC2</color>
+    <color name="BooleanPinColor">#FF9299</color>
+    <color name="ValueAreaPinColor">#82D5E8</color>
+    <color name="PointPinColor">#8BE2D0</color>
+    <color name="AreaPinColor">#9BCBA1</color>
+    <color name="SelectPinColor">#98C6FF</color>
+    <color name="TouchPinColor">#80C4C4</color>
+    <color name="NodePinColor">#D9D181</color>
+    <color name="ImagePinColor">#FFA78B</color>
+    <color name="ColorPinColor">#F8BE74</color>
+    <color name="AppPinColor">#C9C9D3</color>
+
+    <color name="SelectedPinMul">#FFFFFF</color>
+    <color name="SelectedPinAdd">#161616</color>
+
+    <!-- 默认黑色主色调（夜间模式）：黑底上主色改成浅灰，保证可见 -->
+    <color name="theme_primary">#F2F2F2</color>
+    <color name="theme_on_primary">#0A0A0A</color>
+    <color name="theme_primary_container">#3B3B3B</color>
+    <color name="theme_on_primary_container">#F5F5F5</color>
+    <color name="theme_secondary">#C7C7C7</color>
+    <color name="theme_on_secondary">#000000</color>
+    <color name="theme_secondary_container">#4A4A4A</color>
+    <color name="theme_on_secondary_container">#EFEFEF</color>
+    <color name="theme_tertiary">#ADADAD</color>
+    <color name="theme_on_tertiary">#000000</color>
+    <color name="theme_tertiary_container">#3F3F3F</color>
+    <color name="theme_on_tertiary_container">#F0F0F0</color>
+
+    <!-- 固定黑色主色调（夜间）的中性表面层级 -->
+    <color name="theme_surface">#121212</color>
+    <color name="theme_surface_dim">#0A0A0A</color>
+    <color name="theme_surface_bright">#2A2A2A</color>
+    <color name="theme_surface_container_lowest">#0D0D0D</color>
+    <color name="theme_surface_container_low">#1A1A1A</color>
+    <color name="theme_surface_container">#1E1E1E</color>
+    <color name="theme_surface_container_high">#262626</color>
+    <color name="theme_surface_container_highest">#303030</color>
+    <color name="theme_surface_variant">#3A3A3A</color>
+    <color name="theme_on_surface">#F2F2F2</color>
+    <color name="theme_on_surface_variant">#C7C7C7</color>
+    <color name="theme_outline">#8F8F8F</color>
+    <color name="theme_outline_variant">#454545</color>
+    <color name="theme_inverse_surface">#E6E6E6</color>
+    <color name="theme_inverse_on_surface">#1A1A1A</color>
+    <color name="theme_inverse_primary">#3B3B3B</color>
+    <color name="theme_scrim">#000000</color>
+
+    <!-- 桌面小组件跟随应用夜间模式，保持深色底与高对比文字 -->
+    <color name="widget_task_background">#E60D0D0F</color>
+    <color name="widget_task_text">#FFF2F2F2</color>
+    <color name="widget_task_stroke">#33FFFFFF</color>
 </resources>

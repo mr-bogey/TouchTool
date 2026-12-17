@@ -41,6 +41,9 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/setButton"
+                android:importantForAccessibility="no"
+                android:focusable="false"
+                android:clickable="false"
                 style="?attr/iconButton"
                 android:visibility="invisible"
                 app:icon="@drawable/icon_download" />
@@ -53,13 +56,13 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="?attr/defaultPadding"
             android:layout_marginTop="?attr/defaultOffset"
-            android:alpha="0.75"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
             android:visibility="gone" />
 
         <com.google.android.material.button.MaterialButtonGroup
             android:id="@+id/varBox"
-            style="@style/Widget.Material3.MaterialButtonGroup.Connected"
+            style="@style/Widget.Material3Expressive.MaterialButtonGroup.Connected"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:baselineAligned="false"
@@ -76,6 +79,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/typeSpinner"
+                android:contentDescription="@string/control_variable_type"
                 style="?attr/iconButtonFilled"
                 android:textAppearance="@style/TextAppearance.Material3.LabelSmall" />
 
@@ -101,11 +105,17 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/editButton"
+                    android:layout_width="?attr/minTouchTargetSize"
+                    android:layout_height="?attr/minTouchTargetSize"
+                    android:contentDescription="@string/control_edit_variable"
                     style="?attr/iconButton"
                     app:icon="@drawable/icon_edit" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/copyButton"
+                    android:layout_width="?attr/minTouchTargetSize"
+                    android:layout_height="?attr/minTouchTargetSize"
+                    android:contentDescription="@string/control_copy_variable"
                     style="?attr/iconButton"
                     app:icon="@drawable/icon_content_copy" />
 
@@ -118,11 +128,14 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/deleteButton"
+                android:layout_width="?attr/minTouchTargetSize"
+                android:layout_height="?attr/minTouchTargetSize"
+                android:contentDescription="@string/control_delete_variable"
                 style="?attr/iconButton"
-                android:backgroundTint="@color/fill_button_background_error_check"
+                app:backgroundTint="@color/fill_button_background_error_check"
                 android:checkable="true"
                 app:icon="@drawable/icon_delete"
-                app:iconTint="@color/button_container_check" />
+                app:iconTint="@color/blueprint_bar_delete_icon" />
 
         </LinearLayout>
 

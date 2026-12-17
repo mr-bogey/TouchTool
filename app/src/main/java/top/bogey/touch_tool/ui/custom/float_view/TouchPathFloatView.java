@@ -54,8 +54,13 @@ public class TouchPathFloatView extends AppCompatImageView implements FloatInter
     }
 
     public static void showGesture(List<PathPart> pathParts, float timeScale) {
+        showGesture(pathParts, timeScale, false);
+    }
+
+    // force 为 true 时无视全局轨迹开关强制显示
+    public static void showGesture(List<PathPart> pathParts, float timeScale, boolean force) {
         boolean showTouch = SettingSaver.TASK_GESTURE_TRACE.get();
-        if (!showTouch) return;
+        if (!showTouch && !force) return;
 
         KeepAliveFloatView keepView = (KeepAliveFloatView) FloatWindow.getView(KeepAliveFloatView.class.getName());
         if (keepView == null) return;

@@ -119,6 +119,7 @@ public class RecorderFloatView extends FrameLayout implements FloatInterface {
             }
             recording = !recording;
             binding.recodeButton.setChecked(recording);
+            binding.recodeButton.setContentDescription(getContext().getString(recording ? R.string.control_rec_stop : R.string.control_rec_start));
             showTouchRecorder(recording);
         });
 

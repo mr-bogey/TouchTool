@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <com.google.android.material.imageview.ShapeableImageView
+        android:id="@+id/icon"
+        android:layout_width="?attr/minTouchTargetSize"
+        android:layout_height="?attr/minTouchTargetSize"
+        android:layout_gravity="center_horizontal"
+        android:alpha="0.1"
+        app:srcCompat="@drawable/icon_gamepad"
+        app:tint="?attr/colorSecondary" />
+
+    <LinearLayout
+        android:id="@+id/linearLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:id="@+id/topBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:paddingHorizontal="?attr/defaultPadding" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/title"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="?attr/defaultPadding"
+                android:layout_weight="1"
+                android:lines="1"
+                android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
+
+            <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/editButton" android:contentDescription="@string/control_edit_card" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_edit" />
+
+        </LinearLayout>
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/des"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/smallIconButtonSize"
+            android:background="?attr/colorPrimary"
+            android:gravity="center"
+            android:paddingHorizontal="?attr/defaultPadding"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textColor="?attr/colorOnPrimary"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="?attr/defaultPadding">
+
+            <com.google.android.material.textview.MaterialTextView
+                android:id="@+id/summary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="2"
+                android:paddingVertical="2dp"
+                android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/configButton"
+                style="?attr/materialButtonTonalStyle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:minWidth="0dp"
+                android:text="@string/gamepad_start_action_config"
+                android:textAppearance="@style/TextAppearance.Material3.LabelLarge" />
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/expandButton" android:contentDescription="@string/control_expand_card" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_symptoms" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1" />
+
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+
+                <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/lockButton" android:contentDescription="@string/control_lock_card" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_lock_open" app:tint="@color/blueprint_button_container_check" app:bpCheckFill="@color/blueprint_fill_button_background_check" />
+
+                <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/copyButton" android:contentDescription="@string/control_copy_card" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_content_copy" />
+
+                <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/removeButton" android:contentDescription="@string/control_remove_card" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_delete" app:tint="@color/blueprint_button_container_error_check" app:bpCheckFill="@color/blueprint_fill_button_background_error_check" />
+
+            </LinearLayout>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/pinBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:id="@+id/inBox"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <Space
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:minWidth="?attr/defaultPadding" />
+
+            <LinearLayout
+                android:id="@+id/outBox"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="end"
+                android:gravity="end"
+                android:orientation="vertical" />
+
+        </LinearLayout>
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/errorText"
+            android:layout_width="match_parent"
+            android:layout_height="?attr/smallIconButtonSize"
+            android:gravity="center"
+            android:paddingHorizontal="?attr/defaultPadding"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:visibility="gone" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/position"
+            style="@style/Theme.TouchTool.BlueprintPosition"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
+        <LinearLayout
+            android:id="@+id/bottomBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="bottom"
+            android:gravity="bottom"
+            android:orientation="horizontal"
+            android:paddingHorizontal="?attr/defaultPadding" />
+
+    </LinearLayout>
+
+</FrameLayout>

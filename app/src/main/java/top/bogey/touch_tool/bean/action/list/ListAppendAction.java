@@ -38,7 +38,7 @@ public class ListAppendAction extends ListExecuteAction implements DynamicPinsAc
     @Override
     public void execute(TaskRunnable runnable, Pin pin) {
         PinList result = resultPin.getValue(PinList.class);
-        for (Pin p : getDynamicPins()) {
+        for (Pin p : runnable.inputPins(this)) {
             PinList list = getPinValue(runnable, p);
             if (list != null) {
                 result.addAll(list);

@@ -25,11 +25,14 @@ import top.bogey.touch_tool.bean.base.Identity;
 import top.bogey.touch_tool.bean.pin.pin_objects.PinBase;
 import top.bogey.touch_tool.bean.pin.pin_objects.PinMap;
 import top.bogey.touch_tool.bean.pin.pin_objects.PinType;
+import top.bogey.touch_tool.bean.pin.pin_objects.pin_execute.PinExecute;
 import top.bogey.touch_tool.bean.pin.pin_objects.pin_list.PinList;
 import top.bogey.touch_tool.bean.task.Task;
+import top.bogey.touch_tool.utils.AppLog;
 import top.bogey.touch_tool.utils.GsonUtil;
 
 public class Pin extends Identity {
+    private static final Type LINKS_TYPE = TypeToken.getParameterized(HashMap.class, String.class, String.class).getType();
     private PinBase value;
     private Map<String, String> links = new HashMap<>();
 
@@ -74,10 +77,46 @@ public class Pin extends Identity {
     public Pin(JsonObject jsonObject) {
         super(jsonObject);
         value = GsonUtil.getAsObject(jsonObject, "value", PinBase.class, null);
-        links = GsonUtil.getAsObject(jsonObject, "links", TypeToken.getParameterized(HashMap.class, String.class, String.class).getType(), new HashMap<>());
+        // 正常存档的连线是字符串映射，复用本实例初始的空表。历史格式仍由 Gson 兼容。
+        readLinks(jsonObject);
         out = GsonUtil.getAsBoolean(jsonObject, "out", false);
         dynamic = GsonUtil.getAsBoolean(jsonObject, "dynamic", false);
         hide = GsonUtil.getAsBoolean(jsonObject, "hide", false);
+    }
+
+    // 仅对纯字符串映射直接读取，遇到其它值整表交还原适配器。
+    private void readLinks(JsonObject object) {
+        JsonElement raw = object.get("links");
+        if (raw == null) return;
+        if (raw.isJsonObject()) {
+            for (Map.Entry<String, JsonElement> entry : raw.getAsJsonObject().entrySet()) {
+                JsonElement value = entry.getValue();
+                if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isString()) {
+                    links = GsonUtil.getAsObject(object, "links", LINKS_TYPE, new HashMap<>());
+                    return;
+                }
+                links.put(entry.getKey(), value.getAsString());
+            }
+        } else {
+            links = GsonUtil.getAsObject(object, "links", LINKS_TYPE, links);
+        }
+    }
+
+    // 模板同步和动态输入配置可能在挂到动作后重写标识。
+    @Override public void setUid(String uid) {
+        super.setUid(uid);
+        invalidateOwnerIndex();
+    }
+
+    @Override public void setId(String id) {
+        super.setId(id);
+        invalidateOwnerIndex();
+    }
+
+    private void invalidateOwnerIndex() {
+        if (listeners.isEmpty()) return;
+        for (PinListener listener : listeners)
+            if (listener instanceof Action action) action.invalidatePinOrder();
     }
 
     public void sync(Pin pin) {
@@ -96,7 +135,26 @@ public class Pin extends Identity {
     }
 
     public Pin getLinkedPin(Task task) {
-        return getLinkedPin(task.getActions());
+        Pin result = null;
+        String resultKey = null;
+        int linkedCount = 0;
+        for (Map.Entry<String, String> entry : links.entrySet()) {
+            Action action = task.getAction(entry.getValue());   // ActionManager 索引 O(1)
+            if (action == null) continue;
+            Pin pin = action.getPinById(entry.getKey());
+            if (pin == null) continue;
+            linkedCount++;
+            // 多条链接时按 pinId 取最小：HashMap 迭代顺序不稳定，不排序会导致每次执行走的链接不同
+            if (result == null || entry.getKey().compareTo(resultKey) < 0) {
+                result = pin;
+                resultKey = entry.getKey();
+            }
+        }
+        // 执行 pin 正常只应有一条链接；多条时可能成环，留一条告警便于定位
+        if (linkedCount > 1 && isSameClass(PinExecute.class)) {
+            AppLog.e("执行链", "执行 pin " + getId() + " 有 " + linkedCount + " 条链接，按 pinId 取第一条，请检查是否成环");
+        }
+        return result;
     }
 
     public Pin getLinkedPin(List<Action> actions) {

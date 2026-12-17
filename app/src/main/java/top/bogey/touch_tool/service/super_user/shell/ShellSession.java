@@ -24,6 +24,16 @@ public class ShellSession {
         cmdWriter.flush();
     }
 
+    // 会话进程是否还活着（Process.isAlive 在低版本 Android 上不可用，用 exitValue 判定）
+    public boolean isAlive() {
+        try {
+            process.exitValue();
+            return false;
+        } catch (IllegalThreadStateException e) {
+            return true;
+        }
+    }
+
     public synchronized void close() {
         try {
             writeLine("exit");

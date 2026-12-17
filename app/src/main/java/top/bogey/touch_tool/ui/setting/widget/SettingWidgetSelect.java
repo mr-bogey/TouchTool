@@ -3,10 +3,7 @@ package top.bogey.touch_tool.ui.setting.widget;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
-import android.graphics.Color;
-import android.graphics.drawable.GradientDrawable;
 import android.util.AttributeSet;
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewTreeObserver.OnPreDrawListener;
@@ -14,7 +11,6 @@ import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.core.graphics.ColorUtils;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
@@ -27,7 +23,6 @@ import top.bogey.touch_tool.databinding.WidgetSettingSelectButtonHorizontalBindi
 public class SettingWidgetSelect extends FrameLayout {
     private final WidgetSettingSelectBinding binding;
     private final ColorStateList descriptionColor;
-    private final GradientDrawable cornerBackground = new GradientDrawable();
     // 展开时按钮组自上而下划出的动画
     private final SettingRevealAnimator reveal;
     // 是否默认收起按钮组，只在展开时才占一行高度
@@ -46,8 +41,6 @@ public class SettingWidgetSelect extends FrameLayout {
         SettingRowCorner.apply(context, attrs, binding.getRoot());
         reveal = new SettingRevealAnimator(binding.group);
         descriptionColor = binding.description.getTextColors();
-        cornerBackground.setShape(GradientDrawable.RECTANGLE);
-        cornerBackground.setCornerRadius(dimen(R.attr.smallIconButtonSize) / 2f);
 
         try (TypedArray typedArray = context.obtainStyledAttributes(attrs, R.styleable.SettingWidgetSelect)) {
             int icon = typedArray.getResourceId(R.styleable.SettingWidgetSelect_icon, 0);
@@ -90,7 +83,7 @@ public class SettingWidgetSelect extends FrameLayout {
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
-        // 构造期就隐藏按钮组的话，之后再展开只会画出背景、画不出文字；等首次测量布局完成、正式绘制前再折叠
+        // 等首次测量布局完成再折叠：构造期容器宽度还是 0，展开动画测不出按钮组高度
         if (collapsible && !collapsedOnce) {
             collapsedOnce = true;
             getViewTreeObserver().addOnPreDrawListener(new OnPreDrawListener() {
@@ -113,12 +106,6 @@ public class SettingWidgetSelect extends FrameLayout {
     public void setCornerText(String text) {
         binding.corner.setVisibility(text == null || text.isEmpty() ? GONE : VISIBLE);
         binding.corner.setText(text);
-        if (text == null || text.isEmpty()) return;
-        // 底淡字主色：只需少数人用的动作，只弱化底色，文字仍用前景色保对比
-        int accent = MaterialColors.getColor(binding.corner, androidx.appcompat.R.attr.colorPrimary);
-        cornerBackground.setColor(ColorUtils.setAlphaComponent(accent, Math.round(Color.alpha(accent) * 0.16f)));
-        binding.corner.setBackground(cornerBackground);
-        binding.corner.setTextColor(accent);
     }
 
     public void setOnCornerClickListener(OnClickListener listener) {
@@ -152,13 +139,6 @@ public class SettingWidgetSelect extends FrameLayout {
             // 收起动画结束后再换回当前档位，文字不跟着缩
             reveal.apply(false, animate, this::refreshDescription);
         }
-    }
-
-    // 取主题里定义的尺寸，避免在代码里写死 dp
-    private int dimen(int attr) {
-        TypedValue value = new TypedValue();
-        if (!getContext().getTheme().resolveAttribute(attr, value, true)) return 0;
-        return TypedValue.complexToDimensionPixelSize(value.data, getResources().getDisplayMetrics());
     }
 
     private void refreshDescription() {

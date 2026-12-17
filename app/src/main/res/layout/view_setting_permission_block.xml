@@ -1,0 +1,220 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content">
+
+        <Space
+            android:layout_width="?attr/minTouchTargetSize"
+            android:layout_height="wrap_content" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_margin="?attr/defaultPadding"
+            android:text="@string/permission_setting"
+            style="@style/Theme.TouchTool.SectionHeader" />
+
+    </LinearLayout>
+
+    <!-- 自检：权限自检 / 兼容性自检 -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/selfCheckRow"
+        style="@style/Widget.Material3.CardView.Filled"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="?attr/defaultOffset"
+        android:layout_marginBottom="?attr/defaultOffset"
+        android:clickable="false"
+        android:focusable="false"
+        app:cardBackgroundColor="?attr/colorSurfaceContainerHighest"
+        app:shapeAppearanceOverlay="@style/ShapeAppearanceOverlay.TouchTool.SelfCheck">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:baselineAligned="false"
+            android:gravity="center_vertical"
+            android:minHeight="68dp"
+            android:orientation="horizontal">
+
+            <LinearLayout
+                android:id="@+id/permissionCheckSetting"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="8dp">
+
+                <com.google.android.material.textview.MaterialTextView
+                    style="@style/Widget.Material3.TextView.ListItem.LabelText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/icon_person_check"
+                    android:drawablePadding="6dp"
+                    android:drawableTint="?attr/colorOnSurfaceVariant"
+                    android:gravity="center"
+                    android:text="@string/permission_check" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/permissionCheckSummary"
+                    style="@style/Widget.Material3.TextView.ListItem.TrailingSupportingText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:text="@string/setting_check_wait"
+                    android:textColor="?attr/colorPrimary" />
+            </LinearLayout>
+
+            <com.google.android.material.divider.MaterialDivider
+                android:layout_width="1dp"
+                android:layout_height="36dp" />
+
+            <LinearLayout
+                android:id="@+id/compatibilityCheckSetting"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:background="?attr/selectableItemBackground"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:padding="8dp">
+
+                <com.google.android.material.textview.MaterialTextView
+                    style="@style/Widget.Material3.TextView.ListItem.LabelText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:drawableStart="@drawable/icon_mobile"
+                    android:drawablePadding="6dp"
+                    android:drawableTint="?attr/colorOnSurfaceVariant"
+                    android:gravity="center"
+                    android:text="@string/compatibility_check" />
+
+                <com.google.android.material.textview.MaterialTextView
+                    android:id="@+id/compatibilityCheckSummary"
+                    style="@style/Widget.Material3.TextView.ListItem.TrailingSupportingText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:gravity="center"
+                    android:text="@string/setting_check_compatibility"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <!-- 授权入口：隐私通知随通知来源展开，按系统版本和来源显示 -->
+    <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSelect
+        android:id="@+id/superUserSelect"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="?attr/defaultOffset"
+        android:layout_marginTop="?attr/defaultOffset"
+        app:rowCorner="middle"
+        app:collapsible="true"
+        app:description="@string/permission_setting_super_user_desc"
+        app:icon="@drawable/icon_adb"
+        app:options="@array/super_user_type"
+        app:title="@string/permission_setting_super_user" />
+
+    <top.bogey.touch_tool.ui.setting.widget.SettingWidgetGroup
+        android:id="@+id/notificationGroup"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="?attr/defaultOffset"
+        android:layout_marginTop="?attr/defaultOffset"
+        app:rowCorner="middle"
+        app:icon="@drawable/icon_notifications_active"
+        app:title="@string/permission_setting_notification_type">
+
+        <com.google.android.material.button.MaterialButtonToggleGroup
+            android:id="@+id/notificationTypeSelect"
+            style="@style/Widget.Material3Expressive.MaterialButtonGroup.Connected"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="16dp"
+            android:layout_marginTop="?attr/defaultPadding"
+            android:layout_marginEnd="16dp"
+            android:layout_marginBottom="?attr/defaultPadding"
+            app:selectionRequired="true"
+            app:singleSelection="true" />
+
+        <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+            android:id="@+id/notificationTypeCmd"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:description="@string/permission_setting_notification_type_sensitive_desc"
+            app:icon="@drawable/icon_mobile"
+            app:title="@string/permission_setting_notification_type_sensitive" />
+    </top.bogey.touch_tool.ui.setting.widget.SettingWidgetGroup>
+
+    <top.bogey.touch_tool.ui.setting.widget.SettingWidgetNormal
+        android:id="@+id/appListPermissionSetting"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="?attr/defaultOffset"
+        android:layout_marginTop="?attr/defaultOffset"
+        app:rowCorner="middle"
+        app:description="@string/app_list_permission_row_granted"
+        app:descriptionAccent="true"
+        app:icon="@drawable/icon_apps"
+        app:title="@string/app_list_permission_title" />
+
+    <!-- 系统授权开关：文件访问 / 精确定时 / 蓝牙监听 / 精确定位 -->
+    <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
+        android:id="@+id/fileAccessSwitch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="?attr/defaultOffset"
+        android:layout_marginTop="?attr/defaultOffset"
+        app:rowCorner="middle"
+        app:description="@string/permission_setting_file_access_desc"
+        app:icon="@drawable/icon_folder"
+        app:title="@string/permission_setting_file_access" />
+
+    <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
+        android:id="@+id/alarmSwitch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="?attr/defaultOffset"
+        android:layout_marginTop="?attr/defaultOffset"
+        app:rowCorner="middle"
+        app:description="@string/permission_setting_alarm_desc"
+        app:icon="@drawable/icon_timer"
+        app:title="@string/permission_setting_alarm" />
+
+    <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
+        android:id="@+id/bluetoothSwitch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="?attr/defaultOffset"
+        android:layout_marginTop="?attr/defaultOffset"
+        app:rowCorner="middle"
+        app:description="@string/permission_setting_bluetooth_desc"
+        app:icon="@drawable/icon_bluetooth"
+        app:title="@string/permission_setting_bluetooth" />
+
+    <top.bogey.touch_tool.ui.setting.widget.SettingWidgetSwitch
+        android:id="@+id/locationSwitch"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="?attr/defaultOffset"
+        android:layout_marginTop="?attr/defaultOffset"
+        app:rowCorner="bottom"
+        app:description="@string/permission_setting_location_desc"
+        app:icon="@drawable/icon_my_location"
+        app:title="@string/permission_setting_location" />
+
+</LinearLayout>

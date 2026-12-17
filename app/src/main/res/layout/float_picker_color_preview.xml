@@ -26,6 +26,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/switchButton"
+                android:contentDescription="@string/control_preview"
                 style="?attr/iconButtonFilled"
                 app:icon="@drawable/icon_swap_horiz" />
 
@@ -139,6 +140,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/copyRgbButton"
+                        android:contentDescription="@string/control_copy_rgb"
                         style="?attr/iconButton"
                         app:icon="@drawable/icon_copy" />
 
@@ -159,6 +161,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/copyHexButton"
+                        android:contentDescription="@string/control_copy_hex"
                         style="?attr/iconButton"
                         app:icon="@drawable/icon_copy" />
 
@@ -212,11 +215,13 @@
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/matchButton"
+                            android:contentDescription="@string/control_test_match"
                             style="?attr/iconButtonFilled"
                             app:icon="@drawable/icon_image" />
 
                         <com.google.android.material.button.MaterialButton
                             android:id="@+id/touchButton"
+                            android:contentDescription="@string/control_test_touch"
                             style="?attr/iconButtonFilled"
                             app:icon="@drawable/icon_touch_app" />
 
@@ -236,16 +241,19 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/backButton"
+                android:contentDescription="@string/control_back"
                 style="?attr/iconButtonFilled"
                 app:icon="@drawable/icon_arrow_back" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/saveButton"
+                android:contentDescription="@string/save"
                 style="?attr/iconButtonFilled"
                 app:icon="@drawable/icon_save" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/pickerButton"
+                android:contentDescription="@string/control_color_pick"
                 style="?attr/iconButtonFilled"
                 app:icon="@drawable/icon_palette" />
 

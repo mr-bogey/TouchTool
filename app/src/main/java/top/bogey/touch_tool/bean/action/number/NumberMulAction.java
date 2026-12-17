@@ -5,7 +5,7 @@ import com.google.gson.JsonObject;
 import top.bogey.touch_tool.bean.action.ActionType;
 import top.bogey.touch_tool.bean.pin.Pin;
 import top.bogey.touch_tool.bean.pin.pin_objects.pin_number.PinDouble;
-import top.bogey.touch_tool.bean.pin.pin_objects.pin_number.PinNumber;
+import java.util.List;
 import top.bogey.touch_tool.service.TaskRunnable;
 
 public class NumberMulAction extends DynamicNumberAction {
@@ -21,10 +21,8 @@ public class NumberMulAction extends DynamicNumberAction {
     @Override
     public void calculate(TaskRunnable runnable, Pin pin) {
         double result = 1;
-        for (Pin dynamicPin : getDynamicPins()) {
-            PinNumber<?> value = getPinValue(runnable, dynamicPin);
-            result *= value.doubleValue();
-        }
+        List<Pin> inputs = runnable.inputPins(this);
+        for (int i = 0; i < inputs.size(); i++) result *= inputValue(runnable, inputs.get(i));
         resultPin.getValue(PinDouble.class).setValue(result);
     }
 }

@@ -59,7 +59,7 @@ public class ChoiceExecuteAction extends ExecuteAction implements DynamicPinsAct
     @Override
     public void execute(TaskRunnable runnable, Pin pin) {
         List<ChoiceExecuteFloatView.Choice> choices = new ArrayList<>();
-        for (Pin dynamicPin : getDynamicPins()) {
+        for (Pin dynamicPin : runnable.inputPins(this)) {
             Action nextAction = getNextAction(runnable, dynamicPin);
             if (nextAction == null) continue;
             choices.add(new ChoiceExecuteFloatView.Choice(dynamicPin.getId(), dynamicPin.getValue(PinIconExecute.class).getValue(), dynamicPin.getValue(PinIconExecute.class).getImage()));

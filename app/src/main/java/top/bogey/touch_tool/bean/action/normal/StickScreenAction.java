@@ -13,6 +13,7 @@ import top.bogey.touch_tool.bean.pin.pin_objects.pin_string.PinString;
 import top.bogey.touch_tool.service.TaskRunnable;
 import top.bogey.touch_tool.ui.custom.float_view.StickScreenFloatView;
 import top.bogey.touch_tool.utils.EAnchor;
+import top.bogey.touch_tool.utils.MagicText;
 
 public class StickScreenAction extends ExecuteAction {
     private final transient Pin valuePin = new Pin(new PinString(), R.string.pin_object);
@@ -41,7 +42,9 @@ public class StickScreenAction extends ExecuteAction {
         PinPoint showPos = getPinValue(runnable, showPosPin);
         PinString id = idPin.getValue();
 
-        String tag = StickScreenFloatView.showStick(value, EAnchor.values()[anchor.getIndex()], EAnchor.values()[gravity.getIndex()], showPos.getValue());
+        // 魔法文本试点：钉屏文本里的 {变量名} 替换为变量当前值
+        String text = MagicText.resolve(runnable.getTask(), value.toString());
+        String tag = StickScreenFloatView.showStick(new PinString(text), EAnchor.values()[anchor.getIndex()], EAnchor.values()[gravity.getIndex()], showPos.getValue());
         id.setValue(tag);
 
         executeNext(runnable, outPin);

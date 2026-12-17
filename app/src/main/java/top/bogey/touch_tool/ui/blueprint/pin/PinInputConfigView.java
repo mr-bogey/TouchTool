@@ -13,6 +13,8 @@ import top.bogey.touch_tool.bean.action.Action;
 import top.bogey.touch_tool.bean.pin.Pin;
 import top.bogey.touch_tool.databinding.PinInputConfigBinding;
 import top.bogey.touch_tool.ui.blueprint.card.ActionCard;
+import android.view.View;
+import top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton;
 
 @SuppressLint("ViewConstructor")
 public class PinInputConfigView extends PinView {
@@ -25,7 +27,7 @@ public class PinInputConfigView extends PinView {
     }
 
     @Override
-    public Button getRemoveButton() {
+    public View getRemoveButton() {
         return null;
     }
 
@@ -50,7 +52,7 @@ public class PinInputConfigView extends PinView {
     }
 
     @Override
-    public Button getCopyAndPasteButton() {
+    public BlueprintIconButton getCopyAndPasteButton() {
         return null;
     }
 }

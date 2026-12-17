@@ -1,6 +1,40 @@
 <resources>
 
     <style name="Theme.TouchTool" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+        <item name="canvasControlContainer">?attr/colorSurfaceContainerHigh</item>
+        <item name="canvasControlPrimary">?attr/colorPrimary</item>
+        <!-- 默认黑色主色调：动态颜色选「纯黑」（默认值）时走这套固定配色，浅色/夜间各一套 -->
+        <item name="colorPrimary">@color/theme_primary</item>
+        <item name="colorOnPrimary">@color/theme_on_primary</item>
+        <item name="colorPrimaryContainer">@color/theme_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/theme_on_primary_container</item>
+        <item name="colorSecondary">@color/theme_secondary</item>
+        <item name="colorOnSecondary">@color/theme_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/theme_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/theme_on_secondary_container</item>
+        <item name="colorTertiary">@color/theme_tertiary</item>
+        <item name="colorOnTertiary">@color/theme_on_tertiary</item>
+        <item name="colorTertiaryContainer">@color/theme_tertiary_container</item>
+        <item name="colorOnTertiaryContainer">@color/theme_on_tertiary_container</item>
+        <item name="colorSurface">@color/theme_surface</item>
+        <item name="colorSurfaceDim">@color/theme_surface_dim</item>
+        <item name="colorSurfaceBright">@color/theme_surface_bright</item>
+        <item name="colorSurfaceContainerLowest">@color/theme_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/theme_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/theme_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/theme_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/theme_surface_container_highest</item>
+        <item name="colorSurfaceVariant">@color/theme_surface_variant</item>
+        <item name="colorOnSurface">@color/theme_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/theme_on_surface_variant</item>
+        <item name="colorOutline">@color/theme_outline</item>
+        <item name="colorOutlineVariant">@color/theme_outline_variant</item>
+        <item name="colorSurfaceInverse">@color/theme_inverse_surface</item>
+        <item name="colorOnSurfaceInverse">@color/theme_inverse_on_surface</item>
+        <item name="colorPrimaryInverse">@color/theme_inverse_primary</item>
+        <item name="android:colorBackground">?attr/colorSurface</item>
+        <item name="colorOnBackground">?attr/colorOnSurface</item>
+        <item name="android:forceDarkAllowed">false</item>
         <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="android:statusBarColor">@android:color/transparent</item>
         <item name="android:windowActionBar">false</item>
@@ -13,21 +47,29 @@
         <item name="smallIconButtonSize">24dp</item>
         <item name="halfIconButtonSize">18dp</item>
 
-        <item name="defaultIconButton">@style/Widget.Material3.Button.IconButton</item>
-        <item name="defaultIconButtonFilled">@style/Widget.Material3.Button.IconButton.Filled</item>
-        <item name="defaultIconButtonOutlined">@style/Widget.Material3.Button.IconButton.Outlined</item>
+        <item name="defaultIconButton">@style/Theme.TouchTool.IconButton.Standard</item>
+        <item name="defaultIconButtonFilled">@style/Theme.TouchTool.IconButton.Filled</item>
+        <item name="defaultIconButtonOutlined">@style/Theme.TouchTool.IconButton.Outlined</item>
 
         <item name="iconButton">@style/Theme.TouchTool.IconButton</item>
         <item name="iconButtonOutlined">@style/Theme.TouchTool.IconButton.Outlined</item>
         <item name="iconButtonFilled">@style/Theme.TouchTool.IconButton.Filled</item>
         <item name="iconButtonTonal">@style/Theme.TouchTool.IconButton.Tonal</item>
 
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.TouchTool.ChoiceDialog</item>
         <item name="listItemCardViewStyle">@style/Theme.TouchTool.ListItemCardView</item>
+        <item name="materialCardViewFilledStyle">@style/Theme.TouchTool.Card.Filled</item>
     </style>
 
     <!-- 行卡默认是透明底（只在选中/侧滑时着色），分组不再有背景后必须自己铺底色 -->
     <style name="Theme.TouchTool.ListItemCardView" parent="Widget.Material3.ListItemCardView">
         <item name="cardBackgroundColor">?attr/colorSurfaceContainerHighest</item>
+    </style>
+
+    <!-- 填充卡统一 16dp 圆角与最高层表面，和 Expressive 的形状层级一致 -->
+    <style name="Theme.TouchTool.Card.Filled" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerHighest</item>
+        <item name="cardCornerRadius">16dp</item>
     </style>
 
     <style name="Theme.TouchTool.Transparent">
@@ -37,7 +79,34 @@
 
     <style name="Theme.TouchTool.DayNight">
         <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
         <item name="colorPrimaryLight">?attr/colorPrimaryInverse</item>
+    </style>
+
+    <!-- 设置页右上角菜单：卡片行样式，保证图标与文字对齐、行高一致 -->
+    <style name="Theme.TouchTool.PopupMenuRow">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:paddingHorizontal">16dp</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+    </style>
+
+    <style name="Theme.TouchTool.PopupMenuIcon">
+        <item name="android:layout_width">20dp</item>
+        <item name="android:layout_height">20dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="tint">?attr/colorOnSurfaceVariant</item>
+    </style>
+
+    <style name="Theme.TouchTool.PopupMenuText">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:maxWidth">200dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.BodyMedium</item>
+        <item name="android:textColor">?attr/colorOnSurface</item>
     </style>
 
 </resources>

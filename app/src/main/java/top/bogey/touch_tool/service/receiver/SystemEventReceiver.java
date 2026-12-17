@@ -49,7 +49,15 @@ public class SystemEventReceiver extends BroadcastReceiver {
                 TaskInfoSummary.getInstance().setBatteryInfo(level * 100 / scale, TaskInfoSummary.BatteryState.values()[state - 1]);
             }
 
-            case Intent.ACTION_SCREEN_ON, Intent.ACTION_SCREEN_OFF, Intent.ACTION_USER_PRESENT -> TaskInfoSummary.getInstance().onPhoneStateChanged();
+            case Intent.ACTION_SCREEN_ON -> {
+                TaskInfoSummary.getInstance().onPhoneStateChanged();
+            }
+
+            case Intent.ACTION_SCREEN_OFF -> {
+                TaskInfoSummary.getInstance().onPhoneStateChanged();
+            }
+
+            case Intent.ACTION_USER_PRESENT -> TaskInfoSummary.getInstance().onPhoneStateChanged();
 
             case BluetoothDevice.ACTION_ACL_CONNECTED, BluetoothDevice.ACTION_ACL_DISCONNECTED -> {
                 BluetoothDevice device = intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE);
@@ -132,6 +140,8 @@ public class SystemEventReceiver extends BroadcastReceiver {
                 @Override
                 public void onLost(@NonNull Network network) {
                     super.onLost(network);
+                    // 断开时清掉旧 SSID，避免带 WiFi 过滤的触发器在断开事件里误判为仍连着
+                    TaskInfoSummary.getInstance().setWifiInfo(null);
                     TaskInfoSummary.getInstance().setNetworkState(Collections.singletonList(TaskInfoSummary.NotworkState.NONE));
                 }
 

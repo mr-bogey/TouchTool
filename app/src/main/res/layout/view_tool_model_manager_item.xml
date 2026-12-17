@@ -30,11 +30,14 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/delete"
+                android:layout_width="?attr/minTouchTargetSize"
+                android:layout_height="?attr/minTouchTargetSize"
+                android:contentDescription="@string/control_model_delete"
                 style="?attr/iconButton"
-                android:backgroundTint="@color/fill_button_background_error_check"
+                app:backgroundTint="@color/fill_button_background_error_check"
                 android:checkable="true"
                 app:icon="@drawable/icon_delete"
-                app:iconTint="@color/button_container_check" />
+                app:iconTint="@color/blueprint_bar_delete_icon" />
 
         </LinearLayout>
 
@@ -42,7 +45,7 @@
             android:id="@+id/desc"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:alpha="0.75"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
         <LinearLayout
@@ -54,7 +57,7 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:alpha="0.5"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
@@ -63,7 +66,7 @@
                 android:id="@+id/time"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:alpha="0.5"
+                android:textColor="?attr/colorOnSurfaceVariant"
                 android:maxLines="1"
                 android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 

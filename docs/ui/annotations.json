@@ -1,0 +1,1078 @@
+{
+  "items": [
+    {
+      "source": "blueprint-canvas-note.png",
+      "out": "blueprint-canvas-note.png",
+      "boxes": [
+        {"n": 1, "x": 245, "y": 247, "w": 392, "h": 146},
+        {"n": 2, "x": 288, "y": 506, "w": 440, "h": 136}
+      ]
+    },
+    {
+      "source": "pin-collapsed-links.png",
+      "out": "pin-collapsed-links.png",
+      "boxes": [
+        {"n": 1, "x": 26, "y": 137, "w": 98, "h": 102},
+        {"n": 2, "x": 258, "y": 262, "w": 244, "h": 223}
+      ]
+    },
+    {
+      "source": "pin-select.png",
+      "out": "pin-select.png",
+      "boxes": [
+        {"n": 1, "x": 21, "y": 21, "w": 430, "h": 126}
+      ]
+    },
+    {
+      "source": "pin-select-multiple.png",
+      "out": "pin-select-multiple.png",
+      "boxes": [
+        {"n": 2, "x": 21, "y": 21, "w": 370, "h": 125},
+        {"n": 3, "x": 21, "y": 157, "w": 483, "h": 126}
+      ]
+    },
+    {
+      "source": "blueprint-card-colors.png",
+      "out": "blueprint-card-colors.png",
+      "boxes": [
+        {"n": 1, "x": 67, "y": 69, "w": 455, "h": 376},
+        {"n": 2, "x": 603, "y": 69, "w": 454, "h": 215},
+        {"n": 3, "x": 605, "y": 294, "w": 453, "h": 70}
+      ]
+    },
+    {
+      "source": "color-picker-preview.png",
+      "out": "color-picker-preview.png",
+      "boxes": [
+        {"n": 1, "x": 22, "y": 279, "w": 460, "h": 156},
+        {"n": 2, "x": 22, "y": 446, "w": 460, "h": 219},
+        {"n": 3, "x": 22, "y": 679, "w": 460, "h": 129}
+      ]
+    },
+    {
+      "source": "task-open-with.png",
+      "out": "task-open-with.png",
+      "crop": [44, 2074, 1352, 1012],
+      "boxes": [
+        {"n": 1, "x": 68, "y": 272, "w": 302, "h": 400},
+        {"n": 2, "x": 88, "y": 726, "w": 566, "h": 183}
+      ]
+    },
+    {
+      "source": "task-share.png",
+      "out": "task-share.png",
+      "crop": [44, 2074, 1352, 1012],
+      "boxes": [
+        {"n": 1, "x": 68, "y": 272, "w": 302, "h": 400},
+        {"n": 2, "x": 375, "y": 272, "w": 302, "h": 400}
+      ]
+    },
+    {
+      "source": "dialog-node-filter.png",
+      "out": "dialog-node-filter.png",
+      "boxes": [
+        {"n": 1, "x": 103, "y": 965, "w": 1158, "h": 153},
+        {"n": 2, "x": 103, "y": 502, "w": 440, "h": 214},
+        {"n": 3, "x": 546, "y": 730, "w": 581, "h": 218},
+        {"n": 4, "x": 1142, "y": 773, "w": 106, "h": 122},
+        {"n": 5, "x": 642, "y": 1207, "w": 555, "h": 152}
+      ]
+    },
+    {
+      "source": "vision-custom.png",
+      "out": "vision-custom.png",
+      "boxes": [
+        {"n": 1, "x": 58, "y": 603, "w": 322, "h": 62},
+        {"n": 2, "x": 56, "y": 745, "w": 387, "h": 283},
+        {"n": 3, "x": 667, "y": 385, "w": 253, "h": 212}
+      ]
+    },
+    {
+      "source": "vision-preview.png",
+      "out": "vision-preview.png",
+      "boxes": [
+        {"n": 1, "x": 32, "y": 30, "w": 512, "h": 150},
+        {"n": 2, "x": 32, "y": 182, "w": 512, "h": 70},
+        {"n": 3, "x": 32, "y": 256, "w": 512, "h": 261},
+        {"n": 4, "x": 32, "y": 521, "w": 512, "h": 173},
+        {"n": 5, "x": 32, "y": 699, "w": 512, "h": 155}
+      ]
+    },
+    {
+      "source": "vision-compare.png",
+      "out": "vision-compare.png",
+      "boxes": [
+        {"n": 1, "x": 32, "y": 520, "w": 512, "h": 67},
+        {"n": 2, "x": 32, "y": 591, "w": 512, "h": 74}
+      ]
+    },
+    {
+      "source": "vision-batch.png",
+      "out": "vision-batch.png",
+      "boxes": [
+        {"n": 1, "x": 44, "y": 458, "w": 395, "h": 219},
+        {"n": 2, "x": 698, "y": 247, "w": 221, "h": 204},
+        {"n": 3, "x": 44, "y": 816, "w": 440, "h": 217}
+      ]
+    },
+    {
+      "source": "vision-smart.png",
+      "out": "vision-smart.png",
+      "boxes": [
+        {"n": 1, "x": 32, "y": 111, "w": 512, "h": 81},
+        {"n": 2, "x": 32, "y": 197, "w": 512, "h": 77},
+        {"n": 3, "x": 32, "y": 278, "w": 512, "h": 81}
+      ]
+    },
+    {
+      "source": "vision-settings.png",
+      "out": "vision-settings.png",
+      "boxes": [
+        {"n": 1, "x": 31, "y": 96, "w": 513, "h": 112},
+        {"n": 2, "x": 31, "y": 215, "w": 513, "h": 358},
+        {"n": 3, "x": 31, "y": 579, "w": 513, "h": 99},
+        {"n": 4, "x": 31, "y": 689, "w": 513, "h": 87}
+      ]
+    },
+    {
+      "source": "small-blueprint-zoom.png",
+      "out": "small-blueprint-zoom.png",
+      "crop": [0, 1440, 1440, 310],
+      "boxes": [
+        {"n": 1, "x": 68, "y": 27, "w": 1306, "h": 246}
+      ]
+    },
+    {
+      "source": "blueprint-fit-menu.png",
+      "out": "blueprint-fit-menu.png",
+      "crop": [670, 280, 740, 740],
+      "boxes": [
+        {"n": 1, "x": 52, "y": 64, "w": 655, "h": 128}
+      ]
+    },
+    {
+      "source": "blueprint-overview.png",
+      "out": "blueprint-overview.png",
+      "crop": [48, 600, 1344, 1960],
+      "boxes": [
+        {"n": 2, "x": 30, "y": 48, "w": 1275, "h": 1870}
+      ]
+    },
+    {
+      "source": "blueprint-min-zoom.png",
+      "out": "blueprint-min-zoom.png",
+      "crop": [159, 1160, 680, 550],
+      "boxes": [
+        {"n": 1, "x": 410, "y": 52, "w": 209, "h": 201}
+      ]
+    },
+    {
+      "source": "blueprint-edit-zoom.png",
+      "out": "blueprint-edit-zoom.png",
+      "crop": [100, 72, 2140, 920],
+      "boxes": [
+        {"n": 2, "x": 1563, "y": 476, "w": 352, "h": 110}
+      ]
+    },
+    {
+      "source": "blueprint-pan-preview.png",
+      "out": "blueprint-pan-preview.png",
+      "crop": [0, 620, 1070, 980],
+      "boxes": [
+        {"n": 1, "x": 14, "y": 70, "w": 490, "h": 397},
+        {"n": 2, "x": 560, "y": 70, "w": 490, "h": 397}
+      ]
+    },
+    {
+      "source": "home-takeover-card.png",
+      "out": "home-takeover-card.png",
+      "crop": [0, 804, 1440, 1550],
+      "boxes": [
+        {"n": 1, "x": 60, "y": 104, "w": 532, "h": 531},
+        {"n": 2, "x": 845, "y": 104, "w": 535, "h": 477},
+        {"n": 3, "x": 845, "y": 814, "w": 500, "h": 422}
+      ]
+    },
+    {
+      "source": "managed-release.png",
+      "out": "managed-release.png",
+      "crop": [95, 1260, 1250, 750],
+      "boxes": [
+        {"n": 1, "x": 860, "y": 512, "w": 280, "h": 141}
+      ]
+    },
+    {
+      "source": "smart-takeover.png",
+      "out": "smart-takeover.png",
+      "crop": [0, 564, 1440, 1485],
+      "boxes": [
+        {"n": 1, "x": 35, "y": 149, "w": 1370, "h": 517},
+        {"n": 2, "x": 35, "y": 682, "w": 1370, "h": 518},
+        {"n": 3, "x": 35, "y": 1215, "w": 1370, "h": 237}
+      ]
+    },
+    {
+      "source": "takeover-badge.png",
+      "out": "takeover-badge.png",
+      "crop": [530, 1520, 630, 446],
+      "boxes": [
+        {"n": 1, "x": 123, "y": 112, "w": 382, "h": 96}
+      ]
+    },
+    {
+      "source": "display-chooser.png",
+      "out": "display-chooser.png",
+      "crop": [75, 1080, 1290, 1110],
+      "boxes": [
+        {"n": 1, "x": 100, "y": 310, "w": 1090, "h": 465},
+        {"n": 2, "x": 150, "y": 850, "w": 320, "h": 155}
+      ]
+    },
+    {
+      "source": "display-pool-status.png",
+      "out": "display-pool-status.png",
+      "crop": [0, 1260, 1440, 730],
+      "boxes": [
+        {"n": 1, "x": 65, "y": 280, "w": 1280, "h": 235}
+      ]
+    },
+    {
+      "source": "settings-app-list.png",
+      "out": "settings-app-list.png",
+      "crop": [0, 680, 1440, 1440],
+      "boxes": [
+        {"n": 1, "x": 58, "y": 140, "w": 632, "h": 254},
+        {"n": 2, "x": 750, "y": 140, "w": 632, "h": 254},
+        {"n": 3, "x": 24, "y": 670, "w": 1392, "h": 505},
+        {"n": 4, "x": 24, "y": 1180, "w": 1392, "h": 248}
+      ]
+    },
+    {
+      "source": "settings-app-group.png",
+      "out": "settings-app-group.png",
+      "crop": [0, 248, 1440, 1952],
+      "boxes": [
+        {"n": 1, "x": 196, "y": 31, "w": 1200, "h": 92},
+        {"n": 2, "x": 24, "y": 142, "w": 1392, "h": 238},
+        {"n": 3, "x": 24, "y": 648, "w": 1392, "h": 224},
+        {"n": 4, "x": 24, "y": 885, "w": 1392, "h": 263}
+      ]
+    },
+    {
+      "source": "settings-task-group.png",
+      "out": "settings-task-group.png",
+      "crop": [0, 360, 1440, 2350],
+      "boxes": [
+        {"n": 1, "x": 24, "y": 24, "w": 1392, "h": 991},
+        {"n": 2, "x": 24, "y": 1522, "w": 1392, "h": 235},
+        {"n": 3, "x": 24, "y": 1778, "w": 1392, "h": 554}
+      ]
+    },
+    {
+      "source": "settings-preference-group.png",
+      "out": "settings-preference-group.png",
+      "crop": [0, 260, 1440, 2630],
+      "boxes": [
+        {"n": 1, "x": 20, "y": 631, "w": 1396, "h": 280},
+        {"n": 2, "x": 20, "y": 1651, "w": 1396, "h": 250},
+        {"n": 3, "x": 20, "y": 2053, "w": 1396, "h": 280}
+      ]
+    },
+    {
+      "source": "settings-landscape.png",
+      "out": "settings-landscape.png",
+      "crop": [0, 180, 3200, 922],
+      "boxes": [
+        {"n": 1, "x": 24, "y": 515, "w": 1566, "h": 398},
+        {"n": 2, "x": 1610, "y": 515, "w": 1566, "h": 359}
+      ]
+    },
+    {
+      "source": "dialog-app-list.png",
+      "out": "dialog-app-list.png",
+      "crop": [100, 680, 1240, 1900],
+      "boxes": [
+        {"n": 1, "x": 105, "y": 116, "w": 504, "h": 112},
+        {"n": 2, "x": 21, "y": 284, "w": 1198, "h": 1326},
+        {"n": 3, "x": 105, "y": 1659, "w": 1030, "h": 168}
+      ]
+    },
+    {
+      "source": "task-selection.png",
+      "out": "task-selection.png",
+      "boxes": [
+        {"n": 1, "x": 566, "y": 384, "w": 125, "h": 125},
+        {"n": 2, "x": 73, "y": 797, "w": 225, "h": 181},
+        {"n": 3, "x": 867, "y": 797, "w": 225, "h": 181}
+      ]
+    },
+    {
+      "source": "task-list.png",
+      "out": "task-list.png",
+      "boxes": [
+        {"n": 1, "x": 152, "y": 58, "w": 778, "h": 160},
+        {"n": 2, "x": 28, "y": 370, "w": 502, "h": 310},
+        {"n": 3, "x": 868, "y": 520, "w": 175, "h": 140}
+      ]
+    },
+    {
+      "source": "blueprint-topbar.png",
+      "out": "blueprint-topbar.png",
+      "crop": [0, 8, 1440, 188],
+      "boxes": [
+        {"n": 1, "x": 27, "y": 25, "w": 270, "h": 131},
+        {"n": 2, "x": 490, "y": 25, "w": 250, "h": 131},
+        {"n": 3, "x": 758, "y": 25, "w": 653, "h": 131}
+      ]
+    },
+    {
+      "source": "blueprint-stop.png",
+      "out": "blueprint-stop.png",
+      "crop": [0, 8, 1440, 188],
+      "boxes": [
+        {"n": 1, "x": 893, "y": 33, "w": 114, "h": 114}
+      ]
+    },
+    {
+      "source": "blueprint-base-bar.png",
+      "out": "blueprint-base-bar.png",
+      "boxes": [
+        {"n": 1, "x": 324, "y": 42, "w": 120, "h": 125}
+      ]
+    },
+    {
+      "source": "blueprint-selection-bar.png",
+      "out": "blueprint-selection-bar.png",
+      "boxes": [
+        {"n": 2, "x": 182, "y": 42, "w": 128, "h": 125},
+        {"n": 3, "x": 464, "y": 42, "w": 128, "h": 125}
+      ]
+    },
+    {
+      "source": "profile-chips.png",
+      "out": "profile-chips.png",
+      "crop": [0, 380, 1440, 450],
+      "boxes": [
+        {"n": 1, "x": 190, "y": 131, "w": 630, "h": 62},
+        {"n": 2, "x": 210, "y": 221, "w": 377, "h": 168},
+        {"n": 3, "x": 978, "y": 221, "w": 378, "h": 168}
+      ]
+    },
+    {
+      "source": "dialog-number.png",
+      "out": "dialog-number.png",
+      "crop": [0, 1150, 1373, 860],
+      "boxes": [
+        {"n": 1, "x": 170, "y": 170, "w": 520, "h": 100},
+        {"n": 2, "x": 180, "y": 330, "w": 1050, "h": 190},
+        {"n": 3, "x": 700, "y": 690, "w": 520, "h": 130}
+      ]
+    },
+    {
+      "source": "pin-multiselect.png",
+      "out": "pin-multiselect.png",
+      "boxes": [
+        {"n": 1, "x": 21, "y": 157, "w": 483, "h": 258},
+        {"n": 2, "x": 396, "y": 21, "w": 107, "h": 125}
+      ]
+    },
+    {
+      "source": "dialog-profile.png",
+      "out": "dialog-profile.png",
+      "crop": [0, 950, 1373, 1250],
+      "boxes": [
+        {"n": 1, "x": 170, "y": 170, "w": 520, "h": 100},
+        {"n": 2, "x": 180, "y": 300, "w": 1000, "h": 750},
+        {"n": 3, "x": 690, "y": 980, "w": 520, "h": 130}
+      ]
+    },
+    {
+      "source": "dialog-selfcheck.png",
+      "out": "dialog-selfcheck.png",
+      "crop": [50, 60, 980, 1850],
+      "boxes": [
+        {"n": 1, "x": 92, "y": 202, "w": 792, "h": 305},
+        {"n": 2, "x": 95, "y": 522, "w": 788, "h": 90},
+        {"n": 3, "x": 92, "y": 1298, "w": 792, "h": 355},
+        {"n": 4, "x": 75, "y": 1685, "w": 828, "h": 120}
+      ]
+    },
+    {
+      "source": "dialog-selfcheck-touch.png",
+      "out": "dialog-selfcheck-touch.png",
+      "crop": [50, 60, 980, 1850],
+      "boxes": [
+        {"n": 5, "x": 92, "y": 1000, "w": 792, "h": 190}
+      ]
+    },
+    {
+      "source": "window-app-picker.png",
+      "out": "window-app-picker.png",
+      "crop": [0, 370, 1080, 1510],
+      "boxes": [
+        {"n": 1, "x": 24, "y": 154, "w": 1030, "h": 142},
+        {"n": 2, "x": 39, "y": 315, "w": 997, "h": 101},
+        {"n": 3, "x": 24, "y": 451, "w": 1030, "h": 673}
+      ]
+    },
+    {
+      "source": "ui-app-land.png",
+      "out": "ui-app-land.png",
+      "boxes": [
+        {"n": 1, "x": 41, "y": 225, "w": 1181, "h": 148},
+        {"n": 2, "x": 1256, "y": 233, "w": 626, "h": 124},
+        {"n": 3, "x": 19, "y": 393, "w": 1879, "h": 331}
+      ]
+    },
+    {
+      "source": "ui-app-info.png",
+      "out": "ui-app-info.png",
+      "crop": [295, 250, 1330, 657],
+      "boxes": [
+        {"n": 1, "x": 90, "y": 111, "w": 950, "h": 232},
+        {"n": 2, "x": 1008, "y": 409, "w": 180, "h": 133}
+      ]
+    },
+    {
+      "source": "ui-log-menu.png",
+      "out": "ui-log-menu.png",
+      "crop": [95, 795, 890, 482],
+      "boxes": [
+        {"n": 1, "x": 249, "y": 83, "w": 389, "h": 76},
+        {"n": 2, "x": 241, "y": 179, "w": 460, "h": 158}
+      ]
+    },
+    {
+      "source": "ui-node-menu.png",
+      "out": "ui-node-menu.png",
+      "crop": [56, 604, 978, 1316],
+      "boxes": [
+        {"n": 1, "x": 54, "y": 230, "w": 317, "h": 133},
+        {"n": 2, "x": 64, "y": 371, "w": 304, "h": 902}
+      ]
+    },
+    {
+      "source": "ui-actions-dark.png",
+      "out": "ui-actions-dark.png",
+      "crop": [5, 155, 1070, 830],
+      "boxes": [
+        {"n": 1, "x": 80, "y": 235, "w": 910, "h": 145},
+        {"n": 2, "x": 80, "y": 397, "w": 910, "h": 348}
+      ]
+    },
+    {
+      "source": "ui-plugin-dark.png",
+      "out": "ui-plugin-dark.png",
+      "crop": [0, 0, 1080, 1460],
+      "boxes": [
+        {"n": 1, "x": 961, "y": 88, "w": 107, "h": 117}
+      ]
+    },
+    {
+      "source": "preview-menu.png",
+      "out": "preview-menu.png",
+      "crop": [0, 350, 1080, 1300],
+      "boxes": [
+        {"n": 1, "x": 115, "y": 950, "w": 834, "h": 128}
+      ]
+    },
+    {
+      "source": "preview-menu-off.png",
+      "out": "preview-menu-off.png",
+      "crop": [0, 350, 1080, 1300],
+      "boxes": [
+        {"n": 1, "x": 115, "y": 950, "w": 834, "h": 128}
+      ]
+    },
+    {
+      "source": "task-preview.png",
+      "out": "task-preview.png",
+      "crop": [895, 135, 540, 1250],
+      "boxes": [
+        {"n": 1, "x": 54, "y": 49, "w": 268, "h": 132},
+        {"n": 2, "x": 39, "y": 198, "w": 461, "h": 1018},
+        {"n": 3, "x": 339, "y": 44, "w": 144, "h": 145},
+        {"n": 4, "x": 419, "y": 1135, "w": 82, "h": 82}
+      ]
+    },
+    {
+      "source": "task-preview-passthrough.png",
+      "out": "task-preview-passthrough.png",
+      "crop": [970, 135, 464, 220],
+      "boxes": [
+        {"n": 5, "x": 64, "y": 44, "w": 342, "h": 123}
+      ]
+    },
+    {
+      "source": "preview-timeout.png",
+      "out": "preview-timeout.png",
+      "crop": [895, 135, 540, 1160],
+      "boxes": [
+        {"n": 6, "x": 53, "y": 540, "w": 430, "h": 230}
+      ]
+    },
+    {
+      "source": "preview-button.png",
+      "out": "preview-button.png",
+      "crop": [247, 322, 234, 234],
+      "boxes": [
+        {"n": 7, "x": 48, "y": 48, "w": 138, "h": 138}
+      ]
+    },
+    {
+      "source": "windowed-app.png",
+      "out": "windowed-app.png",
+      "crop": [250, 340, 1100, 2510],
+      "boxes": [
+        {"n": 1, "x": 43, "y": 54, "w": 817, "h": 145},
+        {"n": 2, "x": 882, "y": 54, "w": 148, "h": 145},
+        {"n": 3, "x": 40, "y": 224, "w": 1018, "h": 2233},
+        {"n": 4, "x": 977, "y": 2373, "w": 82, "h": 85}
+      ]
+    },
+    {
+      "source": "window-button.png",
+      "out": "window-button.png",
+      "crop": [603, 1483, 234, 234],
+      "boxes": [
+        {"n": 5, "x": 48, "y": 48, "w": 138, "h": 138}
+      ]
+    },
+    {
+      "source": "dialog-script-edit.png",
+      "out": "dialog-script-edit.png",
+      "boxes": [
+        {"n": 1, "x": 22, "y": 80, "w": 1035, "h": 115},
+        {"n": 2, "x": 22, "y": 275, "w": 1035, "h": 1142},
+        {"n": 3, "x": 22, "y": 1452, "w": 532, "h": 105},
+        {"n": 4, "x": 22, "y": 1572, "w": 975, "h": 65},
+        {"n": 5, "x": 22, "y": 1648, "w": 1035, "h": 250}
+      ]
+    },
+    {
+      "source": "tools-installed-plugin.png",
+      "out": "tools-installed-plugin.png",
+      "crop": [0, 0, 1080, 1190],
+      "boxes": [
+        {"n": 1, "x": 27, "y": 420, "w": 496, "h": 168},
+        {"n": 2, "x": 550, "y": 795, "w": 504, "h": 167},
+        {"n": 3, "x": 25, "y": 987, "w": 500, "h": 167}
+      ]
+    },
+    {
+      "source": "tools-installed-plugin-list.png",
+      "out": "tools-installed-plugin-list.png",
+      "crop": [0, 130, 1440, 800],
+      "boxes": [
+        {"n": 1, "x": 28, "y": 260, "w": 1384, "h": 257},
+        {"n": 2, "x": 1268, "y": 32, "w": 172, "h": 172}
+      ]
+    },
+    {
+      "source": "tools-installed-plugin-empty.png",
+      "out": "tools-installed-plugin-empty.png",
+      "crop": [0, 130, 1440, 2350],
+      "boxes": [
+        {"n": 1, "x": 150, "y": 1375, "w": 1140, "h": 555},
+        {"n": 2, "x": 537, "y": 1958, "w": 365, "h": 168}
+      ]
+    },
+    {
+      "source": "theme-expressive-settings.png",
+      "out": "theme-expressive-settings.png",
+      "crop": [0, 340, 1440, 2060],
+      "boxes": [
+        {"n": 1, "x": 20, "y": 50, "w": 1392, "h": 264},
+        {"n": 2, "x": 210, "y": 370, "w": 240, "h": 80},
+        {"n": 3, "x": 24, "y": 465, "w": 1392, "h": 290},
+        {"n": 4, "x": 1150, "y": 1554, "w": 229, "h": 164},
+        {"n": 5, "x": 1250, "y": 76, "w": 140, "h": 135}
+      ]
+    },
+    {
+      "source": "theme-expressive-task-code.png",
+      "out": "theme-expressive-task-code.png",
+      "crop": [0, 48, 1080, 800],
+      "boxes": [
+        {"n": 1, "x": 22, "y": 32, "w": 1035, "h": 115},
+        {"n": 2, "x": 22, "y": 162, "w": 1035, "h": 180},
+        {"n": 3, "x": 22, "y": 364, "w": 1035, "h": 388}
+      ]
+    },
+    {
+      "source": "theme-expressive-tool.png",
+      "out": "theme-expressive-tool.png",
+      "crop": [0, 180, 1440, 1500],
+      "boxes": [
+        {"n": 1, "x": 28, "y": 200, "w": 680, "h": 185},
+        {"n": 2, "x": 600, "y": 265, "w": 80, "h": 70}
+      ]
+    },
+    {
+      "source": "dialog-gamepad.png",
+      "out": "dialog-gamepad.png",
+      "crop": [120, 400, 1200, 2500],
+      "boxes": [
+        {"n": 1, "x": 48, "y": 287, "w": 1104, "h": 168},
+        {"n": 2, "x": 48, "y": 483, "w": 1104, "h": 209},
+        {"n": 3, "x": 48, "y": 699, "w": 1104, "h": 761},
+        {"n": 4, "x": 48, "y": 1474, "w": 1104, "h": 168},
+        {"n": 5, "x": 48, "y": 1743, "w": 1104, "h": 391}
+      ]
+    },
+    {
+      "source": "card-send-gamepad.png",
+      "out": "card-send-gamepad.png",
+      "crop": [260, 380, 880, 1000],
+      "boxes": []
+    },
+    {
+      "source": "blueprint-position.png",
+      "out": "blueprint-position.png",
+      "crop": [180, 1090, 1080, 680],
+      "boxes": [
+        {"n": 1, "x": 759, "y": 396, "w": 264, "h": 115},
+        {"n": 2, "x": 657, "y": 531, "w": 316, "h": 73}
+      ]
+    },
+    {
+      "source": "blueprint-theme-dark.png",
+      "out": "blueprint-theme-dark.png",
+      "crop": [410, 885, 1030, 550],
+      "boxes": [
+        {"n": 1, "x": 52, "y": 58, "w": 514, "h": 366},
+        {"n": 2, "x": 104, "y": 430, "w": 443, "h": 64}
+      ]
+    },
+    {
+      "source": "gesture-picker.png",
+      "out": "gesture-picker.png",
+      "crop": [0, 710, 1440, 1220],
+      "boxes": [
+        {"n": 1, "x": 22, "y": 1037, "w": 292, "h": 137},
+        {"n": 2, "x": 336, "y": 244, "w": 1074, "h": 300}
+      ]
+    },
+    {
+      "source": "blueprint-range-lock.png",
+      "out": "blueprint-range-lock.png",
+      "crop": [266, 1415, 1090, 314],
+      "boxes": [
+        {"n": 1, "x": 337, "y": 37, "w": 224, "h": 236}
+      ]
+    },
+    {
+      "source": "live-log.png",
+      "out": "live-log.png",
+      "boxes": [
+        {"n": 1, "x": 255, "y": 25, "w": 330, "h": 50},
+        {"n": 2, "x": 122, "y": 235, "w": 675, "h": 112},
+        {"n": 3, "x": 52, "y": 355, "w": 80, "h": 108},
+        {"n": 4, "x": 28, "y": 868, "w": 785, "h": 172}
+      ]
+    },
+    {
+      "source": "screen-manager.png",
+      "out": "screen-manager.png",
+      "boxes": [
+        {"n": 1, "x": 42, "y": 245, "w": 995, "h": 188},
+        {"n": 2, "x": 42, "y": 825, "w": 995, "h": 482},
+        {"n": 3, "x": 692, "y": 1730, "w": 345, "h": 150}
+      ]
+    },
+    {
+      "source": "screen-menu-dark.png",
+      "out": "screen-menu-dark.png",
+      "crop": [0, 0, 1080, 1150],
+      "boxes": [
+        {"n": 1, "x": 963, "y": 95, "w": 100, "h": 102},
+        {"n": 2, "x": 547, "y": 258, "w": 493, "h": 395},
+        {"n": 3, "x": 547, "y": 679, "w": 493, "h": 247},
+        {"n": 4, "x": 547, "y": 955, "w": 493, "h": 115}
+      ]
+    },
+    {
+      "source": "screen-detail-menu.png",
+      "out": "screen-detail-menu.png",
+      "crop": [0, 0, 1080, 1150],
+      "boxes": [
+        {"n": 1, "x": 547, "y": 258, "w": 493, "h": 395},
+        {"n": 2, "x": 547, "y": 679, "w": 493, "h": 247},
+        {"n": 3, "x": 547, "y": 955, "w": 493, "h": 115}
+      ]
+    },
+    {
+      "source": "screen-menu-land.png",
+      "out": "screen-menu-land.png",
+      "boxes": [
+        {"n": 1, "x": 620, "y": 652, "w": 115, "h": 105},
+        {"n": 2, "x": 218, "y": 85, "w": 522, "h": 552},
+        {"n": 3, "x": 1675, "y": 92, "w": 108, "h": 108}
+      ]
+    },
+    {
+      "source": "screen-app-menu.png",
+      "out": "screen-app-menu.png",
+      "crop": [0, 540, 1080, 1005],
+      "boxes": [
+        {"n": 1, "x": 42, "y": 710, "w": 995, "h": 178},
+        {"n": 2, "x": 522, "y": 132, "w": 502, "h": 410},
+        {"n": 3, "x": 522, "y": 562, "w": 502, "h": 125}
+      ]
+    },
+    {
+      "source": "screen-editor-dark.png",
+      "out": "screen-editor-dark.png",
+      "crop": [0, 0, 1080, 428],
+      "boxes": [
+        {"n": 1, "x": 25, "y": 90, "w": 108, "h": 110},
+        {"n": 2, "x": 952, "y": 92, "w": 115, "h": 108}
+      ]
+    },
+    {
+      "source": "screen-settings-dark.png",
+      "out": "screen-settings-dark.png",
+      "crop": [0, 0, 1080, 1180],
+      "boxes": [
+        {"n": 1, "x": 25, "y": 92, "w": 105, "h": 108},
+        {"n": 2, "x": 22, "y": 352, "w": 1035, "h": 178},
+        {"n": 3, "x": 22, "y": 915, "w": 1035, "h": 220}
+      ]
+    },
+    {
+      "source": "screen-editor.png",
+      "out": "screen-editor.png",
+      "boxes": [
+        {"n": 1, "x": 42, "y": 245, "w": 995, "h": 150},
+        {"n": 2, "x": 42, "y": 500, "w": 995, "h": 438},
+        {"n": 3, "x": 42, "y": 1035, "w": 995, "h": 558}
+      ]
+    },
+    {
+      "source": "screen-land.png",
+      "out": "screen-land.png",
+      "boxes": [
+        {"n": 1, "x": 42, "y": 618, "w": 740, "h": 358},
+        {"n": 2, "x": 865, "y": 368, "w": 1012, "h": 488},
+        {"n": 3, "x": 865, "y": 895, "w": 1012, "h": 108}
+      ]
+    },
+    {
+      "source": "screen-app.png",
+      "out": "screen-app.png",
+      "boxes": [
+        {"n": 1, "x": 42, "y": 858, "w": 995, "h": 108},
+        {"n": 2, "x": 42, "y": 1250, "w": 995, "h": 178},
+        {"n": 3, "x": 42, "y": 1438, "w": 995, "h": 105}
+      ]
+    },
+    {
+      "source": "screen-move.png",
+      "out": "screen-move.png",
+      "boxes": [
+        {"n": 1, "x": 142, "y": 870, "w": 795, "h": 115},
+        {"n": 2, "x": 142, "y": 995, "w": 795, "h": 115}
+      ]
+    },
+    {
+      "source": "screen-tasks.png",
+      "out": "screen-tasks.png",
+      "boxes": [
+        {"n": 1, "x": 375, "y": 1008, "w": 330, "h": 108},
+        {"n": 2, "x": 42, "y": 1260, "w": 995, "h": 105},
+        {"n": 3, "x": 42, "y": 1385, "w": 995, "h": 105}
+      ]
+    },
+    {
+      "source": "screen-run.png",
+      "out": "screen-run.png",
+      "boxes": [
+        {"n": 1, "x": 148, "y": 685, "w": 782, "h": 125},
+        {"n": 2, "x": 148, "y": 1262, "w": 782, "h": 120},
+        {"n": 3, "x": 148, "y": 1388, "w": 782, "h": 120}
+      ]
+    },
+    {
+      "source": "dialog-permissions.png",
+      "out": "dialog-permissions.png",
+      "crop": [52, 438, 975, 1102],
+      "boxes": [
+        {"n": 1, "x": 86, "y": 204, "w": 805, "h": 208},
+        {"n": 2, "x": 90, "y": 437, "w": 792, "h": 402},
+        {"n": 3, "x": 673, "y": 902, "w": 208, "h": 112}
+      ]
+    },
+    {
+      "source": "settings-backup.png",
+      "out": "settings-backup.png",
+      "crop": [0, 748, 1080, 510],
+      "boxes": [
+        {"n": 1, "x": 718, "y": 127, "w": 218, "h": 110},
+        {"n": 2, "x": 155, "y": 292, "w": 862, "h": 115}
+      ]
+    },
+    {
+      "source": "screen-config-dark.png",
+      "out": "screen-config-dark.png",
+      "boxes": [
+        {"n": 1, "x": 705, "y": 448, "w": 332, "h": 108},
+        {"n": 2, "x": 42, "y": 585, "w": 995, "h": 1125},
+        {"n": 3, "x": 42, "y": 1722, "w": 995, "h": 102}
+      ]
+    },
+    {
+      "source": "screen-invalid-dark.png",
+      "out": "screen-invalid-dark.png",
+      "crop": [50, 455, 980, 1078],
+      "boxes": [
+        {"n": 1, "x": 87, "y": 218, "w": 805, "h": 252},
+        {"n": 2, "x": 470, "y": 867, "w": 405, "h": 110}
+      ]
+    },
+    {
+      "source": "dialog-script-edit-land.png",
+      "out": "dialog-script-edit-land.png",
+      "boxes": [
+        {"n": 1, "x": 22, "y": 82, "w": 1875, "h": 112},
+        {"n": 2, "x": 22, "y": 275, "w": 1875, "h": 302},
+        {"n": 3, "x": 22, "y": 610, "w": 532, "h": 110},
+        {"n": 4, "x": 22, "y": 735, "w": 950, "h": 58},
+        {"n": 5, "x": 22, "y": 808, "w": 1875, "h": 250}
+      ]
+    },
+    {
+      "source": "blueprint-group-panel.png",
+      "out": "blueprint-group-panel.png",
+      "crop": [150, 1330, 800, 528],
+      "boxes": [
+        {"n": 1, "x": 112, "y": 168, "w": 350, "h": 110},
+        {"n": 2, "x": 485, "y": 168, "w": 90, "h": 110},
+        {"n": 3, "x": 585, "y": 168, "w": 90, "h": 110}
+      ]
+    },
+    {
+      "source": "tasker-selection.png",
+      "out": "tasker-selection.png",
+      "crop": [0, 0, 1080, 758],
+      "boxes": [
+        {"n": 1, "x": 20, "y": 85, "w": 112, "h": 112},
+        {"n": 2, "x": 38, "y": 335, "w": 1005, "h": 360}
+      ]
+    },
+    {
+      "source": "area-picker-zones.png",
+      "out": "area-picker-zones.png",
+      "boxes": [
+        {"n": 1, "x": 235, "y": 342, "w": 320, "h": 98},
+        {"n": 2, "x": 365, "y": 442, "w": 352, "h": 90},
+        {"n": 3, "x": 362, "y": 1385, "w": 355, "h": 110}
+      ]
+    },
+    {
+      "source": "formula-functions.png",
+      "out": "formula-functions.png",
+      "crop": [0, 242, 1080, 1305],
+      "boxes": [
+        {"n": 1, "x": 22, "y": 148, "w": 1032, "h": 340},
+        {"n": 2, "x": 22, "y": 883, "w": 1035, "h": 178}
+      ]
+    },
+    {
+      "source": "pin-steering-dark.png",
+      "out": "pin-steering-dark.png",
+      "crop": [0, 509, 563, 379],
+      "boxes": [
+        {"n": 1, "x": 36, "y": 86, "w": 195, "h": 193}
+      ]
+    },
+    {
+      "source": "pin-select-dark.png",
+      "out": "pin-select-dark.png",
+      "boxes": [
+        {"n": 1, "x": 22, "y": 22, "w": 427, "h": 126}
+      ]
+    },
+    {
+      "source": "pin-branches.png",
+      "out": "pin-branches.png",
+      "crop": [32, 177, 960, 784],
+      "boxes": [
+        {"n": 1, "x": 73, "y": 231, "w": 812, "h": 295},
+        {"n": 2, "x": 692, "y": 578, "w": 153, "h": 115}
+      ]
+    },
+    {
+      "source": "pin-steering.png",
+      "out": "pin-steering.png",
+      "crop": [0, 1350, 563, 379],
+      "boxes": [
+        {"n": 1, "x": 36, "y": 83, "w": 195, "h": 195}
+      ]
+    },
+    {
+      "source": "model-delete-confirm.png",
+      "out": "model-delete-confirm.png",
+      "crop": [0, 824, 1080, 330],
+      "boxes": [
+        {"n": 1, "x": 962, "y": 69, "w": 99, "h": 99}
+      ]
+    },
+    {
+      "source": "choice-actions.png",
+      "out": "choice-actions.png",
+      "crop": [10, 582, 1060, 822],
+      "boxes": [
+        {"n": 1, "x": 118, "y": 260, "w": 825, "h": 298},
+        {"n": 2, "x": 722, "y": 600, "w": 182, "h": 112}
+      ]
+    },
+    {
+      "source": "choice-profile.png",
+      "out": "choice-profile.png",
+      "crop": [10, 365, 1060, 1258],
+      "boxes": [
+        {"n": 1, "x": 118, "y": 403, "w": 825, "h": 148},
+        {"n": 2, "x": 118, "y": 555, "w": 825, "h": 438}
+      ]
+    },
+    {
+      "source": "choice-cache.png",
+      "out": "choice-cache.png",
+      "crop": [10, 515, 1060, 955],
+      "boxes": [
+        {"n": 1, "x": 118, "y": 250, "w": 825, "h": 298},
+        {"n": 2, "x": 502, "y": 740, "w": 412, "h": 118}
+      ]
+    },
+    {
+      "source": "choice-shortcut.png",
+      "out": "choice-shortcut.png",
+      "crop": [10, 565, 1060, 852],
+      "boxes": [
+        {"n": 1, "x": 118, "y": 227, "w": 825, "h": 355},
+        {"n": 2, "x": 728, "y": 637, "w": 180, "h": 115}
+      ]
+    },
+    {
+      "source": "choice-references.png",
+      "out": "choice-references.png",
+      "crop": [10, 612, 1060, 758],
+      "boxes": [
+        {"n": 1, "x": 115, "y": 336, "w": 285, "h": 105},
+        {"n": 2, "x": 410, "y": 336, "w": 288, "h": 105}
+      ]
+    },
+    {
+      "source": "choice-references-land.png",
+      "out": "choice-references-land.png",
+      "crop": [240, 185, 1440, 768],
+      "boxes": [
+        {"n": 1, "x": 155, "y": 343, "w": 285, "h": 105},
+        {"n": 2, "x": 450, "y": 343, "w": 290, "h": 105}
+      ]
+    },
+    {
+      "source": "choice-profile-land.png",
+      "out": "choice-profile-land.png",
+      "crop": [240, 42, 1440, 1035],
+      "boxes": [
+        {"n": 1, "x": 155, "y": 246, "w": 1135, "h": 145},
+        {"n": 2, "x": 155, "y": 396, "w": 1168, "h": 418}
+      ]
+    },
+    {
+      "source": "blueprint-filters.png",
+      "out": "blueprint-filters.png",
+      "crop": [0, 52, 1080, 288],
+      "boxes": [
+        {"n": 1, "x": 132, "y": 26, "w": 518, "h": 105},
+        {"n": 2, "x": 282, "y": 146, "w": 190, "h": 100},
+        {"n": 3, "x": 490, "y": 156, "w": 100, "h": 78},
+        {"n": 4, "x": 605, "y": 146, "w": 190, "h": 100}
+      ]
+    },
+    {
+      "source": "blueprint-counts-land.png",
+      "out": "blueprint-counts-land.png",
+      "crop": [645, 855, 628, 215],
+      "boxes": [
+        {"n": 1, "x": 367, "y": 57, "w": 98, "h": 108},
+        {"n": 2, "x": 475, "y": 57, "w": 98, "h": 108}
+      ]
+    },
+    {
+      "source": "manual-hide-options.png",
+      "out": "manual-hide-options.png",
+      "crop": [172, 608, 738, 712],
+      "boxes": [
+        {"n": 1, "x": 543, "y": 80, "w": 100, "h": 95},
+        {"n": 2, "x": 98, "y": 184, "w": 540, "h": 442}
+      ]
+    },
+    {
+      "source": "manual-hide-options-land.png",
+      "out": "manual-hide-options-land.png",
+      "crop": [590, 190, 738, 710],
+      "boxes": [
+        {"n": 1, "x": 545, "y": 78, "w": 100, "h": 95},
+        {"n": 2, "x": 100, "y": 182, "w": 540, "h": 442}
+      ]
+    },
+    {
+      "source": "node-controls.png",
+      "out": "node-controls.png",
+      "crop": [158, 1488, 772, 322],
+      "boxes": [
+        {"n": 1, "x": 220, "y": 62, "w": 322, "h": 108},
+        {"n": 2, "x": 132, "y": 167, "w": 500, "h": 98}
+      ]
+    },
+    {
+      "source": "touch-corners-land.png",
+      "out": "touch-corners-land.png",
+      "crop": [0, 0, 498, 425],
+      "boxes": [
+        {"n": 1, "x": 25, "y": 38, "w": 202, "h": 228},
+        {"n": 2, "x": 25, "y": 282, "w": 195, "h": 102}
+      ]
+    },
+    {
+      "source": "floating-log-search-land.png",
+      "out": "floating-log-search-land.png",
+      "crop": [482, 75, 955, 970],
+      "boxes": [
+        {"n": 1, "x": 73, "y": 740, "w": 638, "h": 100},
+        {"n": 2, "x": 716, "y": 740, "w": 165, "h": 100},
+        {"n": 3, "x": 70, "y": 843, "w": 335, "h": 82},
+        {"n": 4, "x": 803, "y": 843, "w": 88, "h": 82}
+      ]
+    },
+    {
+      "source": "controls-tools-land.png",
+      "out": "controls-tools-land.png",
+      "crop": [0, 80, 1920, 730],
+      "boxes": [
+        {"n": 1, "x": 42, "y": 170, "w": 280, "h": 128},
+        {"n": 2, "x": 332, "y": 175, "w": 115, "h": 118}
+      ]
+    },
+    {
+      "source": "controls-blueprint.png",
+      "out": "controls-blueprint.png",
+      "crop": [208, 195, 782, 450],
+      "boxes": [
+        {"n": 1, "x": 90, "y": 100, "w": 75, "h": 78},
+        {"n": 2, "x": 487, "y": 100, "w": 222, "h": 78}
+      ]
+    },
+    {
+      "source": "controls-confirm-land.png",
+      "out": "controls-confirm-land.png",
+      "crop": [98, 182, 920, 812],
+      "boxes": [
+        {"n": 1, "x": 740, "y": 110, "w": 82, "h": 82},
+        {"n": 2, "x": 94, "y": 560, "w": 68, "h": 62}
+      ]
+    }
+  ]
+}

@@ -43,7 +43,7 @@ public class SwitchAction extends Action implements DynamicPinsAction {
     public void execute(TaskRunnable runnable, Pin pin) {
         PinObject flag = getPinValue(runnable, flagPin);
         Pin nextPin = defaultPin;
-        for (Pin dynamicPin : getDynamicPins()) {
+        for (Pin dynamicPin : runnable.inputPins(this)) {
             if (Objects.equals(dynamicPin.getValue(PinStringExecute.class).getValue(), flag.toString())) {
                 nextPin = dynamicPin;
                 break;

@@ -45,7 +45,7 @@ public class SequenceExecuteAction extends Action implements DynamicPinsAction {
     @Override
     public void execute(TaskRunnable runnable, Pin pin) {
         Action startAction = runnable.getAction();
-        for (Pin dynamicPin : getDynamicPins()) {
+        for (Pin dynamicPin : runnable.inputPins(this)) {
             if (runnable.isCurrentInterrupt()) return;
             if (!startAction.equals(runnable.getAction())) return;
             executeNext(runnable, dynamicPin);

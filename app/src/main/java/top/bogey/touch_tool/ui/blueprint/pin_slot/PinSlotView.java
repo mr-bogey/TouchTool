@@ -1,7 +1,6 @@
 package top.bogey.touch_tool.ui.blueprint.pin_slot;
 
 import android.content.Context;
-import android.graphics.Color;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 
@@ -29,22 +28,22 @@ public abstract class PinSlotView extends FrameLayout {
     public abstract void setLinked(boolean linked);
 
     public @ColorInt int getPinColor() {
-        return getPinColor(pin);
+        return getPinColor(pin, getContext());
     }
 
-    protected static @ColorInt int getPinColor(Pin pin) {
+    protected static @ColorInt int getPinColor(Pin pin, android.content.Context context) {
         if (pin.linkAble()) {
             PinBase pinBase = pin.getValue();
             if (pinBase instanceof PinList pinList) {
-                return getPinColor(new Pin(pinList.getValueType()));
+                return getPinColor(new Pin(pinList.getValueType()), context);
             }
             if (pinBase instanceof PinMap pinMap) {
-                int keyColor = getPinColor(new Pin(pinMap.getKeyType()));
-                int valueColor = getPinColor(new Pin(pinMap.getValueType()));
+                int keyColor = getPinColor(new Pin(pinMap.getKeyType()), context);
+                int valueColor = getPinColor(new Pin(pinMap.getValueType()), context);
                 return DisplayUtil.blendColor(keyColor, valueColor, 0.7f);
             }
-            return PinInfo.getPinInfo(pinBase.getType(), pinBase.getSubType()).getColor();
+            return PinInfo.getPinInfo(pinBase.getType(), pinBase.getSubType()).getColor(context);
         }
-        return Color.GRAY;
+        return DisplayUtil.getAttrColor(context, com.google.android.material.R.attr.colorOnSurfaceVariant);
     }
 }

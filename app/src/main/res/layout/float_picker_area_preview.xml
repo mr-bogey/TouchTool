@@ -26,6 +26,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/switchButton"
+                android:contentDescription="@string/control_preview"
                 style="?attr/iconButtonFilled"
                 app:icon="@drawable/icon_swap_horiz" />
 
@@ -137,7 +138,7 @@
                 android:visibility="gone">
 
                 <com.google.android.material.button.MaterialButtonGroup
-                    style="@style/Widget.Material3.MaterialButtonGroup.Connected"
+                    style="@style/Widget.Material3Expressive.MaterialButtonGroup.Connected"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:spacing="0dp">
@@ -150,6 +151,7 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/testButton"
+                        android:contentDescription="@string/control_test_text"
                         style="?attr/iconButtonFilled"
                         app:icon="@drawable/icon_text_fields" />
 
@@ -188,16 +190,19 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/backButton"
+                android:contentDescription="@string/control_back"
                 style="?attr/iconButtonFilled"
                 app:icon="@drawable/icon_arrow_back" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/saveButton"
+                android:contentDescription="@string/save"
                 style="?attr/iconButtonFilled"
                 app:icon="@drawable/icon_save" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/pickerButton"
+                android:contentDescription="@string/control_area_pick"
                 style="?attr/iconButtonFilled"
                 app:icon="@drawable/icon_area" />
 

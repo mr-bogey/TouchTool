@@ -27,6 +27,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/closeButton"
+                android:contentDescription="@string/close"
                 style="?attr/iconButton"
                 android:layout_gravity="end|center"
                 app:icon="@drawable/icon_close" />

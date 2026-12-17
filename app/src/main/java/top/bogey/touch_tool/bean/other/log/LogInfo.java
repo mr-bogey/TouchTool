@@ -17,17 +17,26 @@ import java.util.UUID;
 import top.bogey.touch_tool.utils.AppUtil;
 import top.bogey.touch_tool.utils.GsonUtil;
 import top.bogey.touch_tool.utils.tree.ILazyTreeNodeData;
-import top.bogey.touch_tool.utils.tree.ITreeNodeData;
 
 public class LogInfo implements ILazyTreeNodeData {
     private String uid;
     private final long time;
     private final Log log;
+    // 子节点按插入顺序记录，运行期间由所属 LogSave 串行读写。
     private final List<String> children = new ArrayList<>();
-    private final transient List<LogInfo> childrenLog = new ArrayList<>();
+    private transient LogInfo parent;
+
+    private transient boolean fast;
+    private transient String entered;
 
     public LogInfo(Log log) {
-        uid = UUID.randomUUID().toString();
+        this(log, false);
+    }
+
+    // 根记录在 LogSave 内取得顺序编号，只有子节点需要随机标识。
+    public LogInfo(Log log, boolean fast) {
+        this.fast = fast;
+        if (!fast) uid = UUID.randomUUID().toString();
         time = System.currentTimeMillis();
         this.log = log;
     }
@@ -45,7 +54,23 @@ public class LogInfo implements ILazyTreeNodeData {
         }
     }
 
+    public boolean isFast() { return fast; }
+
+    public boolean hasChildren() { return !children.isEmpty(); }
+
+    // 只在动作运行期间记住小型起始快照，用于跳过完全相同的终态写入。
+    public void remember(String payload) {
+        entered = payload != null && payload.length() <= 2048 ? payload : null;
+    }
+
+    public boolean unchanged(String payload) {
+        boolean same = !hasChildren() && payload.equals(entered);
+        entered = null;
+        return same;
+    }
+
     public String getUid() {
+        if (uid == null) uid = UUID.randomUUID().toString();
         return uid;
     }
 
@@ -69,28 +94,29 @@ public class LogInfo implements ILazyTreeNodeData {
         return log;
     }
 
+    // 只保留子节点编号，避免长循环把每次的针脚值和图片都留在内存。
+    public void attachTo(LogInfo parent) {
+        this.parent = parent;
+        parent.children.add(uid);
+    }
+
+    public LogInfo getParent() {
+        return parent;
+    }
+
+    // 运行中的节点按增量读取，结束时随整条日志持久化。
+    public List<String> childrenFrom(int offset) {
+        return new ArrayList<>(children.subList(Math.min(offset, children.size()), children.size()));
+    }
+
     public void setChildren(List<String> children) {
         this.children.clear();
         this.children.addAll(children);
     }
 
-    public void addChild(String child) {
-        children.add(child);
-    }
-
     @Override
     public List<Object> getChildrenFlags() {
         return new ArrayList<>(children);
-    }
-
-    public void addChild(LogInfo child) {
-        childrenLog.add(child);
-        addChild(child.getUid());
-    }
-
-    @Override
-    public List<ITreeNodeData> getChildrenData() {
-        return new ArrayList<>(childrenLog);
     }
 
     public static class LogInfoDeserialize implements JsonDeserializer<LogInfo> {

@@ -46,8 +46,7 @@
                         android:layout_height="wrap_content"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:textAppearance="?attr/textAppearanceTitleMedium"
-                        android:textStyle="bold" />
+                        android:textAppearance="@style/TextAppearance.Material3.TitleMedium.Emphasized" />
 
                     <com.google.android.material.textview.MaterialTextView
                         android:id="@+id/state"
@@ -56,7 +55,7 @@
                         android:layout_marginStart="?attr/defaultPadding"
                         android:ellipsize="end"
                         android:maxLines="1"
-                        android:textAppearance="?attr/textAppearanceLabelMedium" />
+                        android:textAppearance="@style/TextAppearance.Material3.LabelLarge.Emphasized" />
 
                 </LinearLayout>
 

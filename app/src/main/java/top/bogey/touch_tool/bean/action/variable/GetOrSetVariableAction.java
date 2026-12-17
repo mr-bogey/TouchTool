@@ -19,6 +19,7 @@ import top.bogey.touch_tool.bean.save.task.TaskSaver;
 import top.bogey.touch_tool.bean.save.variable.VariableSaver;
 import top.bogey.touch_tool.bean.task.Task;
 import top.bogey.touch_tool.bean.task.Variable;
+import top.bogey.touch_tool.bean.task.VariableChangeBus;
 import top.bogey.touch_tool.service.TaskRunnable;
 import top.bogey.touch_tool.ui.blueprint.selecter.select_action.SelectActionDialog;
 import top.bogey.touch_tool.utils.GsonUtil;
@@ -70,6 +71,8 @@ public class GetOrSetVariableAction extends ExecuteOrCalculateAction implements 
         if (var != null && inVarPin != null) {
             PinObject value = getPinValue(runnable, inVarPin);
             var.setSaveValue(value);
+            // 运行期赋值通知变量变化事件中心；持久化路径（下面的 savePin 分支）不算变化
+            VariableChangeBus.notify(varId, value == null ? "" : value.toString());
 
             // 保存变量，需要找到原始任务来保存
             if (savePin.getValue(PinBoolean.class).getValue()) {

@@ -6,12 +6,18 @@ import android.content.Context;
 
 import java.util.List;
 
+import top.bogey.touch_tool.bean.save.setting.SettingDef;
 import top.bogey.touch_tool.bean.save.setting.SettingSave;
 
 public class AppHideActivityBackground extends SettingSave<Boolean> {
 
     public AppHideActivityBackground(String key, Boolean defaultValue) {
         super(key, defaultValue);
+    }
+
+    // 用声明表里的定义构造：键与默认值都取自 SettingDef
+    public AppHideActivityBackground(SettingDef<Boolean> def) {
+        this(def.getKey(), def.getDefaultValue());
     }
 
     public void set(Activity activity, Boolean value) {

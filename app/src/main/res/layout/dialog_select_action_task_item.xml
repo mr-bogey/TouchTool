@@ -41,6 +41,9 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/settingButton"
+                android:layout_width="?attr/minTouchTargetSize"
+                android:layout_height="?attr/minTouchTargetSize"
+                android:contentDescription="@string/control_open_task"
                 style="?attr/iconButton"
                 app:icon="@drawable/icon_settings" />
 
@@ -52,7 +55,7 @@
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="?attr/defaultPadding"
             android:layout_marginVertical="?attr/defaultOffset"
-            android:alpha="0.75"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
             android:visibility="gone" />
 
@@ -67,11 +70,17 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/editButton"
+                    android:layout_width="?attr/minTouchTargetSize"
+                    android:layout_height="?attr/minTouchTargetSize"
+                    android:contentDescription="@string/control_edit_task"
                     style="?attr/iconButton"
                     app:icon="@drawable/icon_edit" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/copyButton"
+                    android:layout_width="?attr/minTouchTargetSize"
+                    android:layout_height="?attr/minTouchTargetSize"
+                    android:contentDescription="@string/control_copy_task"
                     style="?attr/iconButton"
                     app:icon="@drawable/icon_content_copy" />
 
@@ -84,11 +93,14 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/deleteButton"
+                android:layout_width="?attr/minTouchTargetSize"
+                android:layout_height="?attr/minTouchTargetSize"
+                android:contentDescription="@string/control_delete_task"
                 style="?attr/iconButton"
-                android:backgroundTint="@color/fill_button_background_error_check"
+                app:backgroundTint="@color/fill_button_background_error_check"
                 android:checkable="true"
                 app:icon="@drawable/icon_delete"
-                app:iconTint="@color/button_container_check" />
+                app:iconTint="@color/blueprint_bar_delete_icon" />
 
         </LinearLayout>
 

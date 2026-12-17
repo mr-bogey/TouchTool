@@ -40,10 +40,7 @@
                 android:lines="1"
                 android:textAppearance="@style/TextAppearance.Material3.BodyLarge" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/editButton"
-                style="?attr/iconButton"
-                app:icon="@drawable/icon_edit" />
+            <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/editButton" android:contentDescription="@string/control_edit_card" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_edit" />
 
         </LinearLayout>
 
@@ -63,14 +60,11 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/expandButton"
-                style="?attr/iconButton"
-                app:icon="@drawable/icon_symptoms" />
+            <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/expandButton" android:contentDescription="@string/control_expand_card" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_symptoms" />
 
             <com.google.android.material.button.MaterialButtonGroup
                 android:id="@+id/varBox"
-                style="@style/Widget.Material3.MaterialButtonGroup.Connected"
+                style="@style/Widget.Material3Expressive.MaterialButtonGroup.Connected"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:spacing="-4dp">
@@ -101,33 +95,15 @@
                 android:layout_weight="1" />
 
 
-            <com.google.android.material.button.MaterialButtonGroup
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:spacing="0dp">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/lockButton"
-                    style="?attr/iconButton"
-                    android:backgroundTint="@color/fill_button_background_check"
-                    android:checkable="true"
-                    app:icon="@drawable/icon_lock_open"
-                    app:iconTint="@color/button_container_check" />
+                <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/lockButton" android:contentDescription="@string/control_lock_card" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_lock_open" app:tint="@color/blueprint_button_container_check" app:bpCheckFill="@color/blueprint_fill_button_background_check" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/copyButton"
-                    style="?attr/iconButton"
-                    app:icon="@drawable/icon_content_copy" />
+                <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/copyButton" android:contentDescription="@string/control_copy_card" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_content_copy" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/removeButton"
-                    style="?attr/iconButton"
-                    android:backgroundTint="@color/fill_button_background_error_check"
-                    android:checkable="true"
-                    app:icon="@drawable/icon_delete"
-                    app:iconTint="@color/button_container_check" />
+                <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/removeButton" android:contentDescription="@string/control_remove_card" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_delete" app:tint="@color/blueprint_button_container_error_check" app:bpCheckFill="@color/blueprint_fill_button_background_error_check" />
 
-            </com.google.android.material.button.MaterialButtonGroup>
+            </LinearLayout>
 
 
         </LinearLayout>
@@ -182,6 +158,12 @@
             android:textAppearance="@style/TextAppearance.Material3.BodySmall"
             android:visibility="gone" />
 
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/position"
+            style="@style/Theme.TouchTool.BlueprintPosition"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content" />
+
         <LinearLayout
             android:id="@+id/bottomBox"
             android:layout_width="match_parent"
@@ -192,16 +174,5 @@
             android:paddingHorizontal="?attr/defaultPadding" />
 
     </LinearLayout>
-
-    <com.google.android.material.textview.MaterialTextView
-        android:id="@+id/position"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom|end"
-        android:layout_margin="?attr/defaultPadding"
-        android:alpha="0.1"
-        android:singleLine="true"
-        android:textAppearance="@style/TextAppearance.Material3.BodyLarge"
-        android:textColor="?attr/colorSecondary" />
 
 </FrameLayout>

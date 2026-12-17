@@ -14,12 +14,13 @@ import top.bogey.touch_tool.bean.pin.special_pin.NotLinkAblePin;
 import top.bogey.touch_tool.bean.save.task.TaskSaver;
 import top.bogey.touch_tool.bean.task.Task;
 import top.bogey.touch_tool.service.TaskInfoSummary;
+import top.bogey.touch_tool.runtime.adapter.BusinessAction;
 import top.bogey.touch_tool.service.TaskRunnable;
 import top.bogey.touch_tool.ui.play.PlayFloatView;
 import top.bogey.touch_tool.ui.play.SinglePlayView;
 import top.bogey.touch_tool.utils.float_window_manager.FloatWindow;
 
-public class SwitchTaskAction extends ExecuteAction {
+public class SwitchTaskAction extends ExecuteAction implements BusinessAction {
     private final transient Pin taskPin = new NotLinkAblePin(new PinTaskString(PinSubType.ALL_TASK_ID), R.string.switch_task_action_task_id);
     private final transient Pin switchPin = new Pin(new PinBoolean(true), R.string.switch_task_action_switch);
 
@@ -35,6 +36,12 @@ public class SwitchTaskAction extends ExecuteAction {
 
     @Override
     public void execute(TaskRunnable runnable, Pin pin) {
+        executeNext(runnable, perform(runnable));
+    }
+
+    // 业务只返回出口，避免原生调度时再次递归执行后继卡片。
+    @Override
+    public Pin perform(TaskRunnable runnable) {
         // 必须是存档里的任务，开始动作的真实数据在那里
         Task task = getTask();
         PinBoolean value = getPinValue(runnable, switchPin);
@@ -45,7 +52,7 @@ public class SwitchTaskAction extends ExecuteAction {
             // 手动执行悬浮窗只显示已启用的开始动作，开关任务后必须刷新，否则关闭的任务还留在悬浮窗上
             refreshManualPlayView();
         }
-        executeNext(runnable, outPin);
+        return outPin;
     }
 
     @Override

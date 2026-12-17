@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- debug 专用：卡片说明文档的渲染器，不进 release 包 -->
+    <application>
+        <activity
+            android:name=".debug.CardGalleryActivity"
+            android:exported="true"
+            android:theme="@style/Theme.TouchTool.DayNight" />
+
+        <activity
+            android:name=".debug.ToastDebugActivity"
+            android:exported="true"
+            android:theme="@style/Theme.TouchTool.DayNight" />
+
+        <activity
+            android:name=".debug.GamepadProbeActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.TouchTool.DayNight" />
+
+
+        <service
+            android:name=".debug.CardRenderService"
+            android:enabled="true"
+            android:exported="true"
+            android:foregroundServiceType="specialUse" />
+    </application>
+</manifest>

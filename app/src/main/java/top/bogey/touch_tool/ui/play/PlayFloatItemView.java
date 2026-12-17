@@ -3,6 +3,8 @@ package top.bogey.touch_tool.ui.play;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -23,9 +25,12 @@ import top.bogey.touch_tool.databinding.FloatPlayItemBinding;
 import top.bogey.touch_tool.service.ITaskListener;
 import top.bogey.touch_tool.service.MainAccessibilityService;
 import top.bogey.touch_tool.service.TaskRunnable;
+import top.bogey.touch_tool.service.display.DisplayFailureReason;
 import top.bogey.touch_tool.ui.InstantActivity;
 import top.bogey.touch_tool.ui.MainActivity;
+import top.bogey.touch_tool.ui.custom.float_view.DisplayPreviewFloatView;
 import top.bogey.touch_tool.utils.DisplayUtil;
+import top.bogey.touch_tool.utils.app.MainScreenWatch;
 
 @SuppressLint("ViewConstructor")
 public class PlayFloatItemView extends FrameLayout implements ITaskListener {
@@ -43,6 +48,17 @@ public class PlayFloatItemView extends FrameLayout implements ITaskListener {
     protected int playState = PLAY_STATE_STOPPED;
     protected TaskRunnable runnable;
     protected boolean remove = false;
+    // 运行态角标（F2/D1/D3）：每秒刷新所在屏、主屏占用、失败原因
+    private final Handler badgeHandler = new Handler(Looper.getMainLooper());
+    private final Runnable badgeTick = new Runnable() {
+        @Override
+        public void run() {
+            updateDisplayBadge();
+            if (runnable != null && playState != PLAY_STATE_STOPPED) {
+                badgeHandler.postDelayed(this, runnable.isMainTakeoverPaused() ? 200 : 1000);
+            }
+        }
+    };
 
     public PlayFloatItemView(@NonNull Context context, Task task, StartAction action) {
         super(context);
@@ -134,6 +150,65 @@ public class PlayFloatItemView extends FrameLayout implements ITaskListener {
         binding.circleProgress.setVisibility(width == height ? View.VISIBLE : View.GONE);
         binding.lineProgress.setVisibility(width == height ? View.GONE : View.VISIBLE);
         binding.icon.setImageResource(R.drawable.icon_pause);
+        startBadgeTicker();
+    }
+
+    private void startBadgeTicker() {
+        badgeHandler.removeCallbacks(badgeTick);
+        badgeHandler.post(badgeTick);
+    }
+
+    // 角标内容：主屏占用（可点继续）> 失败原因 > 所在虚拟屏；点击虚拟屏角标打开预览
+    private void updateDisplayBadge() {
+        if (binding == null) return;
+        TaskRunnable current = runnable;
+        if (current == null || playState == PLAY_STATE_STOPPED) {
+            binding.displayBadge.setVisibility(View.GONE);
+            return;
+        }
+        String text = null;
+        if (current.isMainTakeoverPaused()) {
+            text = switch (current.getTakeoverState()) {
+                case AWAY -> getContext().getString(R.string.display_away_pending_badge, current.getTakeoverSeconds());
+                case FREEFORM -> getContext().getString(R.string.display_small_window_pending_badge, current.getTakeoverSeconds());
+                case MOVING -> getContext().getString(R.string.display_small_window_moving_badge);
+                case FRAME -> getContext().getString(R.string.display_takeover_frame);
+                case FAILED -> getContext().getString(R.string.display_takeover_failed);
+                case BLOCKED -> getContext().getString(R.string.display_takeover_blocked);
+                default -> getContext().getString(R.string.display_main_takeover_badge)
+                        + "·" + getContext().getString(R.string.display_continue);
+            };
+        } else if (current.getTakeoverState() == TaskRunnable.TakeoverState.RESUMED) {
+            text = getContext().getString(R.string.display_takeover_resumed);
+        } else {
+            DisplayFailureReason failure = current.getDisplayFailure();
+            int displayId = current.getDisplayId();
+            if (failure != null && failure != DisplayFailureReason.NONE) {
+                text = failure.label();
+            } else if (displayId != android.view.Display.DEFAULT_DISPLAY) {
+                text = getContext().getString(R.string.display_badge_virtual, displayId);
+            }
+        }
+        if (text == null) {
+            binding.displayBadge.setVisibility(View.GONE);
+            return;
+        }
+        binding.displayBadge.setText(text);
+        binding.displayBadge.setVisibility(View.VISIBLE);
+        binding.displayBadge.setOnClickListener(v -> {
+            TaskRunnable target = runnable;
+            if (target == null) return;
+            if (target.isMainTakeoverPaused()) {
+                if (MainScreenWatch.resume(target)) updateDisplayBadge();
+            } else if (target.getDisplayId() != android.view.Display.DEFAULT_DISPLAY) {
+                DisplayPreviewFloatView.show(target);
+            }
+        });
+    }
+
+    private void stopBadgeTicker() {
+        badgeHandler.removeCallbacksAndMessages(null);
+        if (binding != null) binding.displayBadge.setVisibility(View.GONE);
     }
 
     private boolean resume() {
@@ -148,6 +223,7 @@ public class PlayFloatItemView extends FrameLayout implements ITaskListener {
         runnable.stop();
         runnable = null;
         playState = PLAY_STATE_STOPPED;
+        stopBadgeTicker();
 
         binding.circleProgress.setIndeterminate(false);
         binding.lineProgress.setIndeterminate(false);

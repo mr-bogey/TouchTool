@@ -1,26 +1,62 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="StringPinColor">#FF44FF</color>
-    <color name="IntegerPinColor">#00FF44</color>
-    <color name="FloatPinColor">#00FF88</color>
-    <color name="LongPinColor">#00FFBB</color>
-    <color name="BooleanPinColor">#BB0000</color>
-    <color name="ValueAreaPinColor">#00BBBB</color>
-    <color name="PointPinColor">#00BB88</color>
-    <color name="AreaPinColor">#008844</color>
-    <color name="SelectPinColor">#0088BB</color>
-    <color name="TouchPinColor">#008888</color>
-    <color name="NodePinColor">#888844</color>
-    <color name="ImagePinColor">#FF4400</color>
-    <color name="ColorPinColor">#FF8800</color>
-    <color name="AppPinColor">#444444</color>
-    <color name="TaskPinColor">#0088FF</color>
+    <!-- 针脚颜色同时用于槽位和连线，按昼夜分别配色并保留类型色相。 -->
+    <color name="StringPinColor">#A32AA1</color>
+    <color name="IntegerPinColor">#337326</color>
+    <color name="FloatPinColor">#147344</color>
+    <color name="LongPinColor">#00755E</color>
+    <color name="BooleanPinColor">#AD262E</color>
+    <color name="ValueAreaPinColor">#006A82</color>
+    <color name="PointPinColor">#19796C</color>
+    <color name="AreaPinColor">#316040</color>
+    <color name="SelectPinColor">#225F9D</color>
+    <color name="TouchPinColor">#246C69</color>
+    <color name="NodePinColor">#6E6A28</color>
+    <color name="ImagePinColor">#A13E21</color>
+    <color name="ColorPinColor">#8F520F</color>
+    <color name="AppPinColor">#54565D</color>
 
-    <color name="SelectedPinMul">#ffffff</color>
-    <color name="SelectedPinAdd">#222222</color>
+    <color name="SelectedPinMul">#DADADA</color>
+    <color name="SelectedPinAdd">#000000</color>
 
     <color name="launcherBackgroundColor">#FFFAFAFA</color>
     <color name="HalfAlpha">#66000000</color>
-    <color name="HalfAlphaRed">#66110000</color>
-    <color name="HalfAlphaGreen">#66001100</color>
+
+    <!-- 默认黑色主色调（浅色模式），夜间模式在 values-night/colors.xml 覆盖 -->
+    <color name="theme_primary">#000000</color>
+    <color name="theme_on_primary">#FFFFFF</color>
+    <color name="theme_primary_container">#E2E2E2</color>
+    <color name="theme_on_primary_container">#1A1A1A</color>
+    <color name="theme_secondary">#4D4D4D</color>
+    <color name="theme_on_secondary">#FFFFFF</color>
+    <color name="theme_secondary_container">#D9D9D9</color>
+    <color name="theme_on_secondary_container">#1C1C1C</color>
+    <color name="theme_tertiary">#666666</color>
+    <color name="theme_on_tertiary">#FFFFFF</color>
+    <color name="theme_tertiary_container">#ECECEC</color>
+    <color name="theme_on_tertiary_container">#1F1F1F</color>
+
+    <!-- 固定黑色主色调的中性表面层级：浅色/夜间各一套，动态取色开启时由主题覆盖 -->
+    <color name="theme_surface">#FAFAFA</color>
+    <color name="theme_surface_dim">#DEDEDE</color>
+    <color name="theme_surface_bright">#FFFFFF</color>
+    <color name="theme_surface_container_lowest">#FFFFFF</color>
+    <color name="theme_surface_container_low">#F7F7F7</color>
+    <color name="theme_surface_container">#F2F2F2</color>
+    <color name="theme_surface_container_high">#ECECEC</color>
+    <color name="theme_surface_container_highest">#E6E6E6</color>
+    <color name="theme_surface_variant">#E6E6E6</color>
+    <color name="theme_on_surface">#1A1A1A</color>
+    <color name="theme_on_surface_variant">#5A5A5A</color>
+    <color name="theme_outline">#797979</color>
+    <color name="theme_outline_variant">#CFCFCF</color>
+    <color name="theme_inverse_surface">#303030</color>
+    <color name="theme_inverse_on_surface">#F5F5F5</color>
+    <color name="theme_inverse_primary">#CFCFCF</color>
+    <color name="theme_scrim">#000000</color>
+
+    <!-- 桌面小组件：RemoteViews 在启动器进程里 inflate，不能用主题属性，只能引用具体颜色 -->
+    <color name="widget_task_background">#E61C1B1F</color>
+    <color name="widget_task_text">#FFFFFFFF</color>
+    <color name="widget_task_stroke">#33FFFFFF</color>
 </resources>

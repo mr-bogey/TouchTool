@@ -205,6 +205,7 @@ public class AreaPicker extends FullScreenPicker<Rect> {
         area.right = Math.min(getWidth(), area.right);
         area.bottom = Math.min(getHeight(), area.bottom);
 
+        binding.fullButton.setContentDescription(getContext().getString(area.isEmpty() ? R.string.select_all : R.string.clear));
         if (area.isEmpty()) {
             binding.fullButton.setIconResource(R.drawable.icon_zoom_out_map);
             binding.markBox.setVisibility(GONE);

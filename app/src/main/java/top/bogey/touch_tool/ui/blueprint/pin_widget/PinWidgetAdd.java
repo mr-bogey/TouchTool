@@ -6,6 +6,7 @@ import android.view.LayoutInflater;
 
 import androidx.annotation.NonNull;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -29,13 +30,15 @@ public class PinWidgetAdd extends PinWidget<PinAdd> {
     protected void initBase() {
         binding.addPinButton.setOnClickListener(v -> {
             List<Pin> pins = pinBase.getPins();
+            List<Pin> added = new ArrayList<>(pins.size());
             for (Pin pin : pins) {
                 Pin copy = pin.newCopy();
                 copy.setUid(UUID.randomUUID().toString());
                 copy.setTitleId(pin.getTitleId());
                 copy.setDynamic(true);
-                card.addPin(pinView.getPin(), copy);
+                added.add(copy);
             }
+            card.addPins(pinView.getPin(), added);
         });
     }
 

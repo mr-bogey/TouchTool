@@ -15,11 +15,11 @@
         android:id="@+id/exclude"
         android:layout_width="?attr/smallIconButtonSize"
         android:layout_height="?attr/smallIconButtonSize"
-        android:background="#40000000"
+        android:background="?attr/colorErrorContainer"
         android:visibility="gone"
         app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Full"
         app:srcCompat="@drawable/icon_close"
-        app:tint="?attr/colorError" />
+        app:tint="?attr/colorOnErrorContainer" />
 
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/numberBox"

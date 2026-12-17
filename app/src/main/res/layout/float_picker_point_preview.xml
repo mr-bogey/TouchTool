@@ -25,6 +25,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/playButton"
+                android:contentDescription="@string/control_point_test"
                 style="?attr/iconButtonFilled"
                 app:icon="@drawable/icon_play_arrow" />
 
@@ -88,16 +89,19 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/backButton"
+                android:contentDescription="@string/control_back"
                 style="?attr/iconButtonFilled"
                 app:icon="@drawable/icon_arrow_back" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/saveButton"
+                android:contentDescription="@string/save"
                 style="?attr/iconButtonFilled"
                 app:icon="@drawable/icon_save" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/pickerButton"
+                android:contentDescription="@string/control_point_pick"
                 style="?attr/iconButtonFilled"
                 app:icon="@drawable/icon_my_location" />
 

@@ -1,12 +1,14 @@
 package top.bogey.touch_tool.bean.action.point;
 
 import android.graphics.Point;
+import android.graphics.Rect;
 
 import com.google.gson.JsonObject;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import top.bogey.touch_tool.MainApplication;
 import top.bogey.touch_tool.R;
 import top.bogey.touch_tool.bean.action.ActionType;
 import top.bogey.touch_tool.bean.action.parent.CalculateAction;
@@ -17,6 +19,7 @@ import top.bogey.touch_tool.bean.pin.pin_objects.pin_number.PinNumber;
 import top.bogey.touch_tool.bean.pin.pin_objects.pin_scale_able.PinPoint;
 import top.bogey.touch_tool.bean.pin.pin_objects.pin_scale_able.PinTouchPath;
 import top.bogey.touch_tool.service.TaskRunnable;
+import top.bogey.touch_tool.utils.DisplayUtil;
 
 public class PointsToTouchAction extends CalculateAction {
     private final transient Pin pointsPin = new Pin(new PinList(new PinPoint()), R.string.pin_point);
@@ -53,7 +56,8 @@ public class PointsToTouchAction extends CalculateAction {
             PinTouchPath.PathPart pathPart = new PinTouchPath.PathPart(i == 0 ? firstTime : everyTime, pos.x, pos.y);
             pathParts.add(pathPart);
         }
-        PinTouchPath pinTouchPath = new PinTouchPath(pathParts);
+        Rect bounds = DisplayUtil.getScreenArea(MainApplication.getInstance(), runnable.getDisplayId());
+        PinTouchPath pinTouchPath = new PinTouchPath(pathParts, bounds);
         touchPin.setValue(pinTouchPath);
     }
 }

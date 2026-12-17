@@ -26,6 +26,7 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/switchButton"
+                android:contentDescription="@string/control_preview"
                 style="?attr/iconButtonFilled"
                 app:icon="@drawable/icon_swap_horiz" />
 
@@ -50,6 +51,7 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/copyButton"
+                    android:contentDescription="@string/control_node_copy"
                     style="?attr/iconButtonFilled"
                     android:layout_gravity="end"
                     app:icon="@drawable/icon_content_copy" />
@@ -77,11 +79,13 @@
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/matchButton"
+                        android:contentDescription="@string/control_test_match"
                         style="?attr/iconButtonFilled"
                         app:icon="@drawable/icon_image" />
 
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/touchButton"
+                        android:contentDescription="@string/control_test_touch"
                         style="?attr/iconButtonFilled"
                         app:icon="@drawable/icon_touch_app" />
 
@@ -100,16 +104,19 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/backButton"
+                android:contentDescription="@string/control_back"
                 style="?attr/iconButtonFilled"
                 app:icon="@drawable/icon_arrow_back" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/saveButton"
+                android:contentDescription="@string/save"
                 style="?attr/iconButtonFilled"
                 app:icon="@drawable/icon_save" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/pickerButton"
+                android:contentDescription="@string/control_node_pick"
                 style="?attr/iconButtonFilled"
                 app:icon="@drawable/icon_widgets" />
 

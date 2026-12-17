@@ -54,6 +54,12 @@ public class ManualStartAction extends StartAction {
 
     @Override
     public void execute(TaskRunnable runnable, Pin pin) {
+        beginExecution(runnable, pin);
+        executeNext(runnable, executePin);
+    }
+
+    // 手动入口的业务逻辑由两种调度方式共用，出口只由当前调度器推进。
+    public void beginExecution(TaskRunnable runnable, Pin pin) {
         super.execute(runnable, pin);
         showPin.setHide(true);
 
@@ -63,8 +69,6 @@ public class ManualStartAction extends StartAction {
         PinApplication application = new PinApplication(packageActivity.packageName());
         application.setActivityClasses(Collections.singletonList(packageActivity.activityName()));
         appPin.setValue(application);
-
-        executeNext(runnable, executePin);
     }
 
     @Override

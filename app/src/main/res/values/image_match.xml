@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="vision_mode">识别方式</string>
+    <string-array name="vision_modes">
+        <item>智能识别</item>
+        <item>标准识别</item>
+        <item>快速识别</item>
+        <item>多尺度识别</item>
+        <item>边缘识别</item>
+        <item>金字塔识别</item>
+        <item>高级组合</item>
+    </string-array>
+    <string name="vision_legacy">旧版配置</string>
+    <string name="vision_area">查找区域</string>
+    <string name="vision_preference">识别偏好</string>
+    <string-array name="vision_preferences">
+        <item>精度优先</item>
+        <item>均衡</item>
+    </string-array>
+    <string name="vision_speed">加速倍率</string>
+    <string-array name="vision_speeds">
+        <item>自动</item>
+        <item>两倍</item>
+        <item>四倍</item>
+    </string-array>
+    <string name="vision_algorithm">匹配算法</string>
+    <string-array name="vision_algorithms">
+        <item>彩色</item>
+        <item>灰度</item>
+        <item>边缘</item>
+    </string-array>
+    <string name="vision_strategy">搜索策略</string>
+    <string-array name="vision_strategies">
+        <item>原图</item>
+        <item>降采样</item>
+        <item>金字塔</item>
+    </string-array>
+    <string name="vision_levels">层数（0 自动）</string>
+    <string name="vision_review">原图复核</string>
+    <string name="vision_color_check">颜色复核</string>
+    <string name="vision_sensitivity">边缘灵敏度</string>
+    <string-array name="vision_sensitivities">
+        <item>自动</item>
+        <item>低</item>
+        <item>中</item>
+        <item>高</item>
+    </string-array>
+    <string name="vision_scales">模板比例</string>
+    <string name="vision_limit">最多匹配数</string>
+    <string name="vision_previous">上次位置优先</string>
+    <string name="vision_elapsed">识别耗时(ms)</string>
+    <string name="vision_ratio">匹配比例(%)</string>
+    <string name="vision_reason">未命中原因</string>
+    <string name="vision_busy">识别繁忙，请重试</string>
+    <string name="vision_missing">缺少图片或目标</string>
+    <string name="vision_invalid_area">查找区域超出图片</string>
+    <string name="vision_invalid_size">目标过小、超出区域或无有效像素</string>
+    <string name="vision_miss">没有达到相似度的目标</string>
+    <string name="vision_invalid_limit">最多匹配数应为 1–100</string>
+    <string name="vision_invalid_level">金字塔层数应为 0–4</string>
+    <string name="vision_mask_fallback">透明模板或边缘不足时自动改用彩色识别</string>
+    <string name="vision_legacy_scales">旧版多尺度优先，缩放加速不生效</string>
+    <string name="vision_legacy_level">旧版指定层数会启用金字塔，忽略整体降采样</string>
+    <string name="vision_preview_link">连线值在运行时确定，预览使用卡片本地值和当前屏幕</string>
+    <string name="vision_preview_title">找图测试</string>
+    <string name="vision_preview_info">相似度 %1$d%%  ·  %2$d ms  ·  ×%3$.2f</string>
+    <string name="vision_preview_target">目标图片</string>
+    <string name="vision_preview_hit">命中 (%1$d, %2$d)</string>
+    <string name="vision_preview_miss">未命中</string>
+    <string name="vision_preview_result">识别结果</string>
+    <string name="vision_preview_failed">%1$s · %2$d ms</string>
+    <string name="vision_preview_empty">请先选择目标图片</string>
+    <string name="vision_preview_capture_error">截图失败，请检查截图权限</string>
+    <string name="vision_preview_error">识别失败，请重试</string>
+    <string name="vision_preview_running">正在识别…</string>
+    <string name="vision_preview_retry">重新识别</string>
+    <string name="vision_preview_touch">识别并点击</string>
+    <string name="vision_preview_touch_failed">点击失败</string>
+    <string name="vision_preview_touch_done">已点击</string>
+    <string name="vision_preview_no_area">请先复制区域针脚的值</string>
+    <string name="vision_preview_parameters">识别参数</string>
+    <string name="vision_preview_restore">恢复卡片值</string>
+    <string name="vision_preview_apply">应用并识别</string>
+    <string name="vision_preview_threshold_label">相似度阈值</string>
+    <string name="vision_preview_threshold_error">请输入 0–100 的整数</string>
+    <string name="vision_preview_less">阈值减一</string>
+    <string name="vision_preview_more">阈值加一</string>
+    <string name="vision_preview_percent">%</string>
+    <string name="vision_preview_level">金字塔层数</string>
+    <string name="vision_preview_auto">自动</string>
+    <string name="vision_preview_by_switch">按开关</string>
+    <string name="vision_preview_multi_default">留空使用 0.8、1.0、1.2 倍</string>
+    <string name="vision_preview_custom_default">留空使用原尺寸</string>
+    <string name="vision_preview_old_default">留空使用缩放加速</string>
+    <string name="vision_preview_threshold">阈值 %1$d%%</string>
+
+    <!-- 仅供找图悬浮窗使用，留出窄屏上的文字空间。 -->
+    <style name="VisionPreviewButton" parent="Widget.Material3Expressive.Button.OutlinedButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">34dp</item>
+        <item name="android:insetTop">2dp</item>
+        <item name="android:insetBottom">2dp</item>
+        <item name="android:paddingHorizontal">7dp</item>
+        <item name="android:paddingVertical">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.LabelMedium</item>
+        <item name="iconGravity">textEnd</item>
+        <item name="iconSize">16dp</item>
+        <item name="iconPadding">2dp</item>
+    </style>
+
+    <style name="VisionPreviewButton.Scope">
+        <item name="android:checkable">true</item>
+        <item name="toggleCheckedStateOnClick">false</item>
+        <item name="android:textColor">@color/button_container_check</item>
+        <item name="backgroundTint">@color/fill_button_background_check</item>
+    </style>
+
+    <style name="VisionPreviewButton.Scope.Option">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">3dp</item>
+        <item name="android:paddingHorizontal">1dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.LabelSmall</item>
+    </style>
+
+    <style name="VisionPreviewLabel" parent="">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textAppearance">@style/TextAppearance.Material3.LabelSmall</item>
+    </style>
+</resources>

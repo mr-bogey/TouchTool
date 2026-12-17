@@ -28,6 +28,8 @@ public class GetBatteryStatusAction extends CalculateAction {
     @Override
     public void calculate(TaskRunnable runnable, Pin pin) {
         TaskInfoSummary.BatteryInfo info = TaskInfoSummary.getInstance().getBatteryInfo();
+        // 服务刚启动/未收到电量广播时没有数据，保持针脚默认值，别让卡片直接崩
+        if (info == null) return;
         statusPin.getValue(PinSingleSelect.class).setIndex(info.status().ordinal());
         precentPin.getValue(PinInteger.class).setValue(info.percent());
     }

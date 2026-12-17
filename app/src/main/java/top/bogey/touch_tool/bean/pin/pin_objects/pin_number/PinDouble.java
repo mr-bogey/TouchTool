@@ -22,6 +22,11 @@ public class PinDouble extends PinNumber<Double> {
         super(PinSubType.DOUBLE, value);
     }
 
+    // 旧任务的 NUMBER/NORMAL 与 DOUBLE 共用本类，复制时保留存档子类型。
+    public PinDouble(PinDouble source) {
+        super(source.getSubType(), source.value == null ? 0d : source.value);
+    }
+
     public PinDouble(JsonObject jsonObject) {
         super(jsonObject);
         value = GsonUtil.getAsDouble(jsonObject, "value", 0);

@@ -44,6 +44,13 @@
             android:layout_marginStart="?attr/defaultPadding"
             android:text="@string/task_import_copy" />
 
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/encryptExport"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="?attr/defaultPadding"
+            android:text="@string/task_export_encrypt" />
+
         <Space
             android:layout_width="0dp"
             android:layout_height="wrap_content"

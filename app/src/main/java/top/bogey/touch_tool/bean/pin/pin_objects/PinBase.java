@@ -23,6 +23,8 @@ import top.bogey.touch_tool.utils.AppLog;
 import top.bogey.touch_tool.utils.GsonUtil;
 
 public abstract class PinBase implements Copyable {
+    // 内部对照开关，关闭后 copy 和 newCopy 一起恢复原序列化路径。
+    public static volatile boolean FAST_PIN_COPY = true;
     protected final PinType type;
     protected final PinSubType subType;
 
@@ -40,8 +42,8 @@ public abstract class PinBase implements Copyable {
     }
 
     protected PinBase(JsonObject jsonObject) {
-        type = GsonUtil.getAsObject(jsonObject, "type", PinType.class, PinType.NONE);
-        subType = GsonUtil.getAsObject(jsonObject, "subType", PinSubType.class, PinSubType.NORMAL);
+        type = GsonUtil.getNamedEnum(jsonObject, "type", PinType.class, PinType.NONE);
+        subType = GsonUtil.getNamedEnum(jsonObject, "subType", PinSubType.class, PinSubType.NORMAL);
     }
 
     public abstract void reset();
@@ -53,6 +55,10 @@ public abstract class PinBase implements Copyable {
 
     @Override
     public PinBase copy() {
+        if (FAST_PIN_COPY) {
+            PinBase result = FastPinCopy.tryCopy(this);
+            if (result != null) return result;
+        }
         return GsonUtil.copy(this, PinBase.class);
     }
 
@@ -98,8 +104,8 @@ public abstract class PinBase implements Copyable {
         @Override
         public PinBase deserialize(JsonElement json, Type typeOfT, JsonDeserializationContext context) throws JsonParseException {
             JsonObject jsonObject = json.getAsJsonObject();
-            PinType type = GsonUtil.getAsObject(jsonObject, "type", PinType.class, PinType.NONE);
-            PinSubType subType = GsonUtil.getAsObject(jsonObject, "subType", PinSubType.class, PinSubType.NORMAL);
+            PinType type = GsonUtil.getNamedEnum(jsonObject, "type", PinType.class, PinType.NONE);
+            PinSubType subType = GsonUtil.getNamedEnum(jsonObject, "subType", PinSubType.class, PinSubType.NORMAL);
             PinInfo pinInfo = PinInfo.getPinInfo(type, subType);
             if (pinInfo == null)
                 return null;

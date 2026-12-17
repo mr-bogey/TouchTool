@@ -89,6 +89,9 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/copyActivityClass"
+                    android:layout_width="?attr/minTouchTargetSize"
+                    android:layout_height="?attr/minTouchTargetSize"
+                    android:contentDescription="@string/control_copy_class"
                     style="?attr/iconButton"
                     app:icon="@drawable/icon_copy" />
 
@@ -108,6 +111,9 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/copyPackageName"
+                    android:layout_width="?attr/minTouchTargetSize"
+                    android:layout_height="?attr/minTouchTargetSize"
+                    android:contentDescription="@string/control_copy_package"
                     style="?attr/iconButton"
                     app:icon="@drawable/icon_copy" />
 

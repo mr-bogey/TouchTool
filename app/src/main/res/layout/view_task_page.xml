@@ -1,15 +1,81 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.recyclerview.widget.RecyclerView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:clipToPadding="false"
-    android:paddingStart="?attr/defaultPadding"
-    android:paddingTop="?attr/defaultPadding"
-    android:paddingEnd="0dp"
-    android:paddingBottom="96dp"
-    android:scrollbars="none"
-    app:layoutManager="androidx.recyclerview.widget.StaggeredGridLayoutManager"
-    app:spanCount="2"
-    tools:listitem="@layout/view_task_page_item" />
+    android:layout_height="match_parent">
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/tasksBox"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingStart="?attr/defaultPadding"
+        android:paddingTop="?attr/defaultPadding"
+        android:paddingEnd="0dp"
+        android:paddingBottom="96dp"
+        android:scrollbars="none"
+        app:layoutManager="top.bogey.touch_tool.utils.ui.SafeStaggeredGridLayoutManager"
+        app:spanCount="@integer/task_page_span_count"
+        tools:listitem="@layout/view_task_page_item" />
+
+    <LinearLayout
+        android:id="@+id/emptyBox"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:paddingHorizontal="32dp"
+        android:visibility="gone">
+
+        <com.google.android.material.imageview.ShapeableImageView
+            android:layout_width="72dp"
+            android:layout_height="72dp"
+            android:layout_marginBottom="16dp"
+            android:alpha="0.35"
+            android:scaleType="fitCenter"
+            app:srcCompat="@drawable/icon_assignment"
+            app:tint="?attr/colorOnSurfaceVariant" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/emptyText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/task_empty"
+            android:textAppearance="@style/TextAppearance.Material3.TitleMedium.Emphasized" />
+
+        <com.google.android.material.textview.MaterialTextView
+            android:id="@+id/emptyDesc"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="@string/task_empty_desc"
+            android:textAppearance="@style/TextAppearance.Material3.BodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/emptyImportButton"
+            style="?attr/materialButtonOutlinedStyle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/task_import"
+            app:icon="@drawable/icon_download" />
+
+    </LinearLayout>
+
+    <!-- 分组数据还在解析：列表为空时显示进度，替代原来的空白与「该分类没有任务」误提示 -->
+    <com.google.android.material.progressindicator.CircularProgressIndicator
+        android:id="@+id/loadingBox"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:indeterminate="true"
+        android:visibility="gone"
+        app:indicatorSize="40dp"
+        app:trackCornerRadius="2dp"
+        app:trackThickness="4dp" />
+
+</FrameLayout>

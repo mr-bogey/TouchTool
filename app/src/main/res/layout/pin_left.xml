@@ -26,20 +26,18 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/cpButton"
-        style="?attr/iconButton"
-        app:icon="@drawable/icon_copy" />
+    <top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton android:id="@+id/cpButton" android:contentDescription="@string/control_pin_copy" android:layout_width="?attr/iconButtonSize" android:layout_height="?attr/iconButtonSize" android:background="@android:color/transparent" android:foreground="?attr/selectableItemBackgroundBorderless" android:padding="?attr/iconButtonPadding" android:src="@drawable/icon_copy" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/removeButton"
-        style="?attr/iconButtonOutlined"
-        app:icon="@drawable/icon_remove" />
+    <ViewStub
+        android:id="@+id/removeButtonStub"
+        android:layout="@layout/pin_left_remove_button"
+        android:layout_width="?attr/iconButtonSize"
+        android:layout_height="?attr/iconButtonSize" />
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/dragButton"
-        style="?attr/iconButton"
-        android:visibility="gone"
-        app:icon="@drawable/icon_drag_pan" />
+    <ViewStub
+        android:id="@+id/dragButtonStub"
+        android:layout="@layout/pin_left_drag_button"
+        android:layout_width="?attr/iconButtonSize"
+        android:layout_height="?attr/iconButtonSize" />
 
 </LinearLayout>

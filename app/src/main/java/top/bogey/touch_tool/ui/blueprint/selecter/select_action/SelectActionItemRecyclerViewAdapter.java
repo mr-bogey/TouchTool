@@ -5,17 +5,14 @@ import android.graphics.Point;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.StringRes;
-import androidx.appcompat.widget.ListPopupWindow;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
-import com.google.android.material.divider.MaterialDivider;
 import com.google.android.material.textview.MaterialTextView;
 
 import java.util.ArrayList;
@@ -44,6 +41,7 @@ import top.bogey.touch_tool.ui.blueprint.BlueprintView;
 import top.bogey.touch_tool.ui.blueprint.card.ActionCard;
 import top.bogey.touch_tool.ui.custom.dialog.EditTaskDialog;
 import top.bogey.touch_tool.ui.custom.dialog.EditVariableDialog;
+import top.bogey.touch_tool.ui.custom.ChoiceMenu;
 import top.bogey.touch_tool.utils.DisplayUtil;
 import top.bogey.touch_tool.utils.callback.BooleanResultCallback;
 import top.bogey.touch_tool.utils.callback.ResultCallback;
@@ -155,32 +153,30 @@ public class SelectActionItemRecyclerViewAdapter extends RecyclerView.Adapter<Se
     public static LinearLayout getTipsLinearLayout(Context context, List<Usage> usages, @StringRes int tipString) {
         LinearLayout linearLayout = new LinearLayout(context);
 
+        linearLayout.setOrientation(LinearLayout.VERTICAL);
         MaterialTextView tips = new MaterialTextView(context);
+        tips.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium);
         tips.setText(context.getString(tipString, usages.size()));
         linearLayout.addView(tips);
-        MaterialDivider divider = new MaterialDivider(context);
-        DisplayUtil.setViewWidth(divider, ViewGroup.LayoutParams.MATCH_PARENT);
-        DisplayUtil.setViewHeight(divider, (int) DisplayUtil.dp2px(context, 1));
-        linearLayout.addView(divider);
 
-        linearLayout.setOrientation(LinearLayout.VERTICAL);
-        usages.forEach(usage -> {
-            MaterialTextView title = new MaterialTextView(context);
-            title.setTextSize(12);
-            title.setText(usage.task().getTitle());
-            linearLayout.addView(title);
-
-            MaterialTextView path = new MaterialTextView(context);
-            path.setTextSize(8);
-            path.setText(getUsageTitlePath(usage));
-            path.setSingleLine(false);
-            linearLayout.addView(path);
-
-            MaterialDivider div = new MaterialDivider(context);
-            DisplayUtil.setViewWidth(div, ViewGroup.LayoutParams.MATCH_PARENT);
-            DisplayUtil.setViewHeight(div, (int) DisplayUtil.dp2px(context, 1));
-            linearLayout.addView(div);
-        });
+        // 仅滚动引用明细，长路径换行时也可查看全部引用。
+        var scroll = new android.widget.ScrollView(context);
+        var list = new LinearLayout(context);
+        list.setOrientation(LinearLayout.VERTICAL);
+        scroll.addView(list);
+        linearLayout.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+        for (Usage usage : usages) {
+            var row = top.bogey.touch_tool.databinding.WidgetSettingNormalBinding.inflate(
+                    LayoutInflater.from(context), list, true);
+            row.icon.setVisibility(View.GONE);
+            row.arrow.setVisibility(View.GONE);
+            row.getRoot().setClickable(false);
+            row.getRoot().setFocusable(false);
+            row.title.setText(usage.task().getTitle());
+            row.description.setText(getUsageTitlePath(usage));
+        }
+        top.bogey.touch_tool.ui.setting.widget.SettingRowCorner.applyGroup(list);
         return linearLayout;
     }
 
@@ -204,6 +200,19 @@ public class SelectActionItemRecyclerViewAdapter extends RecyclerView.Adapter<Se
         private DialogSelectActionVariableItemBinding variableBinding;
         private final Context context;
         private boolean needDelete = false;
+        private Object boundItem;
+        private final Runnable resetDelete = this::resetDelete;
+
+        // 确认状态只属于本行数据，复用到另一项时同时恢复图标和读屏说明。
+        private void resetDelete() {
+            if (!needDelete) return;
+            needDelete = false;
+            var button = taskBinding != null ? taskBinding.deleteButton : variableBinding.deleteButton;
+            button.removeCallbacks(resetDelete);
+            button.setChecked(false);
+            button.setContentDescription(context.getString(taskBinding != null
+                    ? R.string.control_delete_task : R.string.control_delete_variable));
+        }
 
         public ViewHolder(@NonNull DialogSelectActionNormalItemBinding binding) {
             super(binding.getRoot());
@@ -286,10 +295,8 @@ public class SelectActionItemRecyclerViewAdapter extends RecyclerView.Adapter<Se
                 } else {
                     binding.deleteButton.setChecked(true);
                     needDelete = true;
-                    binding.deleteButton.postDelayed(() -> {
-                        binding.deleteButton.setChecked(false);
-                        needDelete = false;
-                    }, 1500);
+                    binding.deleteButton.setContentDescription(context.getString(R.string.control_confirm_delete));
+                    binding.deleteButton.postDelayed(resetDelete, 1500);
                 }
             });
 
@@ -314,72 +321,56 @@ public class SelectActionItemRecyclerViewAdapter extends RecyclerView.Adapter<Se
             context = binding.getRoot().getContext();
 
             binding.keySlot.setOnClickListener(v -> {
-                ListPopupWindow popup = new ListPopupWindow(context);
                 List<PinInfo> pinInfoList = new ArrayList<>();
-                ArrayAdapter<String> adapter = new ArrayAdapter<>(context, R.layout.widget_textview_item);
+                List<String> labels = new ArrayList<>();
                 PIN_INFO_MAP.forEach((pinType, infoList) -> infoList.forEach(info -> {
-                    adapter.add(info.getTitle());
+                    labels.add(info.getTitle());
                     pinInfoList.add(info);
                 }));
-                popup.setAdapter(adapter);
-                popup.setAnchorView(binding.keySlot);
-                popup.setModal(true);
-                popup.setWidth(DisplayUtil.measureArrayAdapterContentWidth(context, adapter));
-                popup.setOnItemClickListener((parent, view, position, id) -> {
+                ChoiceMenu.show(binding.keySlot, labels, position -> {
+                    int index = getBindingAdapterPosition();
+                    if (index == RecyclerView.NO_POSITION) return;
                     PinInfo pinInfo = pinInfoList.get(position);
                     binding.keySlot.setText(pinInfo.getTitle());
-                    int index = getBindingAdapterPosition();
                     Variable var = (Variable) data.get(index);
                     var.setKeyPinInfo(pinInfo);
                     var.save();
-                    popup.dismiss();
                 });
-                popup.show();
             });
 
             binding.typeSpinner.setOnClickListener(v -> {
-                ListPopupWindow popup = new ListPopupWindow(context);
                 String[] array = context.getResources().getStringArray(R.array.pin_simple_type);
-                ArrayAdapter<String> adapter = new ArrayAdapter<>(context, R.layout.widget_textview_item, array);
-                popup.setAdapter(adapter);
-                popup.setAnchorView(binding.typeSpinner);
-                popup.setModal(true);
-                popup.setWidth(DisplayUtil.measureArrayAdapterContentWidth(context, adapter));
-                popup.setOnItemClickListener((parent, view, position, id) -> {
-                    binding.typeSpinner.setText(array[position]);
+                int current = getBindingAdapterPosition();
+                if (current == RecyclerView.NO_POSITION) return;
+                Variable var = (Variable) data.get(current);
+                ChoiceMenu.show(v, java.util.Arrays.asList(array), var.getType().ordinal(), position -> {
                     int index = getBindingAdapterPosition();
-                    Variable var = (Variable) data.get(index);
+                    if (index == RecyclerView.NO_POSITION || data.get(index) != var) return;
+                    binding.typeSpinner.setText(array[position]);
+                    binding.typeSpinner.setContentDescription(binding.typeSpinner.getContext().getString(R.string.control_type_value, array[position]));
                     if (var.setType(Variable.VariableType.values()[position])) {
                         var.save();
                         notifyItemChanged(index);
                     }
-                    popup.dismiss();
                 });
-                popup.show();
             });
 
             binding.valueSlot.setOnClickListener(v -> {
-                ListPopupWindow popup = new ListPopupWindow(context);
                 List<PinInfo> pinInfoList = new ArrayList<>();
-                ArrayAdapter<String> adapter = new ArrayAdapter<>(context, R.layout.widget_textview_item);
+                List<String> labels = new ArrayList<>();
                 PIN_INFO_MAP.forEach((pinType, infoList) -> infoList.forEach(info -> {
-                    adapter.add(info.getTitle());
+                    labels.add(info.getTitle());
                     pinInfoList.add(info);
                 }));
-                popup.setAdapter(adapter);
-                popup.setAnchorView(binding.valueSlot);
-                popup.setModal(true);
-                popup.setWidth(DisplayUtil.measureArrayAdapterContentWidth(context, adapter));
-                popup.setOnItemClickListener((parent, view, position, id) -> {
+                ChoiceMenu.show(binding.valueSlot, labels, position -> {
+                    int index = getBindingAdapterPosition();
+                    if (index == RecyclerView.NO_POSITION) return;
                     PinInfo pinInfo = pinInfoList.get(position);
                     binding.valueSlot.setText(pinInfo.getTitle());
-                    int index = getBindingAdapterPosition();
                     Variable var = (Variable) data.get(index);
                     var.setValuePinInfo(pinInfo);
                     var.save();
-                    popup.dismiss();
                 });
-                popup.show();
             });
 
             binding.editButton.setOnClickListener(v -> {
@@ -433,10 +424,8 @@ public class SelectActionItemRecyclerViewAdapter extends RecyclerView.Adapter<Se
                 } else {
                     binding.deleteButton.setChecked(true);
                     needDelete = true;
-                    binding.deleteButton.postDelayed(() -> {
-                        binding.deleteButton.setChecked(false);
-                        needDelete = false;
-                    }, 1500);
+                    binding.deleteButton.setContentDescription(context.getString(R.string.control_confirm_delete));
+                    binding.deleteButton.postDelayed(resetDelete, 1500);
                 }
             });
 
@@ -454,6 +443,8 @@ public class SelectActionItemRecyclerViewAdapter extends RecyclerView.Adapter<Se
         }
 
         public void refresh(Object object) {
+            if (boundItem != object) resetDelete();
+            boundItem = object;
             String desc = getObjectDesc(object);
 
             if (normalBinding != null) {
@@ -539,6 +530,7 @@ public class SelectActionItemRecyclerViewAdapter extends RecyclerView.Adapter<Se
 
                 int[] array = new int[]{R.drawable.icon_variables, R.drawable.icon_data_array, R.drawable.icon_map};
                 variableBinding.typeSpinner.setIconResource(array[var.getType().ordinal()]);
+                variableBinding.typeSpinner.setContentDescription(variableBinding.typeSpinner.getContext().getString(R.string.control_type_value, context.getResources().getStringArray(R.array.pin_simple_type)[var.getType().ordinal()]));
 
                 if (var.getType() == Variable.VariableType.MAP) {
                     variableBinding.valueSlot.setVisibility(View.VISIBLE);

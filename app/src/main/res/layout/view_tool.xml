@@ -25,7 +25,7 @@
         android:layout_height="wrap_content"
         android:paddingStart="?attr/defaultPadding"
         android:paddingEnd="0dp"
-        app:layoutManager="androidx.recyclerview.widget.StaggeredGridLayoutManager"
+        app:layoutManager="top.bogey.touch_tool.utils.ui.SafeStaggeredGridLayoutManager"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
         app:spanCount="2"
         tools:listitem="@layout/view_tool_item" />

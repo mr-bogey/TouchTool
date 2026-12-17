@@ -46,6 +46,13 @@ public class CustomEndAction extends Action implements DynamicPinsAction, SyncAc
 
     @Override
     public void execute(TaskRunnable runnable, Pin pin) {
+        Map<String, PinObject> params = results(runnable);
+        runnable.getTask().setNext(params, pin);
+        runnable.stopCurrent();
+    }
+
+    // 依次收集返回参数并关闭退出日志，调用者选择匹配的返回出口。
+    public Map<String, PinObject> results(TaskRunnable runnable) {
         Map<String, PinObject> params = new HashMap<>();
         for (Pin p : getDynamicPins()) {
             if (!p.isOut() && !p.isVertical()) {
@@ -54,8 +61,7 @@ public class CustomEndAction extends Action implements DynamicPinsAction, SyncAc
             }
         }
         beforeExecuteNext(runnable, null);
-        runnable.getTask().setNext(params, pin);
-        runnable.stopCurrent();
+        return params;
     }
 
     @Override

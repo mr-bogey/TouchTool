@@ -20,8 +20,9 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/closeButton"
-                style="?attr/iconButton"
-                android:layout_height="?attr/smallIconButtonSize"
+                android:contentDescription="@string/control_play_collapse"
+                style="@style/Theme.TouchTool.IconButton.Compact"
+                android:layout_width="?attr/iconButtonSize"
                 app:icon="@drawable/icon_keyboard_arrow_up" />
 
             <LinearLayout
@@ -46,6 +47,7 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/dragSpaceButton"
+            android:contentDescription="@string/control_play_expand"
             style="?attr/iconButton"
             android:textScaleX="0"
             app:icon="@drawable/icon_keyboard_arrow_left"

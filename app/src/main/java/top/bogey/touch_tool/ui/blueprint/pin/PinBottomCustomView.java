@@ -15,6 +15,8 @@ import com.google.android.material.button.MaterialButton;
 import top.bogey.touch_tool.bean.pin.Pin;
 import top.bogey.touch_tool.databinding.PinBottomCustomBinding;
 import top.bogey.touch_tool.ui.blueprint.card.ActionCard;
+import android.view.View;
+import top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton;
 
 @SuppressLint("ViewConstructor")
 public class PinBottomCustomView extends PinCustomView {
@@ -47,12 +49,12 @@ public class PinBottomCustomView extends PinCustomView {
     }
 
     @Override
-    public MaterialButton getVisibleButton() {
+    public BlueprintIconButton getVisibleButton() {
         return binding.visibleButton;
     }
 
     @Override
-    public Button getRemoveButton() {
+    public View getRemoveButton() {
         return binding.removeButton;
     }
 
@@ -72,7 +74,7 @@ public class PinBottomCustomView extends PinCustomView {
     }
 
     @Override
-    public Button getCopyAndPasteButton() {
+    public BlueprintIconButton getCopyAndPasteButton() {
         return null;
     }
 

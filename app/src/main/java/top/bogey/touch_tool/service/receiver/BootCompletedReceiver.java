@@ -20,7 +20,7 @@ public class BootCompletedReceiver extends BroadcastReceiver {
         if (Intent.ACTION_BOOT_COMPLETED.equals(intent.getAction())) {
             BOOT_COMPLETED = true;
             MainAccessibilityService service = MainApplication.getInstance().getService();
-            if (service != null && service.isEnabled()) service.tryStartMainActivity();
+            if (service != null && service.isEnabled()) service.prepareFloatWindow();
         }
     }
 }

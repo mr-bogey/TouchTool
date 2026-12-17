@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<top.bogey.touch_tool.ui.blueprint.widget.BlueprintIconButton
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/dragButton"
+    android:importantForAccessibility="no"
+    android:focusable="false"
+    android:clickable="false"
+    android:layout_width="?attr/iconButtonSize"
+    android:layout_height="?attr/iconButtonSize"
+    android:background="@android:color/transparent"
+    android:foreground="?attr/selectableItemBackgroundBorderless"
+    android:padding="?attr/iconButtonPadding"
+    android:src="@drawable/icon_drag_pan" />

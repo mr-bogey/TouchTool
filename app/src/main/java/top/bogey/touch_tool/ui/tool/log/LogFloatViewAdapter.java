@@ -12,8 +12,14 @@ import androidx.annotation.NonNull;
 
 import com.google.android.material.card.MaterialCardView;
 
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 
 import top.bogey.touch_tool.R;
@@ -38,13 +44,14 @@ import top.bogey.touch_tool.ui.MainActivity;
 import top.bogey.touch_tool.ui.blueprint.BlueprintView;
 import top.bogey.touch_tool.utils.AppUtil;
 import top.bogey.touch_tool.utils.DisplayUtil;
-import top.bogey.touch_tool.utils.tree.LazyTreeNode;
 import top.bogey.touch_tool.utils.tree.TreeAdapter;
 import top.bogey.touch_tool.utils.tree.TreeNode;
 
 public class LogFloatViewAdapter extends TreeAdapter {
+    // 只在主线程绑定时间，保留毫秒精度。
+    private final SimpleDateFormat timestamp = new SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.getDefault());
     private Task task;
-    int searchIndex = -1;
+    private TreeNode selected;
 
     @NonNull
     @Override
@@ -66,69 +73,168 @@ public class LogFloatViewAdapter extends TreeAdapter {
         return 0;
     }
 
+    private LogSave save;
+    private long generation;
+    private int roots;
+    private final Map<String, LogNode> nodes = new HashMap<>();
+    private final Set<String> watching = new LinkedHashSet<>();
+
+    // 只在切换任务或清空日志时重置树和搜索位置。
     public void setLogSave(LogSave logSave) {
-        task = TaskSaver.getInstance().getTask(logSave.getKey());
+        save = logSave;
+        task = TaskSaver.getInstance().getTask(save.getKey());
+        generation = save.getGeneration();
+        roots = 0;
+        selected = null;
+        nodes.clear();
+        watching.clear();
+        setTreeNodes(new ArrayList<>());
+        refreshLogs();
+    }
 
-        List<TreeNode> nodeList = new ArrayList<>();
-        for (int i = 1; i < logSave.getLogCount() + 1; i++) {
-            TreeNode node = new LazyTreeNode(logSave, i);
-            nodeList.add(node);
+    // 历史记录延迟加载，每批只处理新增的根和前后两次执行路径。
+    public void refreshLogs() {
+        if (save == null) return;
+        if (generation != save.getGeneration()) {
+            setLogSave(save);
+            return;
         }
-        setTreeNodes(nodeList);
+        int first = treeNodes.size();
+        int count = save.getLogCount();
+        while (roots < count) treeNodes.add(new LogNode(String.valueOf(++roots)));
+        if (first < treeNodes.size()) notifyItemRangeInserted(first, treeNodes.size() - first);
+
+        Map<String, Boolean> live = save.livePath();
+        Set<String> changed = new LinkedHashSet<>(watching);
+        watching.clear();
+        changed.addAll(live.keySet());
+        for (String uid : changed) {
+            LogNode node = nodes.get(uid);
+            if (node != null) node.refresh(Boolean.TRUE.equals(live.get(uid)));
+        }
+        watching.addAll(live.keySet());
     }
 
+    // 同一编号始终复用同一行，用户手动收起后不再自动展开。
+    private class LogNode extends TreeNode {
+        private final String uid;
+        private boolean running;
+        private boolean opened;
+
+        LogNode(String uid) {
+            this.uid = uid;
+            nodes.put(uid, this);
+        }
+
+        @Override
+        public LogInfo getData() {
+            if (nodeData == null) {
+                if (save.isRunning(uid)) {
+                    running = true;
+                    watching.add(uid);
+                }
+                nodeData = save.getLog(uid);
+                if (nodeData instanceof LogInfo info) appendChildren(info.childrenFrom(children.size()));
+            }
+            return (LogInfo) nodeData;
+        }
+
+        @Override
+        public List<TreeNode> getChildren() {
+            getData();
+            return children;
+        }
+
+        @Override
+        public void setDepth(int depth) {
+            this.depth = depth;
+        }
+
+        // 子列表只追加，保留已有子树和各层展开状态。
+        private void appendChildren(List<String> ids) {
+            for (String id : ids) addChild(new LogNode(id));
+        }
+
+        private void refresh(boolean executing) {
+            int previous = children.size();
+            boolean rebind = running != executing;
+            running = executing;
+            if (nodeData == null || (!executing && rebind)) {
+                nodeData = null;
+                getData();
+                rebind = true;
+            } else if (executing) {
+                List<String> delta = save.runningChildren(uid, previous);
+                if (delta != null) appendChildren(delta);
+            }
+            if (!rebind && previous == children.size() && (opened || children.isEmpty())) return;
+            int index = treeNodes.lastIndexOf(this);
+            if (index < 0) return;
+            if (!opened && !children.isEmpty() && !expanded) {
+                expandNode(this);
+                return;
+            }
+            if (rebind || previous == 0) notifyItemChanged(index);
+            if (expanded && previous < children.size()) {
+                // 从原来最后一个子节点开始，越过它已展开的后代。
+                int insert = previous == 0 ? index + 1 : treeNodes.lastIndexOf(children.get(previous - 1)) + 1;
+                while (insert < treeNodes.size() && treeNodes.get(insert).getDepth() > depth) insert++;
+                treeNodes.addAll(insert, children.subList(previous, children.size()));
+                notifyItemRangeInserted(insert, children.size() - previous);
+            }
+        }
+
+        @Override
+        public void setExpanded(boolean expanded) {
+            opened = true;
+            super.setExpanded(expanded);
+        }
+    }
+
+    // 按节点跟踪高亮，在它前面插入新分支也不会错选。
+    boolean hasSelection() {
+        return selected != null;
+    }
+
+    void clearSelection() {
+        if (selected == null) return;
+        int index = treeNodes.lastIndexOf(selected);
+        selected = null;
+        if (index >= 0) notifyItemChanged(index);
+    }
+
+    @Override
+    public void collapseNode(TreeNode node) {
+        super.collapseNode(node);
+        if (selected != null && !treeNodes.contains(selected)) selected = null;
+    }
+
+    // 只从根遍历，避免已展开的子行在导出时重复。
     public List<LogInfo> getLogs() {
-        return getLogs(treeNodes);
-    }
-
-    private List<LogInfo> getLogs(List<TreeNode> treeNodes) {
         List<LogInfo> logs = new ArrayList<>();
-        for (TreeNode treeNode : treeNodes) {
-            LazyTreeNode node = (LazyTreeNode) treeNode;
-            logs.add((LogInfo) node.getData());
-            logs.addAll(getLogs(node.getChildren()));
+        for (TreeNode node : treeNodes) {
+            if (node.getParent() == null) collectLogs(node, logs);
         }
         return logs;
     }
 
-    public void addLog(LogSave logSave, LogInfo log) {
-        TreeNode node = new LazyTreeNode(logSave, log.getUid());
-        addTreeNode(node);
+    private void collectLogs(TreeNode node, List<LogInfo> logs) {
+        LogInfo info = (LogInfo) node.getData();
+        if (info == null) return;
+        logs.add(info);
+        for (TreeNode child : node.getChildren()) collectLogs(child, logs);
     }
 
-    public int searchLog(String text, Boolean isNext) {
-        if (text.isEmpty()) {
-            searchIndex = -1;
-            return searchIndex;
-        }
-        if (isNext == null) {
-            searchIndex = -1;
-            isNext = true;
-        }
-        List<TreeNode> subList;
-        if (searchIndex < 1 || searchIndex >= treeNodes.size()) {
-            subList = treeNodes;
-        } else {
-            if (isNext) {
-                subList = treeNodes.subList(searchIndex + 1, treeNodes.size());
-            } else {
-                subList = treeNodes.subList(0, searchIndex - 1);
-            }
-        }
-
-        if (searchIndex >= 0 && searchIndex < treeNodes.size() - 1) {
-            int index = searchIndex;
-            searchIndex = -1;
-            notifyItemChanged(index);
-        }
-
-        TreeNode treeNode = findTreeNode(subList, text, isNext);
-        if (treeNode != null) {
-            expandNode(treeNode);
-            searchIndex = treeNodes.indexOf(treeNode);
-            notifyItemChanged(searchIndex);
-        }
-        return searchIndex;
+    public int searchLog(String text, boolean isNext) {
+        int index = selected == null ? -1 : treeNodes.indexOf(selected);
+        clearSelection();
+        if (text.isEmpty()) return -1;
+        List<TreeNode> range = treeNodes;
+        if (index >= 0) range = isNext ? treeNodes.subList(index + 1, treeNodes.size()) : treeNodes.subList(0, index);
+        selected = findTreeNode(range, text, isNext);
+        if (selected == null) return -1;
+        expandNode(selected);
+        return treeNodes.indexOf(selected);
     }
 
     private TreeNode findTreeNode(List<TreeNode> treeNodes, String text, boolean isNext) {
@@ -287,13 +393,10 @@ public class LogFloatViewAdapter extends TreeAdapter {
                             }
                         }
                     }
-                    if (searchIndex != -1) {
-                        int index = searchIndex;
-                        searchIndex = -1;
-                        notifyItemChanged(index);
-                    }
-                    searchIndex = getBindingAdapterPosition();
-                    notifyItemChanged(searchIndex);
+                    clearSelection();
+                    selected = node;
+                    int index = getBindingAdapterPosition();
+                    if (index >= 0) notifyItemChanged(index);
                 }
             });
 
@@ -309,13 +412,7 @@ public class LogFloatViewAdapter extends TreeAdapter {
         @Override
         public void onClicked(View view) {
             super.onClicked(view);
-            if (searchIndex != -1) {
-                int index = searchIndex;
-                searchIndex = -1;
-                notifyItemChanged(index);
-            }
-            searchIndex = -1;
-            notifyItemChanged(getBindingAdapterPosition());
+            clearSelection();
         }
 
         @SuppressLint("SetTextI18n")
@@ -358,31 +455,26 @@ public class LogFloatViewAdapter extends TreeAdapter {
                     }
                 }
                 actionBinding.gotoButton.setVisibility(action != null ? View.VISIBLE : View.GONE);
-                int size = logInfo.getChildrenFlags().size();
+                int size = node.getChildren().size();
                 actionBinding.expandButton.setVisibility(size > 0 ? View.VISIBLE : View.INVISIBLE);
                 actionBinding.expandButton.setIconResource(node.isExpanded() ? R.drawable.icon_keyboard_arrow_down : R.drawable.icon_keyboard_arrow_right);
-                actionBinding.title.setText(actionLog.getLog());
-                actionBinding.time.setText(logInfo.getTime(context));
+                actionBinding.expandButton.setContentDescription(actionBinding.expandButton.getContext().getString(node.isExpanded() ? R.string.control_log_fold : R.string.control_log_branch));
+                boolean executing = ((LogNode) node).running;
+                actionBinding.title.setTextColor(DisplayUtil.getAttrColor(context, executing
+                        ? androidx.appcompat.R.attr.colorPrimary : com.google.android.material.R.attr.colorOnSurface));
+                actionBinding.title.setText(executing
+                        ? context.getString(R.string.log_executing, actionLog.getLog()) : actionLog.getLog());
+                String time = timestamp.format(logInfo.getTime());
+                actionBinding.time.setText(time);
                 actionBinding.icon.setImageResource(actionLog.isExecute() ? R.drawable.icon_shuffle : R.drawable.icon_equal);
 
+                actionBinding.valueBox.removeAllViews();
                 if (action != null) {
-                    actionBinding.valueBox.removeAllViews();
                     Point pos = action.getPos();
-                    actionBinding.time.setText(logInfo.getTime(context) + " " + pos.x + "," + pos.y);
-                    Action currentAction = action;
-                    actionLog.getValues().forEach((key, value) -> {
-                        Pin pinById = currentAction.getPinById(key);
-                        if (pinById == null) return;
-                        FloatLogActionValueItemBinding itemBinding = FloatLogActionValueItemBinding.inflate(LayoutInflater.from(context), actionBinding.valueBox, true);
-                        itemBinding.title.setText(pinById.getTitle());
-                        if (value instanceof PinImage pinImage) {
-                            itemBinding.image.setImageBitmap(pinImage.getImage());
-                        } else {
-                            itemBinding.content.setText(value.toString());
-                        }
-                    });
+                    actionBinding.time.setText(time + "  ·  " + pos.x + "," + pos.y);
+                    if (selected == node) bindValues(actionLog, action);
                 }
-                actionBinding.valueCard.setVisibility(searchIndex == getBindingAdapterPosition() ? View.VISIBLE : View.GONE);
+                actionBinding.valueCard.setVisibility(actionBinding.valueBox.getChildCount() > 0 ? View.VISIBLE : View.GONE);
             }
 
             if (log instanceof DateTimeLog dateTimeLog && dateTimeBinding != null) {
@@ -390,12 +482,27 @@ public class LogFloatViewAdapter extends TreeAdapter {
             }
 
             if (itemView instanceof MaterialCardView cardView) {
-                if (searchIndex == getBindingAdapterPosition()) {
+                if (selected == node) {
                     cardView.setCardBackgroundColor(DisplayUtil.getAttrColor(context, com.google.android.material.R.attr.colorTertiaryContainer));
                 } else {
                     cardView.setCardBackgroundColor(DisplayUtil.getAttrColor(context, com.google.android.material.R.attr.colorSurfaceContainerHighest));
                 }
             }
+        }
+
+        // 仅选中行创建针脚控件，避免高频刷新反复创建隐藏视图。
+        private void bindValues(ActionLog actionLog, Action currentAction) {
+            actionLog.getValues().forEach((key, value) -> {
+                Pin pinById = currentAction.getPinById(key);
+                if (pinById == null) return;
+                FloatLogActionValueItemBinding itemBinding = FloatLogActionValueItemBinding.inflate(LayoutInflater.from(context), actionBinding.valueBox, true);
+                itemBinding.title.setText(pinById.getTitle());
+                if (value instanceof PinImage pinImage) {
+                    itemBinding.image.setImageBitmap(pinImage.getImage());
+                } else {
+                    itemBinding.content.setText(value.toString());
+                }
+            });
         }
     }
 }

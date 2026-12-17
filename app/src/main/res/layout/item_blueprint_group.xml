@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="@dimen/blueprint_group_row"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <com.google.android.material.textview.MaterialTextView
+        android:id="@+id/label"
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="1"
+        android:background="@drawable/blueprint_group_label"
+        android:ellipsize="end"
+        android:gravity="center_vertical|start"
+        android:maxLines="1"
+        android:paddingHorizontal="?attr/defaultPadding"
+        android:textAppearance="@style/TextAppearance.Material3.LabelLarge.Emphasized"
+        android:textColor="@color/blueprint_group_label" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/paste"
+        style="@style/Theme.TouchTool.BlueprintBarButton"
+        android:contentDescription="@string/task_code_paste"
+        android:visibility="gone"
+        app:icon="@drawable/icon_content_paste" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/delete"
+        style="@style/Theme.TouchTool.BlueprintBarButton"
+        android:contentDescription="@string/remove_task"
+        app:icon="@drawable/icon_delete" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/move"
+        style="@style/Theme.TouchTool.BlueprintBarButton"
+        android:contentDescription="@string/blueprint_move_selected_here"
+        app:icon="@drawable/icon_my_location" />
+</LinearLayout>

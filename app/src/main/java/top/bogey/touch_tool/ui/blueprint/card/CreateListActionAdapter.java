@@ -26,7 +26,7 @@ public class CreateListActionAdapter extends RecyclerView.Adapter<CreateListActi
     public CreateListActionAdapter(ActionCard card) {
         this.card = card;
         // 长按整行拖动，拖动柄只作为可拖动位置的视觉提示
-        touchHelper = new ItemTouchHelper(new DragViewHolderHelper(DragViewHolderHelper.VERTICAL, this));
+        touchHelper = new ItemTouchHelper(new PinReorderTouchHelper(DragViewHolderHelper.VERTICAL, this, card));
     }
 
     public void attachToRecyclerView(RecyclerView recyclerView) {

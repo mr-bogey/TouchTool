@@ -23,6 +23,18 @@ import top.bogey.touch_tool.utils.float_window_manager.FloatWindow;
 
 @SuppressLint("ViewConstructor")
 public class AppInfoFloatView extends FrameLayout implements FloatInterface, ResultCallback<TaskInfoSummary.PackageActivity> {
+    // 复用同一实例，避免重复 inflate
+    private static java.lang.ref.WeakReference<AppInfoFloatView> cached = new java.lang.ref.WeakReference<>(null);
+
+    public static void showTool(android.content.Context context) {
+        AppInfoFloatView view = cached.get();
+        if (view == null || view.getContext() != context) {
+            view = new AppInfoFloatView(context);
+            cached = new java.lang.ref.WeakReference<>(view);
+        }
+        view.show();
+    }
+
     private final FloatAppInfoBinding binding;
     private final AppInfoFloatViewAdapter adapter;
     private final String tag = AppInfoFloatView.class.getName();
@@ -62,6 +74,7 @@ public class AppInfoFloatView extends FrameLayout implements FloatInterface, Res
                 params.height = height;
                 binding.getRoot().setLayoutParams(params);
                 binding.expandButton.setIconResource(R.drawable.icon_zoom_in_map);
+                binding.expandButton.setContentDescription(getContext().getString(R.string.control_collapse_window));
             } else {
                 binding.contentBox.setVisibility(GONE);
                 DisplayUtil.setViewMargin(binding.expandButton, 0, 0, 0, 0);
@@ -71,7 +84,9 @@ public class AppInfoFloatView extends FrameLayout implements FloatInterface, Res
                 params.width = binding.expandButton.getWidth();
                 params.height = binding.expandButton.getHeight();
                 binding.getRoot().setLayoutParams(params);
-                binding.expandButton.setIconResource(R.drawable.icon_zoom_out_map);
+                // 收起时显示本功能的图标，方便在桌面上认出是哪个窗口
+                binding.expandButton.setIconResource(R.drawable.icon_apps);
+                binding.expandButton.setContentDescription(getContext().getString(R.string.control_expand_window));
 
             }
             FloatWindow.updateLayoutParam(tag);

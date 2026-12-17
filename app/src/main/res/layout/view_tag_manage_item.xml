@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content"
+    android:layout_marginEnd="16dp"
+    android:layout_marginBottom="?attr/defaultPadding">
+
+    <!-- 芯片尾部预留 102dp，把重命名、删除两个按钮收进芯片内部 -->
+    <com.google.android.material.chip.Chip
+        android:id="@+id/tagChip"
+        style="@style/Theme.TouchTool.Chip.Filter"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:ellipsize="end"
+        android:maxLines="1"
+        android:maxWidth="256dp"
+        app:chipEndPadding="102dp" />
+
+    <!-- 两个操作按钮叠在芯片尾部：点击各自生效，芯片本身仍负责跳分类/打标签 -->
+    <LinearLayout
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end|center_vertical"
+        android:layout_marginEnd="6dp"
+        android:orientation="horizontal">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/renameButton"
+            style="?attr/iconButton"
+            android:layout_width="?attr/minTouchTargetSize"
+            android:layout_height="?attr/minTouchTargetSize"
+            android:contentDescription="@string/tag_rename"
+            android:padding="6dp"
+            app:icon="@drawable/icon_edit"
+            app:iconSize="20dp"
+            app:iconTint="?attr/colorOnSurfaceVariant" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/deleteButton"
+            style="?attr/iconButton"
+            android:layout_width="?attr/minTouchTargetSize"
+            android:layout_height="?attr/minTouchTargetSize"
+            android:contentDescription="@string/tag_delete"
+            android:padding="6dp"
+            app:icon="@drawable/icon_delete"
+            app:iconSize="20dp"
+            app:iconTint="?attr/colorError" />
+
+    </LinearLayout>
+
+</FrameLayout>

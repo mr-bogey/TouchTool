@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import top.bogey.touch_tool.MainApplication;
+import top.bogey.touch_tool.ui.MainActivity;
 import top.bogey.touch_tool.R;
 import top.bogey.touch_tool.bean.base.Identity;
 import top.bogey.touch_tool.bean.save.SearchHistorySaver;
@@ -79,8 +80,7 @@ public class TaskSearchItemAdapter extends RecyclerView.Adapter<TaskSearchItemAd
                     }
                 }
 
-                NavController controller = Navigation.findNavController(MainApplication.getInstance().getActivity(), R.id.conView);
-                controller.navigate(top.bogey.touch_tool.ui.task.TaskViewDirections.actionTaskToBlueprint(task.getId()));
+                MainActivity.openBlueprint(task.getId());
 
                 SearchHistorySaver.getInstance().addSearchHistory(tag);
             });

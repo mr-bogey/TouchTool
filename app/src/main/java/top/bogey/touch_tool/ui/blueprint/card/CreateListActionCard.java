@@ -5,18 +5,14 @@ import android.content.Context;
 import android.graphics.PointF;
 import android.graphics.RectF;
 import android.view.LayoutInflater;
-import android.widget.ArrayAdapter;
 
-import androidx.appcompat.widget.ListPopupWindow;
 
-import com.google.android.material.button.MaterialButton;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
-import top.bogey.touch_tool.R;
 import top.bogey.touch_tool.bean.action.Action;
 import top.bogey.touch_tool.bean.action.ActionCheckResult;
 import top.bogey.touch_tool.bean.action.list.ListActionLinkEventHandler;
@@ -38,7 +34,9 @@ import top.bogey.touch_tool.ui.blueprint.pin.PinLeftView;
 import top.bogey.touch_tool.ui.blueprint.pin.PinRightView;
 import top.bogey.touch_tool.ui.blueprint.pin.PinTopView;
 import top.bogey.touch_tool.ui.blueprint.pin.PinView;
+import top.bogey.touch_tool.ui.custom.ChoiceMenu;
 import top.bogey.touch_tool.utils.DisplayUtil;
+import android.view.View;
 
 @SuppressLint("ViewConstructor")
 public class CreateListActionCard extends ActionCard implements IDynamicPinCard {
@@ -71,18 +69,13 @@ public class CreateListActionCard extends ActionCard implements IDynamicPinCard 
 
         if (action instanceof MakeListAction) binding.valueSlot.setVisibility(GONE);
         binding.keySlot.setOnClickListener(v -> {
-            ListPopupWindow popup = new ListPopupWindow(getContext());
             List<PinInfo> pinInfoList = new ArrayList<>();
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), R.layout.widget_textview_item);
+            List<String> labels = new ArrayList<>();
             PIN_INFO_MAP.forEach((pinType, infoList) -> infoList.forEach(info -> {
-                adapter.add(info.getTitle());
+                labels.add(info.getTitle());
                 pinInfoList.add(info);
             }));
-            popup.setAdapter(adapter);
-            popup.setAnchorView(binding.keySlot);
-            popup.setModal(true);
-            popup.setWidth(DisplayUtil.measureArrayAdapterContentWidth(getContext(), adapter));
-            popup.setOnItemClickListener((parent, view, position, id) -> {
+            ChoiceMenu.show(binding.keySlot, labels, position -> {
                 PinInfo pinInfo = pinInfoList.get(position);
                 binding.keySlot.setText(pinInfo.getTitle());
                 if (action instanceof MakeListAction makeListAction) {
@@ -101,24 +94,17 @@ public class CreateListActionCard extends ActionCard implements IDynamicPinCard 
 
                     MapActionLinkEventHandler.onLinkedTo(makeMapAction.getDynamicTypePins(), makeMapAction.getDynamicKeyTypePins(), makeMapAction.getDynamicValueTypePins(), task, makeMapAction.getMapPin(), new Pin(new PinMap((PinObject) pinInfo.newInstance(), new PinObject(PinSubType.DYNAMIC))), true);
                 }
-                popup.dismiss();
             });
-            popup.show();
         });
 
         binding.valueSlot.setOnClickListener(v -> {
-            ListPopupWindow popup = new ListPopupWindow(getContext());
             List<PinInfo> pinInfoList = new ArrayList<>();
-            ArrayAdapter<String> adapter = new ArrayAdapter<>(getContext(), R.layout.widget_textview_item);
+            List<String> labels = new ArrayList<>();
             PIN_INFO_MAP.forEach((pinType, infoList) -> infoList.forEach(info -> {
-                adapter.add(info.getTitle());
+                labels.add(info.getTitle());
                 pinInfoList.add(info);
             }));
-            popup.setAdapter(adapter);
-            popup.setAnchorView(binding.valueSlot);
-            popup.setModal(true);
-            popup.setWidth(DisplayUtil.measureArrayAdapterContentWidth(getContext(), adapter));
-            popup.setOnItemClickListener((parent, view, position, id) -> {
+            ChoiceMenu.show(binding.valueSlot, labels, position -> {
                 PinInfo pinInfo = pinInfoList.get(position);
                 binding.valueSlot.setText(pinInfo.getTitle());
                 if (action instanceof MakeMapAction makeMapAction) {
@@ -131,9 +117,7 @@ public class CreateListActionCard extends ActionCard implements IDynamicPinCard 
 
                     MapActionLinkEventHandler.onLinkedTo(makeMapAction.getDynamicTypePins(), makeMapAction.getDynamicKeyTypePins(), makeMapAction.getDynamicValueTypePins(), task, mapPin, new Pin(new PinMap(new PinObject(PinSubType.DYNAMIC), (PinObject) pinInfo.newInstance())), true);
                 }
-                popup.dismiss();
             });
-            popup.show();
         });
         refreshKeyValueType();
     }
@@ -231,7 +215,8 @@ public class CreateListActionCard extends ActionCard implements IDynamicPinCard 
     @Override
     public void removePinView(Pin pin) {
         if (isListItem(pin)) {
-            pinViews.remove(pin.getId());
+            var removed = pinViews.remove(pin.getId());
+            if (removed != null) pin.removeListener(removed);
             pinAdapter.removePin(pin);
         } else {
             super.removePinView(pin);
@@ -256,8 +241,8 @@ public class CreateListActionCard extends ActionCard implements IDynamicPinCard 
     public boolean isEmptyPosition(float x, float y) {
         float scale = getScaleX();
 
-        List<MaterialButton> buttons = Arrays.asList(binding.editButton, binding.lockButton, binding.expandButton, binding.copyButton, binding.removeButton, binding.keySlot, binding.valueSlot);
-        for (MaterialButton button : buttons) {
+        List<View> buttons = Arrays.asList(binding.editButton, binding.lockButton, binding.expandButton, binding.copyButton, binding.removeButton, binding.keySlot, binding.valueSlot);
+        for (View button : buttons) {
             PointF pointF = DisplayUtil.getLocationRelativeToView(button, this);
             float px = pointF.x * scale;
             float py = pointF.y * scale;

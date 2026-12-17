@@ -21,9 +21,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/visibleButton"
+            android:contentDescription="@string/control_node_hide"
             style="?attr/iconButton"
-            android:layout_height="?attr/smallIconButtonSize"
-            android:translationX="-8dp"
+            android:layout_width="?attr/minTouchTargetSize"
+            android:layout_height="?attr/minTouchTargetSize"
             app:icon="@drawable/icon_visibility" />
 
         <com.google.android.material.textview.MaterialTextView
@@ -32,7 +33,6 @@
             android:layout_height="wrap_content"
             android:layout_gravity="center_vertical"
             android:layout_marginVertical="?attr/defaultOffset"
-            android:layout_marginStart="-8dp"
             android:layout_weight="1"
             android:breakStrategy="simple"
             android:ellipsize="end"
@@ -41,8 +41,10 @@
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/infoButton"
+            android:contentDescription="@string/control_node_info"
             style="?attr/iconButton"
-            android:layout_height="?attr/smallIconButtonSize"
+            android:layout_width="?attr/minTouchTargetSize"
+            android:layout_height="?attr/minTouchTargetSize"
             app:icon="@drawable/icon_info" />
 
     </LinearLayout>

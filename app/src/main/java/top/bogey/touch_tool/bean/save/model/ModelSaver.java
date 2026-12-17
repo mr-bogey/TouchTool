@@ -87,6 +87,13 @@ public class ModelSaver {
         mmkv.removeValueForKey(id);
     }
 
+    // 保存已有模型的改动（如 OCR 检测参数）
+    public void saveModel(LiteRTModel model) {
+        if (model == null) return;
+        modelMap.put(model.getId(), model);
+        mmkv.encode(model.getId(), GsonUtil.toJson(model));
+    }
+
     public List<LiteRTModel> getModelList(LiteRTModel.ModelType type) {
         List<LiteRTModel> list = new ArrayList<>();
         modelMap.values().forEach(modelInfo -> {

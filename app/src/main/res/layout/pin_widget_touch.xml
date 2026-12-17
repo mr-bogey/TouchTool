@@ -12,6 +12,7 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/pickButton"
+        android:contentDescription="@string/control_touch_pick"
         style="?attr/iconButtonOutlined"
         app:icon="@drawable/icon_gesture" />
 

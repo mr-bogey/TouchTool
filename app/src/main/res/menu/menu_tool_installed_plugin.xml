@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <item
+        android:id="@+id/refresh"
+        android:icon="@drawable/icon_refresh"
+        app:iconTint="?attr/colorControlNormal"
+        android:title="@string/installed_plugin_refresh"
+        app:showAsAction="always" />
+
+</menu>

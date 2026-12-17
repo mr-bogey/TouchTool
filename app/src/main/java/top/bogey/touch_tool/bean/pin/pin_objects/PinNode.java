@@ -7,7 +7,6 @@ import com.google.gson.JsonObject;
 import java.util.Objects;
 
 import top.bogey.touch_tool.bean.other.NodeInfo;
-import top.bogey.touch_tool.utils.GsonUtil;
 
 public class PinNode extends PinObject {
     private transient NodeInfo nodeInfo;
@@ -45,7 +44,8 @@ public class PinNode extends PinObject {
             if (nodeInfo.node != null) {
                 pinNode.nodeInfo = new NodeInfo(nodeInfo.node);
             } else {
-                pinNode.nodeInfo = GsonUtil.copy(nodeInfo, NodeInfo.class);
+                // 冻结副本（node 为空）走 Gson 复制会丢 children，改用冻结构造保住子树
+                pinNode.nodeInfo = nodeInfo.snapshot();
             }
         }
         return pinNode;

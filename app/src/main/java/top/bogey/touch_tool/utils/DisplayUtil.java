@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.Configuration;
+import android.content.res.Resources;
 import android.content.res.TypedArray;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
@@ -15,11 +16,16 @@ import android.graphics.PointF;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
+import android.hardware.display.DisplayManager;
+import android.os.Build;
 import android.util.DisplayMetrics;
 import android.util.Size;
+import android.util.SparseIntArray;
+import android.view.Display;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
+import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
@@ -28,6 +34,7 @@ import android.widget.ListView;
 import androidx.annotation.ColorInt;
 import androidx.appcompat.widget.ListPopupWindow;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -35,14 +42,53 @@ import java.util.List;
 public class DisplayUtil {
     private static int statusHeight = -1;
 
+    // 系统栏边距按「屏幕尺寸」缓存：旋转/分辨率变化时尺寸会变，自动失效
+    private static Size insetsCacheSize;
+    private static Rect insetsCache;
+
+    // 属性色按 Theme 与当前昼夜配置缓存，避免同一 Theme 在配置变化后沿用旧值。
+    // 蓝图每张卡构造都要解析三四个属性色（每次都 obtainStyledAttributes），1000 张卡就是几千次，
+    // 这里按 (Theme, attr) 只解析一次；Theme 为 null（部分测试/非界面 Context）时退回直读。
+    // 样式序列相同的 Theme 可能相等，但动态色资源表不同。额外核对实例，弱引用避免留住窗口。
+    private record ThemeColors(WeakReference<Resources.Theme> owner, int nightMode, SparseIntArray colors) {}
+    private static final java.util.WeakHashMap<Resources.Theme, ThemeColors> ATTR_COLOR_CACHE = new java.util.WeakHashMap<>();
+
     @ColorInt
     public static int getAttrColor(Context context, int id) {
+        if (context == null) return 0;
+        Resources.Theme theme = context.getTheme();
+        if (theme == null) return resolveAttrColor(context, id);
+
+        int nightMode = context.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        synchronized (ATTR_COLOR_CACHE) {
+            ThemeColors entry = ATTR_COLOR_CACHE.get(theme);
+            if (entry == null || entry.owner().get() != theme || entry.nightMode() != nightMode) {
+                entry = new ThemeColors(new WeakReference<>(theme), nightMode, new SparseIntArray());
+                ATTR_COLOR_CACHE.put(theme, entry);
+            }
+            SparseIntArray cache = entry.colors();
+            int index = cache.indexOfKey(id);
+            if (index >= 0) return cache.valueAt(index);
+            int color = resolveAttrColor(context, id);
+            cache.put(id, color);
+            return color;
+        }
+    }
+
+    // 未命中缓存时的真实解析（一次 obtainStyledAttributes）
+    @ColorInt
+    private static int resolveAttrColor(Context context, int id) {
         int[] attrs = {id};
         try (TypedArray typedArray = context.obtainStyledAttributes(attrs)) {
-            int resourceId = typedArray.getResourceId(0, 0);
-            return context.getColor(resourceId);
-        } catch (Exception e) {
-            return 0;
+            // 直接取主题已解析的颜色，避免二次查资源时按系统模式选到另一套色板。
+            return typedArray.getColor(0, Color.TRANSPARENT);
+        }
+    }
+
+    // 手动清空属性色缓存（主题被就地改动、又没换 Theme 对象的场景）
+    public static void clearAttrColorCache() {
+        synchronized (ATTR_COLOR_CACHE) {
+            ATTR_COLOR_CACHE.clear();
         }
     }
 
@@ -59,7 +105,8 @@ public class DisplayUtil {
 
     @ColorInt
     public static int getTextColor(@ColorInt int backgroundColor) {
-        return Color.luminance(backgroundColor) > 0.5 ? Color.BLACK : Color.WHITE;
+        // 黑白文字的对比度在此亮度相等，取较高的一侧。
+        return Color.luminance(backgroundColor) > 0.179f ? Color.BLACK : Color.WHITE;
     }
 
     public static float dp2px(Context context, float dp) {
@@ -90,6 +137,16 @@ public class DisplayUtil {
         return new Rect(0, 0, size.getWidth(), size.getHeight());
     }
 
+    // 定向手势按目标屏幕实际的逻辑宽高取坐标，失效的副屏返回空区域。
+    public static Rect getScreenArea(Context context, int displayId) {
+        if (displayId == Display.DEFAULT_DISPLAY) return getScreenArea(context);
+        DisplayManager manager = context.getSystemService(DisplayManager.class);
+        Display display = manager == null ? null : manager.getDisplay(displayId);
+        Point size = new Point();
+        if (display != null && display.isValid()) display.getRealSize(size);
+        return new Rect(0, 0, size.x, size.y);
+    }
+
     public static Size getScreenSize(Context context) {
         Point point = new Point();
         // 获取屏幕宽高
@@ -100,6 +157,66 @@ public class DisplayUtil {
     public static int getScreenWidth(Context context) {
         Size size = getScreenSize(context);
         return Math.min(size.getWidth(), size.getHeight());
+    }
+
+    // 系统栏（状态栏/导航栏/刘海）占用的边距：left/top/right/bottom，供浮窗按安全区夹取
+    @SuppressLint({"DiscouragedApi", "InternalInsetResource"})
+    public static Rect getSystemBarInsets(Context context) {
+        return getSystemBarInsets(context, getScreenSize(context));
+    }
+
+    private static Rect getSystemBarInsets(Context context, Size size) {
+        synchronized (DisplayUtil.class) {
+            if (insetsCacheSize != null && insetsCache != null && insetsCacheSize.equals(size)) {
+                return new Rect(insetsCache);
+            }
+        }
+        Rect insets = readSystemBarInsets(context);
+        synchronized (DisplayUtil.class) {
+            insetsCacheSize = size;
+            insetsCache = new Rect(insets);
+        }
+        return insets;
+    }
+
+    private static Rect readSystemBarInsets(Context context) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                WindowManager manager = (WindowManager) context.getSystemService(Context.WINDOW_SERVICE);
+                if (manager != null) {
+                    // 用 maximumWindowMetrics 与 getRealSize 保持整屏基准，分屏/自由窗口下不缩成应用窗口；
+                    // getInsetsIgnoringVisibility 在导航栏临时隐藏时仍按「存在」预留，提示框不会跳变
+                    WindowInsets insets = manager.getMaximumWindowMetrics().getWindowInsets();
+                    android.graphics.Insets barInsets = insets.getInsetsIgnoringVisibility(
+                            WindowInsets.Type.statusBars()
+                                    | WindowInsets.Type.displayCutout()
+                                    | WindowInsets.Type.navigationBars());
+                    return new Rect(barInsets.left, barInsets.top, barInsets.right, barInsets.bottom);
+                }
+            } catch (Exception e) {
+                AppLog.e("显示", "读取系统栏失败", e);
+            }
+        }
+        // API < 30 回退：status_bar_height / navigation_bar_height 资源值；
+        // navigation_bar_height 在部分手势导航设备上是三键高度，偏保守但安全
+        return new Rect(0, getStatusBarHeight(context), 0, getNavigationBarHeight(context));
+    }
+
+    // 浮窗安全区：整块屏幕去掉系统栏，基准与 getScreenSize 一致
+    public static Rect getSafeArea(Context context) {
+        Size size = getScreenSize(context);
+        Rect insets = getSystemBarInsets(context, size);
+        FloatPositionMath.SafeBounds bounds = FloatPositionMath.safeBounds(size.getWidth(), size.getHeight(),
+                insets.left, insets.top, insets.right, insets.bottom);
+        return new Rect(bounds.left(), bounds.top(), bounds.right(), bounds.bottom());
+    }
+
+    @SuppressLint({"DiscouragedApi", "InternalInsetResource"})
+    public static int getNavigationBarHeight(Context context) {
+        int navigationBarHeight = 0;
+        int resourceId = context.getResources().getIdentifier("navigation_bar_height", "dimen", "android");
+        if (resourceId > 0) navigationBarHeight = context.getResources().getDimensionPixelSize(resourceId);
+        return navigationBarHeight;
     }
 
     @SuppressLint({"DiscouragedApi", "InternalInsetResource"})
@@ -129,14 +246,19 @@ public class DisplayUtil {
 
     // 不用getLocationOnScreen，因为这种方法没有考虑缩放
     public static PointF getLocationRelativeToView(View view, View relativeView) {
-        PointF pointF = new PointF(view.getX(), view.getY());
+        return getLocationRelativeToView(view, relativeView, new PointF());
+    }
+
+    // 复用调用方的 PointF：绘制阶段每条连线每帧都要取两端坐标，别再额外分配
+    public static PointF getLocationRelativeToView(View view, View relativeView, PointF out) {
+        out.set(view.getX(), view.getY());
         ViewParent viewParent = view.getParent();
         while (viewParent != null && viewParent != relativeView) {
             View parentView = (View) viewParent;
-            pointF.offset(parentView.getX(), parentView.getY());
+            out.offset(parentView.getX(), parentView.getY());
             viewParent = viewParent.getParent();
         }
-        return pointF;
+        return out;
     }
 
     public static void setViewWidth(View view, int width) {
@@ -182,6 +304,8 @@ public class DisplayUtil {
         Size screenSize = DisplayUtil.getScreenSize(context);
         int maxHeight = screenSize.getHeight() - location[1] - anchorView.getHeight();
         int minHeight = (int) DisplayUtil.dp2px(context, 32);
+        // 锚点贴近屏幕底边时沿用系统向上展开的高度。
+        if (maxHeight < minHeight) return;
         height = Math.clamp(height, minHeight, maxHeight);
         popup.setHeight(height);
         popup.show();
@@ -355,12 +479,25 @@ public class DisplayUtil {
         return maxWidth;
     }
 
-    public static native MatchResult nativeMatchTemplate(Bitmap bitmap, Bitmap template, int speed, boolean canny);
+    // native 只接受 ARGB_8888 位图，其它配置先转换一份；返回原对象时调用方不要回收
+    public static Bitmap ensureArgb8888(Bitmap bitmap) {
+        if (bitmap == null || bitmap.getConfig() == Bitmap.Config.ARGB_8888) return bitmap;
+        try {
+            return bitmap.copy(Bitmap.Config.ARGB_8888, false);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+
+
+    public static native MatchResult nativeMatchTemplate(Bitmap bitmap, Bitmap template, int downsample, double[] scales, boolean canny);
 
     public static Rect matchTemplate(Bitmap bitmap, Bitmap template, Rect area, int similarity) {
         return matchTemplate(bitmap, template, area, similarity, 0, false);
     }
 
+    // speed 是缩放选项的下标，解析规则与图片卡片一致。
     public static Rect matchTemplate(Bitmap bitmap, Bitmap template, Rect area, int similarity, int speed, boolean canny) {
         MatchResult matchResult = matchTemplateResult(bitmap, template, area, similarity, speed, canny);
         if (matchResult == null) return null;
@@ -370,79 +507,202 @@ public class DisplayUtil {
     public static MatchResult matchTemplateResult(Bitmap bitmap, Bitmap template, Rect area, int similarity) {
         return matchTemplateResult(bitmap, template, area, similarity, 0, false);
     }
-
     public static MatchResult matchTemplateResult(Bitmap bitmap, Bitmap template, Rect area, int similarity, int speed, boolean canny) {
-        if (bitmap == null) return null;
-        if (template == null) return null;
-        // 如果图片尺寸小于模板尺寸，则不匹配
-        if (bitmap.getWidth() < template.getWidth() || bitmap.getHeight() < template.getHeight()) return null;
-
-        if (area == null) area = new Rect();
-
-        Bitmap tmp = null;
-        if (!area.isEmpty()) {
-            bitmap = safeClipBitmap(bitmap, area.left, area.top, area.width(), area.height());
-            tmp = bitmap;
-            if (bitmap == null) return null;
-        }
-
-        MatchResult matchResult = nativeMatchTemplate(bitmap, template, (int) Math.pow(2, speed), canny);
-        if (tmp != null) tmp.recycle();
-        if (matchResult == null) return null;
-        AppLog.d("图像", "matchTemplateResult: value = " + matchResult.value);
-        if (matchResult.value * 100 < similarity) return null;
-        matchResult.area.offset(area.left, area.top);
-        return matchResult;
+        ImageMatchUtil.MatchScale scale = ImageMatchUtil.resolveIndex(speed);
+        return matchTemplateResult(bitmap, template, area, similarity, scale.downsample(), scale.scales(), canny);
     }
 
-    public static native List<MatchResult> nativeMatchAllTemplate(Bitmap bitmap, Bitmap template, int similarity, int speed, boolean canny);
+    // downsample: 整体降采样倍数（旧「两倍/四倍」语义）；scales: 模板缩放比例数组（多尺度搜索）
+    public static MatchResult matchTemplateResult(Bitmap bitmap, Bitmap template, Rect area, int similarity, int downsample, double[] scales, boolean canny) {
+        if (bitmap == null || template == null) return null;
+
+        Bitmap srcArgb = ensureArgb8888(bitmap);
+        Bitmap tmplArgb = ensureArgb8888(template);
+        if (srcArgb == null || tmplArgb == null) {
+            recycleExtra(bitmap, srcArgb);
+            recycleExtra(template, tmplArgb);
+            return null;
+        }
+
+        Bitmap clip = null;
+        try {
+            Bitmap src = srcArgb;
+            Rect clipArea = area == null ? new Rect() : area;
+            if (!clipArea.isEmpty()) {
+                clip = safeClipBitmap(srcArgb, clipArea.left, clipArea.top, clipArea.width(), clipArea.height());
+                if (clip == null) return null;
+                src = clip;
+            }
+
+            MatchResult matchResult = nativeMatchTemplate(src, tmplArgb, downsample, scales, canny);
+            if (matchResult == null || matchResult.area.isEmpty()) return null;
+            AppLog.d("图像", "matchTemplateResult: value = " + matchResult.value + ", scale = " + matchResult.scale);
+            if (matchResult.value * 100 < similarity) return null;
+            matchResult.area.offset(clipArea.left, clipArea.top);
+            return matchResult;
+        } finally {
+            recycleExtra(srcArgb, clip);
+            recycleExtra(bitmap, srcArgb);
+            recycleExtra(template, tmplArgb);
+        }
+    }
+
+    // 自己复制出来的位图用完即回收，原图不动
+    private static void recycleExtra(Bitmap origin, Bitmap converted) {
+        if (converted != null && converted != origin && !converted.isRecycled()) converted.recycle();
+    }
+
+    public static native List<MatchResult> nativeMatchAllTemplate(Bitmap bitmap, Bitmap template, int similarity, int downsample, double[] scales, boolean canny);
 
     public static synchronized List<MatchResult> matchAllTemplate(Bitmap bitmap, Bitmap template, Rect area, int similarity, int speed, boolean canny) {
-        if (bitmap == null) return null;
-        if (template == null) return null;
-        // 如果图片尺寸小于模板尺寸，则不匹配
-        if (bitmap.getWidth() < template.getWidth() || bitmap.getHeight() < template.getHeight()) return null;
+        ImageMatchUtil.MatchScale scale = ImageMatchUtil.resolveIndex(speed);
+        return matchAllTemplate(bitmap, template, area, similarity, scale.downsample(), scale.scales(), canny);
+    }
 
-        if (area == null) area = new Rect();
+    // downsample: 整体降采样倍数；scales: 模板缩放比例数组，跨尺度结果统一去重后按分数降序
+    public static synchronized List<MatchResult> matchAllTemplate(Bitmap bitmap, Bitmap template, Rect area, int similarity, int downsample, double[] scales, boolean canny) {
+        if (bitmap == null || template == null) return null;
 
-        Bitmap tmp = null;
-        if (!area.isEmpty()) {
-            bitmap = safeClipBitmap(bitmap, area.left, area.top, area.width(), area.height());
-            tmp = bitmap;
-            if (bitmap == null) return null;
+        Bitmap srcArgb = ensureArgb8888(bitmap);
+        Bitmap tmplArgb = ensureArgb8888(template);
+        if (srcArgb == null || tmplArgb == null) {
+            recycleExtra(bitmap, srcArgb);
+            recycleExtra(template, tmplArgb);
+            return null;
         }
 
-        List<MatchResult> matchResults = nativeMatchAllTemplate(bitmap, template, similarity, (int) Math.pow(2, speed), canny);
-        if (tmp != null) tmp.recycle();
+        Bitmap clip = null;
+        try {
+            Bitmap src = srcArgb;
+            Rect clipArea = area == null ? new Rect() : area;
+            if (!clipArea.isEmpty()) {
+                clip = safeClipBitmap(srcArgb, clipArea.left, clipArea.top, clipArea.width(), clipArea.height());
+                if (clip == null) return null;
+                src = clip;
+            }
 
-        if (matchResults == null || matchResults.isEmpty()) return null;
-        matchResults.sort(Comparator.comparingDouble(result -> result.value));
-        List<MatchResult> resultList = new ArrayList<>();
-        for (int i = matchResults.size() - 1; i >= 0; i--) {
-            MatchResult result = matchResults.get(i);
-            result.area.offset(area.left, area.top);
-            resultList.add(result);
+            List<MatchResult> matchResults = nativeMatchAllTemplate(src, tmplArgb, similarity, downsample, scales, canny);
+            if (matchResults == null || matchResults.isEmpty()) return null;
+
+            matchResults.sort(Comparator.comparingDouble(result -> result.value));
+            List<MatchResult> resultList = new ArrayList<>();
+            for (int i = matchResults.size() - 1; i >= 0; i--) {
+                MatchResult result = matchResults.get(i);
+                result.area.offset(clipArea.left, clipArea.top);
+                resultList.add(result);
+            }
+            return resultList;
+        } finally {
+            recycleExtra(srcArgb, clip);
+            recycleExtra(bitmap, srcArgb);
+            recycleExtra(template, tmplArgb);
         }
-        return resultList;
     }
 
     public static native List<MatchResult> nativeMatchColor(Bitmap bitmap, int[] color, int similarity);
+
+    // 金字塔匹配：顶层粗搜候选，逐层在 1.5 倍窗口内精化，原分辨率按严格阈值定案
+    public static native List<MatchResult> nativeMatchAllTemplatePyramid(Bitmap bitmap, Bitmap template, int similarity, double[] scales, boolean canny, int maxLevel);
+
+    public static synchronized List<MatchResult> matchAllTemplatePyramid(Bitmap bitmap, Bitmap template, Rect area, int similarity, double[] scales, boolean canny, int maxLevel) {
+        if (bitmap == null || template == null) return null;
+
+        Bitmap srcArgb = ensureArgb8888(bitmap);
+        Bitmap tmplArgb = ensureArgb8888(template);
+        if (srcArgb == null || tmplArgb == null) {
+            recycleExtra(bitmap, srcArgb);
+            recycleExtra(template, tmplArgb);
+            return null;
+        }
+
+        Bitmap clip = null;
+        try {
+            Bitmap src = srcArgb;
+            Rect clipArea = area == null ? new Rect() : area;
+            if (!clipArea.isEmpty()) {
+                clip = safeClipBitmap(srcArgb, clipArea.left, clipArea.top, clipArea.width(), clipArea.height());
+                if (clip == null) return null;
+                src = clip;
+            }
+
+            List<MatchResult> matchResults = nativeMatchAllTemplatePyramid(src, tmplArgb, similarity, scales, canny, maxLevel);
+            if (matchResults == null || matchResults.isEmpty()) return null;
+
+            matchResults.sort(Comparator.comparingDouble(result -> result.value));
+            List<MatchResult> resultList = new ArrayList<>();
+            for (int i = matchResults.size() - 1; i >= 0; i--) {
+                MatchResult result = matchResults.get(i);
+                result.area.offset(clipArea.left, clipArea.top);
+                resultList.add(result);
+            }
+            return resultList;
+        } finally {
+            recycleExtra(srcArgb, clip);
+            recycleExtra(bitmap, srcArgb);
+            recycleExtra(template, tmplArgb);
+        }
+    }
+
+    // 金字塔单点匹配：取全部命中里分数最高的一处
+    public static MatchResult matchTemplateResultPyramid(Bitmap bitmap, Bitmap template, Rect area, int similarity, double[] scales, boolean canny, int maxLevel) {
+        List<MatchResult> results = matchAllTemplatePyramid(bitmap, template, area, similarity, scales, canny, maxLevel);
+        if (results == null || results.isEmpty()) return null;
+        return results.get(0);
+    }
+
+    // 多点找色：colors[0] 为首色，offsets 为各点相对首色的 dx,dy 对
+    public static native List<MatchResult> nativeFindMultiColors(Bitmap bitmap, int[] colors, int[] offsets, int threshold, int limit);
+
+    public static synchronized List<Rect> matchMultiColors(Bitmap bitmap, int[] colors, int[] offsets, int threshold, Rect area, int limit) {
+        if (bitmap == null || colors == null || colors.length == 0) return null;
+
+        Bitmap srcArgb = ensureArgb8888(bitmap);
+        if (srcArgb == null) return null;
+
+        Bitmap clip = null;
+        try {
+            Bitmap src = srcArgb;
+            Rect clipArea = area == null ? new Rect() : area;
+            if (!clipArea.isEmpty()) {
+                clip = safeClipBitmap(srcArgb, clipArea.left, clipArea.top, clipArea.width(), clipArea.height());
+                if (clip == null) return null;
+                src = clip;
+            }
+
+            List<MatchResult> matchResults = nativeFindMultiColors(src, colors, offsets == null ? new int[0] : offsets, threshold, limit);
+            if (matchResults == null || matchResults.isEmpty()) return null;
+
+            List<Rect> rectList = new ArrayList<>();
+            for (MatchResult result : matchResults) {
+                result.area.offset(clipArea.left, clipArea.top);
+                rectList.add(result.area);
+            }
+            return rectList;
+        } finally {
+            recycleExtra(srcArgb, clip);
+            recycleExtra(bitmap, srcArgb);
+        }
+    }
 
     public static synchronized List<Rect> matchColor(Bitmap bitmap, int color, Rect area, int similarity) {
         if (bitmap == null) return null;
         if (area == null) area = new Rect();
 
-        Bitmap tmp = null;
+        Bitmap source = bitmap;
         if (!area.isEmpty()) {
             bitmap = safeClipBitmap(bitmap, area.left, area.top, area.width(), area.height());
-            tmp = bitmap;
             if (bitmap == null) return null;
         }
 
         int[] rgb = {Color.red(color), Color.green(color), Color.blue(color)};
 
-        List<MatchResult> matchResults = nativeMatchColor(bitmap, rgb, similarity);
-        if (tmp != null) tmp.recycle();
+        List<MatchResult> matchResults;
+        try {
+            matchResults = nativeMatchColor(bitmap, rgb, similarity);
+        } finally {
+            // 不可变位图整图裁剪可以返回原对象，只释放新创建的裁剪图。
+            recycleExtra(source, bitmap);
+        }
 
         if (matchResults == null || matchResults.isEmpty()) return null;
         matchResults.sort(Comparator.comparingDouble(result -> result.value));

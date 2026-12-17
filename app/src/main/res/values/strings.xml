@@ -1,6 +1,5 @@
 <resources>
-    <string name="main_activity_filter_name">导入任务</string>
-    <string name="instant_activity_filter_name">执行或触发任务</string>
+    <string name="blueprint_fit_all">适应整图</string>
 
     <string name="common_package">top.bogey.common</string>
     <string name="common_name">通用</string>
@@ -17,7 +16,6 @@
 
     <!-- 复制 -->
     <string name="copy_tips">已复制</string>
-    <string name="copy_ttp_url">任务连接</string>
 
     <!-- 时间 -->
     <string name="hours">%d小时</string>
@@ -32,14 +30,23 @@
 
     <!-- 任务标签 -->
     <string name="tag_empty">未分类</string>
-    <string name="tag_shortcut">快捷方式</string>
-    <string name="tag_add">添加新的标签</string>
     <string name="tag_remove">确认要删除这个标签吗？</string>
+    <string name="tag_remove_tips">确认要删除这个标签吗？%1$d 个任务正在使用，删除后这些任务将不再带有它。</string>
+    <string name="tag_rename">重命名标签</string>
+    <string name="tag_rename_desc">重命名标签 %s</string>
+    <string name="tag_delete">删除标签</string>
+    <string name="tag_delete_desc">删除标签 %s</string>
+    <string name="tag_merge_tips">「%1$s」已存在，重命名后会合并两个标签，确定吗？</string>
+    <string name="tag_reserved">「未分类」是内置分类，不能作为标签名</string>
+    <string name="tag_name_empty">标签名不能为空</string>
+    <string name="tag_name_too_long">标签名最多 %1$d 个字</string>
+    <string name="tag_exists">标签已存在</string>
+    <string name="tag_deleted">已删除标签「%s」</string>
+    <string name="tag_empty_tips">还没有标签，点右下角 + 新建</string>
 
     <!-- 标题 -->
     <string name="task">任务</string>
     <string name="tool">工具</string>
-    <string name="blueprint">蓝图</string>
     <string name="setting">设置</string>
 
     <!-- 底部菜单 -->
@@ -47,15 +54,12 @@
     <string name="remove_task">删除</string>
     <string name="remove_tips">删除之后无法撤回，确定要删除吗？</string>
     <string name="export_task">导出</string>
-    <string name="export_task_tips">导出并发送</string>
     <string name="import_task">导入</string>
     <string name="file_name">文件名称</string>
-    <string name="move_task">标签</string>
 
     <!-- 任务界面相关 -->
     <string name="title">标题</string>
     <string name="des">描述</string>
-    <string name="creator">创建者</string>
     <string name="tag">标签</string>
     <string name="copy_title">%s_复制</string>
     <string name="force_delete">强制删除</string>
@@ -66,37 +70,104 @@
     <string name="task_search_hint">搜索任务名称、拼音</string>
     <string name="task_search_history">搜索历史</string>
     <string name="task_search_result">搜索结果</string>
+    <string name="task_search_clean">清除搜索</string>
+    <string name="task_search_empty">没找到匹配的任务</string>
     <string name="task_tag_add">添加标签</string>
     <string name="task_delete_tips">有%d个任务调用了此任务，分别是：</string>
-    <string name="tasks_delete_tips">有%d个任务调用了这些任务，分别是：</string>
+    <string name="task_empty">这个分类还没有任务</string>
+    <string name="task_empty_desc">点右下角 + 新建任务，或从文件导入</string>
+    <string name="task_loading">载入中…</string>
 
     <string name="task_import">导入任务</string>
     <string name="task_import_tag">导入分类</string>
     <string name="task_import_copy">导入副本</string>
-    <string name="task_import_desc">从你选择的文件中选择需要导入的任务配置和通用自定义卡片</string>
     <string name="task_import_error_tips">将覆盖本地任务“%s”</string>
     <string name="task_import_copy_tips">本地已存在“%s”，将导入为副本</string>
+    <string name="task_import_problem_title">导入检查：%1$d 个任务可能不完整</string>
+    <string name="task_import_problem_task">任务「%1$s」</string>
+    <string name="task_import_problem_unknown">%1$d 张卡的类型这个版本没有，导入后会消失</string>
+    <string name="task_import_problem_missing">%1$d 个动作数据读不出来，导入后这些卡会消失</string>
+    <string name="task_import_problem_task_missing">整个任务读不出来，导入后这个任务会消失</string>
+    <string name="task_import_problem_links">%1$d 条连线指向已不存在的卡</string>
+    <string name="task_import_problem_names">涉及：%1$s</string>
 
     <string name="task_export">导出任务</string>
-    <string name="task_export_desc">选择需要导出的任务配置和通用自定义卡片到你选择的文件夹中</string>
-    <string name="task_export_task_reference">引用任务：</string>
-    <string name="task_export_var_reference">引用变量：</string>
 
     <string name="task_exchange_to_custom">转换为任务内自定义任务</string>
 
     <string name="variable_add">添加变量</string>
     <string name="variable_update">修改变量</string>
-    <string name="variable_need_save">需要保存变量值</string>
     <string name="variable_delete_tips">有%d个任务引用了此变量，分别是：</string>
 
     <!-- 蓝图界面相关 -->
     <string name="task_running_log">任务日志</string>
-    <string name="task_running_log_switch">切换日志开关</string>
-    <string name="task_running_log_clear">清除日志</string>
     <string name="task_running_detail_log">记录日志细节</string>
     <string name="task_running_log_load_error">日志加载失败</string>
 
     <string name="task_capture">任务截图</string>
+    <string name="task_capture_tips">图片尺寸 %1$d × %2$d</string>
+    <string name="task_capture_generating">正在按原始尺寸生成截图…</string>
+    <string name="task_capture_failed">截图生成失败</string>
+
+    <string name="task_code">任务代码</string>
+    <string name="task_code_format">格式化</string>
+    <string name="task_code_applied">任务代码已应用</string>
+    <string name="task_code_error_action">第 %1$d 个动作：%2$s</string>
+    <string name="task_code_failed">应用失败：%1$s</string>
+
+    <string name="task_code_field_title">标题</string>
+    <string name="task_code_field_description">描述</string>
+    <string name="task_code_field_flag">标记</string>
+    <string name="task_code_field_tags">标签</string>
+    <string name="task_code_field_variable">变量</string>
+    <string name="task_code_field_subtask">子任务</string>
+    <string name="task_code_field_action">动作</string>
+    <string name="task_code_flag_debug">记录日志细节</string>
+    <string name="task_code_tags_empty">还没有可选的标签</string>
+    <string name="task_code_variable_add">新建变量…</string>
+    <string name="task_code_variable_title">变量名</string>
+    <string name="task_code_variable_type">变量类型</string>
+    <string name="task_code_variable_name_default">新变量</string>
+    <string name="task_code_subtask_add">新建子任务…</string>
+    <string name="task_code_subtask_title">子任务名</string>
+    <string name="task_code_subtask_name_default">新子任务</string>
+    <string name="task_code_action_pick">插入动作</string>
+    <string name="task_code_action_search">搜索动作</string>
+    <string name="task_code_action_empty">没有匹配的动作</string>
+    <string name="task_code_action_manage">管理动作…</string>
+    <string name="task_code_action_list">动作列表</string>
+    <string name="task_code_action_insert">插入动作…</string>
+    <string name="task_code_action_delete">删除动作</string>
+    <string name="task_code_action_move_up">已在最前，无法上移</string>
+    <string name="task_code_action_move_down">已在最后，无法下移</string>
+    <string name="task_code_rename">重命名</string>
+    <string name="task_code_delete">删除</string>
+    <string name="task_code_move_up">上移</string>
+    <string name="task_code_move_down">下移</string>
+    <string name="task_code_subtask_code">子任务代码</string>
+    <string name="task_code_subtask_edit">编辑子任务代码</string>
+    <string name="task_code_variable_edit">编辑变量类型</string>
+    <string name="task_code_variable_kind">类型</string>
+    <string name="task_code_variable_key_type">键类型</string>
+    <string name="task_code_variable_value_type">值类型</string>
+    <string name="task_code_variable_element_type">元素类型</string>
+    <string name="task_code_variable_type_reset">改类型会重置变量当前的值</string>
+    <string name="task_code_variable_type_error">该类型的变量不支持切换到这个类型</string>
+    <string name="task_code_field_locate">定位</string>
+    <string name="task_code_locate">定位卡片代码</string>
+    <string name="task_code_locate_action">定位到代码</string>
+    <string name="task_code_locate_missing">文本里找不到这张卡片的代码</string>
+    <string name="task_code_card_code">卡片代码</string>
+    <string name="task_code_card_pick">选择卡片</string>
+    <string name="task_code_search">搜索</string>
+    <string name="task_code_copy">复制</string>
+    <string name="task_code_paste">粘贴</string>
+    <string name="task_code_delete_text">删除</string>
+    <string name="task_code_copied">已复制 %1$d 个字符</string>
+    <string name="task_code_copy_empty">没有可复制的内容</string>
+    <string name="task_code_paste_empty">剪贴板为空</string>
+    <string name="task_code_search_not_found">没找到匹配内容</string>
+    <string name="task_code_delete_nothing">光标不在卡片代码里，先选中要删除的文本</string>
 
     <string name="select_action_group_global">全局</string>
     <string name="select_action_group_private">自有</string>
@@ -118,6 +189,9 @@
 
     <string name="multi_select">多选</string>
     <string name="multi_select_search">搜索选项</string>
+    <string name="multi_select_all">全部</string>
+    <string name="multi_select_empty">无匹配选项</string>
+    <string name="multi_select_clear">清空</string>
 
     <string name="search_card_count">%d/%d</string>
 
@@ -127,11 +201,9 @@
     <string name="bind_service_failed_tips">绑定服务失败</string>
 
     <string name="check_pin_linkable_error">针脚类型不匹配</string>
-    <string name="check_need_super_user_error">需要超级用户权限</string>
+    <string name="check_need_super_user_error">需要 Root 或 Shizuku 超级用户权限</string>
     <string name="check_need_ocr_module_error">需要Ocr模型</string>
     <string name="check_not_exist_variable_error">引用的变量不存在</string>
-    <string name="check_action_deprecated_error">动作已过期，请用其他动作替换</string>
-    <string name="check_android_version_9_error">需要Android 9.0及以上版本</string>
     <string name="check_need_fine_location_permission_error">需要精确位置权限</string>
     <string name="check_need_exact_alarm_permission_error">需要精确定时权限</string>
     <string name="check_need_bluetooth_permission_error">需要蓝牙监听权限</string>
@@ -146,8 +218,6 @@
 
 
     <!-- 任务 -->
-    <string name="action_add_pin">添加针脚</string>
-    <string name="action_add_execute">添加执行</string>
     <string name="action_add_des">修改备注</string>
 
     <!-- 针脚名 -->
@@ -161,6 +231,7 @@
     <string name="pin_list">列表</string>
     <string name="pin_list_app">应用列表</string>
     <string name="pin_multi_select">多选</string>
+    <string name="pin_multi_select_dropdown">多选下拉</string>
 
     <string name="pin_map">字典</string>
 
@@ -172,7 +243,6 @@
     <string name="pin_string_single_line">单行文本</string>
     <string name="pin_string_node_path">控件身份</string>
     <string name="pin_string_node_path_text">控件路径</string>
-    <string name="pin_string_log">通配文本</string>
     <string name="pin_string_task">任务</string>
     <string name="pin_string_select">单选</string>
     <string name="pin_string_select_hint">选项(逗号分隔)</string>
@@ -185,6 +255,8 @@
     <string name="pin_number_date">日期</string>
     <string name="pin_number_time">时间</string>
     <string name="pin_number_periodic">间隔</string>
+
+    <string name="pin_date_today">今</string>
 
     <string name="pin_boolean_condition">条件</string>
     <string name="pin_boolean_result">结果</string>
@@ -213,19 +285,40 @@
     <string name="picker_color_title">选择颜色</string>
     <string name="picker_color_offset">相似度：%d</string>
     <string name="picker_image_title">选择图片</string>
-    <string name="picker_image_offset">相似度：%d</string>
+    <string name="picker_image_similarity">相似度 %d</string>
+    <string name="picker_image_similarity_empty">相似度 —</string>
+    <string name="picker_test_scope">识别范围</string>
+    <string name="picker_test_scope_full">全屏</string>
+    <string name="picker_test_scope_region">区域</string>
+    <string name="picker_test_region_select">框选区域</string>
+    <string name="picker_test_region_reselect">重选区域</string>
+    <string name="picker_test_copy_area">复制区域</string>
+    <string name="blueprint_edit_tools">辅助工具</string>
+    <string name="blueprint_undo">撤销</string>
+    <string name="blueprint_jump_back">跳回跳转前的卡片位置</string>
+    <string name="blueprint_jump_back_short">跳回</string>
+    <string name="blueprint_redo">重做</string>
+    <string name="blueprint_undo_done">已撤销：%1$s</string>
+    <string name="blueprint_redo_done">已重做：%1$s</string>
+    <string name="blueprint_history_cleared">已清空撤销历史</string>
+    <string name="blueprint_undo_single_conflict">无法恢复：任务中已存在同类型的唯一卡片</string>
+    <string name="blueprint_saved_group_list">卡片组暂存列表</string>
+    <string name="blueprint_saved_group_cleared">已清空暂存的卡片组</string>
+    <string name="blueprint_saved_group_clear">清空暂存的卡片组</string>
+    <string name="blueprint_saved_group_clear_confirm">将删除全部暂存的卡片组，此操作不可撤销</string>
+    <string name="blueprint_saved_group_name">卡片组名称</string>
+    <string name="blueprint_saved_group_default">组 %1$d</string>
+    <string name="blueprint_move_selected_here">把选中的卡片移到当前视野中央</string>
+    <string name="blueprint_move_selected_here_noop">卡片已在当前视野中央，或已全部锁定</string>
+    <string name="blueprint_focus_link_title">选择要跳转的线条</string>
     <string name="picker_point_title">选择位置</string>
     <string name="picker_touch_title">采集手势</string>
     <string name="picker_node_title">选择控件</string>
-    <string name="picker_node_id">控件ID:</string>
-    <string name="picker_node_text">控件文本:</string>
-    <string name="picker_node_path">控件路径:</string>
     <string name="picker_node_search_hint">长按列表项选中</string>
-    <string name="picker_node_type_1">仅可用</string>
-    <string name="picker_node_type_2">顶部优先</string>
-    <string name="picker_node_type_3">深度优先</string>
     <string name="picker_area_pos_change">位置微调区</string>
     <string name="picker_area_size_change">大小微调区</string>
+    <string name="log_position_picker_hint">拖动日志提示到目标位置（圆圈为对齐点）</string>
+    <string name="log_position_preview_text">日志提示</string>
 
     <!-- 位置 -->
     <string name="point_x">X</string>
@@ -255,6 +348,14 @@
     <string name="color_picker">颜色信息</string>
     <string name="running_log">任务日志</string>
     <string name="model_manager">模型管理</string>
+    <string name="installed_plugin">已安装插件</string>
+    <string name="installed_plugin_empty">未安装插件</string>
+    <string name="installed_plugin_empty_desc">安装支持 OCR / YOLO 插件协议的应用后，会显示在这里</string>
+    <string name="installed_plugin_refresh">刷新</string>
+    <string name="installed_plugin_open_detail_failed">无法打开应用详情页</string>
+    <string name="installed_plugin_kind_ocr">OCR</string>
+    <string name="installed_plugin_kind_yolo">YOLO</string>
+    <string name="installed_plugin_kind">%1$s 插件</string>
 
 
     <!-- 模型管理 -->
@@ -269,11 +370,14 @@
     <string name="setting_auto_give_capture_permission">设置自动开启录屏</string>
     <string name="setting_auto_give_capture_permission_des">授予 自动开启录屏 权限能够在需要使用录屏时自动授权，这样可以更方便快捷的执行各种自动化无人值守任务</string>
 
+    <string name="setting_give_restricted_settings">设置允许受限设置</string>
+    <string name="setting_give_restricted_settings_des">部分手机默认不允许侧载应用开启无障碍服务，点开启会立刻被系统关闭。授予允许受限设置后或可正常开启</string>
+
     <string name="setting_copy_shell">复制指令</string>
     <string name="setting_execute_shell">执行指令</string>
 
-    <string name="setting_help_doc">帮助文档</string>
-    <string name="setting_help_doc_url">https://mr-bogey.github.io/TouchTool/</string>
+    <string name="setting_help_doc">卡片说明</string>
+    <string name="setting_help_doc_url">https://github.com/mr-bogey/TouchTool/blob/master/docs/%E5%8D%A1%E7%89%87%E4%BD%BF%E7%94%A8%E8%AF%B4%E6%98%8E.md</string>
     <string name="setting_help_video">视频教程</string>
     <string name="setting_help_video_url">https://space.bilibili.com/114428414/lists/8647316</string>
     <string name="setting_qq_group_url">https://pd.qq.com/s/379om0lhx?b=9</string>
@@ -292,8 +396,6 @@
     <string name="setting_value_current">当前：%1$d</string>
     <string name="setting_value_current_text">当前：%1$s</string>
 
-    <string name="app_setting_reload">重启无障碍服务</string>
-    <string name="app_setting_reload_desc">关闭或清理当前无障碍服务，并重新启动无障碍服务</string>
     <string name="app_setting_reload_tips">正在重启无障碍服务</string>
     <string name="app_setting_reload_error">重启无障碍失败</string>
     <string name="app_setting_reload_success">重启无障碍成功</string>
@@ -301,7 +403,7 @@
     <string name="app_setting_reload_button_running">重启中</string>
 
     <string name="app_setting_auto_reload">自动重启无障碍</string>
-    <string name="app_setting_auto_reload_desc">授予 写入安全设置 权限能够使应用自动重启无障碍服务</string>
+    <string name="app_setting_auto_reload_desc">掉线后尝试在后台恢复。请授予「写入安全设置」，部分手机还需允许系统自启动。</string>
     <string name="app_setting_auto_reload_title">写入安全设置权限</string>
     <string name="app_setting_auto_reload_message">请授予写入安全设置权限</string>
     <string name="app_setting_write_secure_settings">写入安全设置</string>
@@ -318,6 +420,15 @@
     <string name="app_setting_log_title">日志</string>
     <string name="app_setting_log_empty">暂无日志</string>
     <string name="app_setting_log_filter_all">全部</string>
+
+    <string name="app_setting_thread_state_title">线程状态</string>
+    <string name="app_setting_thread_state_refresh">刷新</string>
+
+    <string name="app_setting_stress_task_title">生成压力任务</string>
+    <string name="app_setting_stress_task_done">已生成压力任务（%d 张卡）</string>
+
+    <string name="blueprint_task_load_failed">任务加载失败</string>
+    <string name="blueprint_link_cycle_tip">检测到执行链成环，可能重复执行</string>
 
     <string name="app_setting_forge_service">前台服务</string>
     <string name="app_setting_forge_service_desc">在通知栏显示一条前台服务通知加强应用后台存活能力</string>
@@ -336,9 +447,47 @@
     <string name="app_setting_clean_cache_desc">点击清理任务日志、分享任务、分享文件产生的缓存。\n当前: %s</string>
     <string name="app_setting_clean_cache_button_text">清理</string>
 
+    <string name="developer_setting">系统辅助</string>
+    <string name="developer_setting_show_touches">显示点按操作反馈</string>
+    <string name="developer_setting_show_touches_desc">显示点按操作的视觉反馈（系统「开发者选项」里的开关）</string>
+    <string name="developer_setting_pointer_location">指针位置</string>
+    <string name="developer_setting_pointer_location_desc">屏幕叠加层显示当前触摸点坐标（系统「开发者选项」里的开关）</string>
+    <string name="developer_setting_need_root">需要 Root / Shizuku 或 adb 执行下面的命令才能修改系统开发者选项：</string>
+    <string name="developer_setting_on">已开启</string>
+    <string name="developer_setting_off">已关闭</string>
+
 
     <!-- 设置-权限设置 -->
     <string name="permission_setting">权限设置</string>
+
+    <!-- 必要权限自检：无障碍、通知、悬浮窗、所有文件访问、应用列表五项 -->
+    <string name="permission_check">权限自检</string>
+    <string name="permission_check_desc">检测无障碍、通知、悬浮窗、文件访问、应用列表五项必要权限</string>
+    <string name="permission_check_row_all_granted">%1$d 项必要权限均已授予</string>
+    <string name="permission_check_row_missing">缺少 %1$d 项必要权限</string>
+    <string name="permission_check_title">必要权限自检</string>
+    <string name="permission_check_message">共检测 %1$d 项必要权限，缺少 %2$d 项。点击对应项可前往系统设置授予，不授予不影响其余功能使用。</string>
+    <string name="permission_check_all_granted">%1$d 项必要权限均已授予</string>
+    <string name="permission_check_accessibility">无障碍服务</string>
+    <string name="permission_check_accessibility_desc">模拟点击与读取界面所需，未开启时任务无法执行</string>
+    <string name="permission_check_notification">通知权限</string>
+    <string name="permission_check_notification_desc">前台服务与录屏提示所需，未授予时状态栏没有运行通知</string>
+    <string name="permission_check_overlay">悬浮窗权限</string>
+    <string name="permission_check_overlay_desc">悬浮窗、手势轨迹与录屏控制所需</string>
+    <string name="permission_check_all_files">所有文件访问</string>
+    <string name="permission_check_all_files_desc">读写手机存储任意文件所需，文件类动作未授予时会失败</string>
+    <string name="permission_check_app_list">应用列表权限</string>
+    <string name="permission_check_app_list_desc">读取已安装应用列表所需；未授予时打开应用、应用触发器与应用选择器会缺少可选应用</string>
+
+    <!-- 应用列表权限：设置行、说明弹窗与空态 -->
+    <string name="app_list_permission_title">应用列表权限</string>
+    <string name="app_list_permission_row_granted">已授予</string>
+    <string name="app_list_permission_row_denied">未授予或受系统限制，点击查看开启方法</string>
+    <string name="app_list_permission_message">「应用列表权限」用于读取手机中已安装的应用，供「打开应用」、应用启动/退出、应用安装/卸载、应用选择器与窗口化应用使用。\n\nAndroid 11 起，系统用 QUERY_ALL_PACKAGES 控制包可见性，安装时授予；部分国内系统（MIUI/HyperOS、ColorOS/OriginOS 等）还额外提供「获取应用列表」运行时权限，可在应用内点「立即授权」申请。\n\n若系统没有该运行时权限，或申请后仍缺少应用，请到「应用信息 → 权限管理 → 其他权限」把「获取应用列表」设为「始终允许」（部分机型叫「读取应用列表」）。\n\n选「仅在使用中允许」时，后台运行的任务与触发器可能读不到完整列表，建议选「始终允许」。</string>
+    <string name="app_list_permission_open">去设置</string>
+    <string name="app_list_permission_request">立即授权</string>
+    <string name="app_list_permission_granted">应用列表权限已授予</string>
+    <string name="app_list_permission_empty">未读取到已安装应用，请检查应用列表权限</string>
 
     <string name="permission_setting_super_user">超级用户</string>
     <string name="permission_setting_super_user_desc">启用超级用户可以使用Shell指令</string>
@@ -368,6 +517,7 @@
     <string name="permission_setting_location">精确定位</string>
     <string name="permission_setting_location_desc">启用精确定位能使用“获取WiFi信息”的能力</string>
 
+    <string name="permission_setting_record_audio_desc">启用录音权限能使用“语音识别”的能力</string>
 
     <!-- 设置-任务设置 -->
     <string name="task_setting">任务设置</string>
@@ -390,6 +540,209 @@
     <string name="task_setting_volume_button_exit">音量按键关闭任务</string>
     <string name="task_setting_volume_button_exit_desc">点击音量键可关闭运行中的任务；长按音量按键可开关软件功能</string>
 
+    <string name="task_setting_branch_limit">并行分支上限</string>
+    <string name="task_setting_branch_limit_desc">单次任务运行最多同时跑几条分支（并行/异步）。超出上限的分支按「未启动」处理并记入日志；选「不限制」则不拦截，只受线程池容量约束</string>
+
+    <string name="task_setting_display_mode">默认运行屏幕</string>
+    <string name="task_setting_display_mode_desc">新建任务默认在主屏还是虚拟屏运行。虚拟屏需要 Root 或 Shizuku 特权通道：任务在另一块屏上打开、点击、读屏，主屏不受打扰；单个任务可在「运行屏幕」里覆盖该默认值</string>
+    <string name="task_setting_gesture_pacing">手势节奏</string>
+    <string name="task_setting_gesture_pacing_desc">自然：落指前随机停顿、按住时长与轨迹轻微随机化，更像真人；瞬时：不加随机化，适合回放/测试</string>
+    <string name="task_setting_display_preview">虚拟屏实时预览</string>
+    <string name="task_setting_display_preview_desc">自动预览总开关。开启后，可在蓝图「更多」中为单个任务关闭预览。画面最高 30 帧/秒</string>
+    <string name="display_setting_entry">虚拟屏</string>
+    <string name="display_setting_entry_desc">运行位置、特权通道、实时预览与建屏信息</string>
+    <string name="display_setting_title">虚拟屏设置</string>
+    <string name="display_group_run">运行位置</string>
+    <string name="display_group_channel">特权通道</string>
+    <string name="display_group_screen">画面与建屏</string>
+    <string name="display_group_keep_alive">挂机保活</string>
+    <string name="display_group_diagnose">诊断</string>
+    <string name="display_super_user_status">Root/Shizuku 状态</string>
+    <string name="display_super_user_status_desc">未启用</string>
+    <string name="display_capability_status">虚拟屏能力</string>
+    <string name="display_capability_status_desc">检测中…</string>
+    <string name="display_build_info">建屏参数</string>
+    <string name="display_build_info_desc">显示当前建屏参数和主屏尺寸</string>
+    <string name="display_release_all">释放所有虚拟屏</string>
+    <string name="display_release_all_desc">先召回蓝图托管的应用，再释放所有虚拟屏</string>
+    <string name="display_release_done">已释放</string>
+    <string name="display_release_running">正在释放虚拟屏…</string>
+    <string name="display_release_result">已释放 %1$d 块，系统仍有 %2$d 块；如仍有残留请重试或重启特权通道</string>
+    <string name="display_release_none">当前没有可用的显示通道</string>
+    <string name="display_release_no_channel_count">当前没有可用的显示通道，系统仍有 %1$d 块</string>
+    <string name="display_refresh_status">刷新状态</string>
+    <string name="display_refresh_status_desc">重新检测特权通道与虚拟屏能力</string>
+    <string name="display_status_summary">%1$s · 预览%2$s</string>
+    <string name="display_status_virtual">虚拟屏</string>
+    <string name="display_status_main">主屏</string>
+    <string name="display_status_preview_on">开</string>
+    <string name="display_status_preview_off">关</string>
+    <string name="display_status_unavailable">虚拟屏不可用</string>
+    <string name="display_super_user_switch_hint">在「设置 → 超级用户」切换 Root/Shizuku 模式</string>
+    <string name="display_super_user_disabled">未启用（需要 Root 或 Shizuku）</string>
+    <string name="display_super_user_connected">已连接</string>
+    <string name="display_super_user_disconnected">未连接/未授权</string>
+    <string name="display_capability_available">可用</string>
+    <string name="display_capability_unavailable">不可用：%1$s</string>
+    <string name="display_capability_unavailable_generic">显示通道不可用</string>
+    <string name="display_build_info_detail">建屏时应用参数，已有屏沿用实际参数</string>
+    <string name="display_release_failed">释放失败，请稍后重试</string>
+    <string name="display_release_confirm">蓝图托管的应用将先召回主屏。其他虚拟屏上的应用会随屏关闭。继续？</string>
+    <string name="display_release_confirm_ok">释放</string>
+    <string name="screen_change_wait_action">等待屏幕变化</string>
+    <string name="screen_change_wait_action_desc">等待画面出现变化、整页切换或画面稳定；支持 ROI 与变化阈值，超时走结束针脚</string>
+    <string name="screen_change_wait_action_type">等待类型</string>
+    <string name="screen_change_wait_action_timeout">超时(秒)</string>
+    <string name="screen_change_wait_action_roi">比较区域</string>
+    <string name="screen_change_wait_action_threshold">变化格阈值</string>
+    <string name="compatibility_check">兼容性自检</string>
+    <string name="compatibility_check_desc">检查系统版本、无障碍、Root/Shizuku、虚拟屏、悬浮窗、通知、启动入口与剪贴板通道，结果可复制</string>
+    <string name="display_export_log">导出诊断日志</string>
+    <string name="display_export_log_desc">一键导出虚拟屏 logcat、应用内日志与建屏参数（TXT），通过系统分享保存或发送</string>
+    <string name="display_export_log_running">正在收集虚拟屏日志…</string>
+    <string name="display_export_log_no_privilege">未连接 Root/Shizuku，仅导出应用内日志与设备信息</string>
+    <string name="display_export_log_failed">导出失败，请检查存储空间后重试</string>
+    <string name="compatibility_check_running">正在自检…</string>
+    <string name="compatibility_check_copy">复制报告</string>\r\n    <string name="compatibility_check_copy_short">复制</string>
+
+    <!-- 虚拟屏 -->
+    <string name="display_unavailable_api_low">虚拟屏需要 Android 11 及以上系统</string>
+    <string name="display_unavailable_no_super_user">虚拟屏需要 Root 或 Shizuku 特权通道</string>
+    <string name="display_secondary_not_declared">系统未声明支持副屏，部分应用可能无法在虚拟屏运行</string>
+    <string name="task_menu_display_mode">运行屏幕</string>
+    <string name="task_menu_display_preview">虚拟屏预览</string>
+    <string name="task_menu_display_preview_off">设置中总开关已关</string>
+    <string name="task_display_mode_follow_global">跟随全局（当前：%1$s）</string>
+    <string name="task_display_mode_follow_global_short">跟随全局</string>
+    <string name="task_display_mode_main">主屏</string>
+    <string name="task_display_mode_virtual">虚拟屏</string>
+
+    <!-- 虚拟屏能力移植（方案 v3） -->
+    <string name="display_profile">建屏参数</string>
+    <string name="display_keep_alive_menu">屏生命周期</string>
+    <string name="display_profile_desc">预设：1280×720@240 / 1920×1080@320 / 2560×1440@420；可跟随主屏或自定义任意尺寸与密度</string>
+    <string name="display_profile_follow_main">跟随主屏</string>
+    <string name="display_profile_custom">自定义</string>
+    <string name="display_profile_custom_label">自定义 %1$d×%2$d@%3$d</string>
+    <string name="display_custom_title">自定义建屏参数</string>
+    <string name="display_custom_width">宽度（240–7680）</string>
+    <string name="display_custom_height">高度（240–7680）</string>
+    <string name="display_custom_dpi">DPI（72–640）</string>
+    <string name="display_custom_invalid">参数不合法，请检查范围</string>
+    <string name="display_custom_apply">应用</string>
+    <string name="display_custom_applied">建屏参数已更新，下次建屏生效</string>
+    <string name="display_flags_preset">flags 兼容模式</string>
+    <string name="display_flags_preset_desc">只提供三档预设：建屏成功但主屏焦点异常时试「兼容」；需要独立焦点时试「独占」</string>
+    <string name="display_flags_reset">恢复默认 flags</string>
+    <string name="display_flags_reset_desc">把 flags 预设一键恢复为「默认」，无需重启特权服务</string>
+    <string name="display_flags_reset_done">已恢复默认 flags 预设</string>
+    <string name="display_apply_suggested">应用建议预设</string>
+    <string name="display_apply_suggested_short">应用</string>
+    <string name="display_actual_flags">本次建屏 flags</string>
+    <string name="display_actual_flags_none">尚未建屏</string>
+    <string name="display_pool_status">虚拟屏状态</string>
+    <string name="display_pool_empty">当前没有虚拟屏</string>
+    <string name="display_preview_select">选择要预览的虚拟屏</string>
+    <string name="display_preview_changed">这块屏已释放或切换任务，请重新选择</string>
+    <string name="display_preview_selected">正在预览</string>
+    <string name="display_preview_item">%1$s · %2$d×%3$d</string>
+    <string name="display_preview_target">屏 #%1$d · %2$s</string>
+    <string name="display_pool_active">屏 #%1$d · %2$d×%3$d@%4$d · %5$s</string>
+    <string name="display_pool_controlled">控制中</string>
+    <string name="display_pool_retained">待复用</string>
+    <string name="display_pool_system_count">%1$s · 系统 %2$d 块</string>
+    <string name="display_keep_alive">屏幕生命周期</string>
+    <string name="display_keep_alive_desc">任务结束后销毁屏，或保留屏上应用继续运行一段时间（保留策略会增加耗电）</string>
+    <string name="display_keep_alive_minutes">保留分钟数</string>
+    <string name="display_keep_alive_minutes_desc">「保留指定分钟」策略的时长，到点由屏池自动回收</string>
+    <string name="display_keep_alive_minutes_value">保留 %1$d 分钟</string>
+    <string name="display_minutes_dialog_title">输入分钟数</string>
+    <string name="display_input_integer_error">请输入有效整数</string>
+    <string name="display_input_range_error">请输入 %1$d–%2$d 之间的整数</string>
+    <string name="display_input_minutes_hint">分钟（1–120）</string>
+    <string name="display_input_takeover_hint">分钟（0 = 不超时）</string>
+    <string name="stress_task_count_hint">卡片数量（100~2000）</string>
+    <string name="display_main_takeover_timeout">主屏占用超时</string>
+    <string name="display_main_takeover_timeout_desc">因主屏占用暂停超过该分钟数后自动取消任务并记录原因（0 = 不超时）</string>
+    <string name="display_takeover_timeout_minutes">%1$d 分钟后取消任务</string>
+    <string name="display_managed_blocked">未确认原任务已回主屏，已保留虚拟屏</string>
+    <string name="display_group_takeover">智能接管</string>
+    <string name="display_auto_move_back">离开应用后自动移回虚拟屏</string>
+    <string name="display_auto_move_back_desc">切换应用或返回桌面后，将目标应用移回虚拟屏，确认画面后继续任务</string>
+    <string name="display_auto_move_delay">移回前等待</string>
+    <string name="display_auto_move_delay_desc">切走后等待的秒数，期间返回应用会取消移回。0 表示立即复查</string>
+    <string name="display_small_window_takeover">目标应用进入小窗后自动移回</string>
+    <string name="display_small_window_takeover_desc">只移回当前任务的目标小窗。调整小窗时重新计时，恢复全屏时取消移回</string>
+    <string name="display_small_window_delay">小窗移回前等待</string>
+    <string name="display_small_window_delay_desc">小窗稳定后等待的秒数，0 表示立即复查</string>
+    <string name="display_small_window_delay_value">%1$d 秒</string>
+    <string name="display_input_seconds_hint">秒（0 = 立即，最大 10）</string>
+    <string name="display_small_window_pending_badge">小窗 %1$d 秒后移回</string>
+    <string name="display_away_pending_badge">%1$d 秒后移回</string>
+    <string name="display_takeover_frame">等待画面…</string>
+    <string name="display_takeover_failed">移回失败·重试</string>
+    <string name="display_takeover_blocked">接管暂停·重试</string>
+    <string name="display_takeover_resumed">恢复运行</string>
+    <string name="display_small_window_moving_badge">正在移回…</string>
+    <string name="display_activity_keep">挂机保活</string>
+    <string name="display_activity_keep_desc">按代价从低到高：前台服务 + 电池优化白名单 / 定期活性触摸 / PARTIAL_WAKE_LOCK。绝不使用会点亮主屏的全局唤醒</string>
+    <string name="display_activity_keep_interval">活性触摸间隔（分钟）</string>
+    <string name="display_activity_keep_interval_desc">定期 startApp 做一次活性触摸的间隔</string>
+    <string name="display_battery_whitelist">加入电池优化白名单</string>
+    <string name="display_battery_whitelist_desc">跳转系统页面，允许应用在后台长时间运行</string>
+    <string name="display_battery_whitelist_done">已加入白名单</string>
+    <string name="display_battery_whitelist_failed">无法发起白名单申请，请手动设置</string>
+    <string name="display_profile_saved">建屏参数已保存</string>
+    <string name="display_badge_virtual">屏%1$d</string>
+    <string name="display_main_takeover_badge">主屏使用中</string>
+    <string name="display_continue">继续</string>
+    <string name="display_move_to_main">移回主屏</string>
+    <string name="display_move_to_virtual">移到虚拟屏</string>
+    <string name="display_move_failed">当前通道不支持运行中切屏</string>
+    <string name="display_failure_badge">%1$s</string>
+    <string name="display_preview_expand">恢复虚拟屏预览</string>
+    <string name="display_preview_shrink">收起为悬浮按钮</string>
+    <string name="display_preview_drag_resize">拖动右下角调整悬浮窗大小</string>
+    <string name="display_preview_click_through">预览点击穿透</string>
+    <string name="display_preview_click_through_desc">触摸会落到下方应用，预览窗无法拖动或缩放。可在「工具 → 虚拟屏预览」关闭预览窗</string>
+    <string name="display_record">录制虚拟屏（JPEG 序列）</string>
+    <string name="display_record_desc">调试用：最高每秒 10 张 JPEG，按画面采集时间写清单。默认关闭，画面可能包含隐私</string>
+    <string name="display_window_mode">虚拟屏悬浮窗（实验）</string>
+    <string name="display_window_mode_desc">镜像显示当前虚拟屏。屏被任务控制时仅预览；悬浮窗持有控制时可以点按和滑动</string>
+    <string name="display_preview_compact_title">实时预览</string>
+    <string name="display_preview_close">关闭预览</string>
+    <string name="display_preview_waiting">等待画面</string>
+    <string name="display_preview_no_frame">暂未收到画面\n请在虚拟屏设置中\n导出诊断日志</string>
+    <string name="display_preview_draw_failed">收到画面但显示失败\n请在虚拟屏设置中\n导出诊断日志</string>
+    <string name="display_preview_screen">屏 #%1$d</string>
+    <string name="display_preview_passthrough">点击穿透 · 屏 #%1$d</string>
+    <string name="display_preview_mirror">虚拟屏镜像</string>
+    <string name="display_preview_controls">可操作 · 屏 #%1$d</string>
+    <string name="display_window_mirror_title">仅预览 · 屏 #%1$d</string>
+    <string name="display_window_select_app">选择要在悬浮窗里查看的应用</string>
+    <string name="display_window_search_hint">搜索应用名称或包名</string>
+    <string name="display_window_include_system">显示系统应用</string>
+    <string name="display_window_no_channel">没有可用的显示通道，无法显示悬浮窗</string>
+    <string name="display_window_a11y_missing">无障碍服务未连接，无法显示窗口</string>
+    <string name="display_window_build_failed">建屏失败，请检查特权通道或改用预览</string>
+    <string name="display_window_app_failed">启动失败：%1$s 可能没有可启动入口</string>
+    <string name="display_window_started">已在悬浮窗里打开</string>
+    <string name="display_window_released">虚拟屏已释放，悬浮窗已关闭</string>
+
+    <!-- 虚拟屏动作卡（D2 切屏 / F1 应用流转） -->
+    <string name="home_takeover_action">回桌面时托管应用</string>
+    <string name="home_takeover_action_desc">连接「退出应用时执行」，确认回到桌面后将原任务移入虚拟屏。选「召回主屏」可取回本卡托管的应用。</string>
+    <string name="home_takeover_mode">操作</string>
+    <string name="home_takeover_delay">等待（毫秒）</string>
+    <string name="home_takeover_detail">结果说明</string>
+    <string name="move_app_display_action">移动应用到屏幕</string>
+    <string name="move_app_display_action_desc">移到主屏时指定应用，可从已结束任务保留的虚拟屏召回原页面，成功后释放该屏。留空只移回当前任务的应用。移到虚拟屏时自动申请屏幕。</string>
+    <string name="move_app_display_action_target">目标屏幕</string>
+    <string name="move_app_display_action_mode">移回主屏后</string>
+    <string name="move_app_display_action_app">应用（可留空沿用当前虚拟屏应用）</string>
+    <string name="cast_app_action">应用流转（投到虚拟屏并保持）</string>
+    <string name="cast_app_action_desc">把应用投到虚拟屏，任务结束后保留到空闲。需要取回原页面时，用「移动应用到屏幕」选择主屏并指定同一应用。</string>
+
     <!-- 设置-蓝图设置 -->
     <string name="blueprint_setting">蓝图设置</string>
 
@@ -408,7 +761,7 @@
     <string name="preference_setting_theme">深色模式</string>
 
     <string name="preference_setting_color">动态颜色</string>
-    <string name="preference_setting_color_desc">在支持的Android版本上，开启后应用将使用壁纸颜色或自选颜色作为主色调\n(点击此处自选颜色，纯黑为壁纸主色调)</string>
+    <string name="preference_setting_color_desc">在支持的Android版本上，开启后应用将使用自选颜色作为主色调\n(点击此处自选颜色，默认纯黑)</string>
 
     <!-- 设置-偏好设置-手动执行 -->
     <string name="preference_setting_manual_play">手动执行</string>
@@ -459,4 +812,486 @@
     <string name="preference_setting_manual_play_single_size">独立按键大小</string>
     <string name="preference_setting_manual_play_single_size_desc">设置独立按键模式按钮大小</string>
 
+    <string name="more">更多</string>
+    <string name="app_setting_log_event">记录界面事件（开销较大）</string>
+    <string name="app_setting_log_export">导出日志</string>
+    <string name="permission_setting_file_access">文件访问权限</string>
+    <string name="permission_setting_file_access_desc">读写手机存储中的任意文件需要该权限</string>
+
+    <!-- HTTP 请求节点 -->
+    <string name="http_request_action">HTTP 请求</string>
+    <string name="http_request_action_desc">按指定方法向地址发起 HTTP 请求，输出状态码、响应头与响应体</string>
+    <string name="http_request_action_method">请求方法</string>
+    <string name="http_request_action_url">请求地址</string>
+    <string name="http_request_action_body">请求体</string>
+    <string name="http_request_action_header">请求头</string>
+    <string name="http_request_action_timeout">超时（秒）</string>
+    <string name="http_request_action_status_code">状态码</string>
+    <string name="http_request_action_resp_header">响应头</string>
+    <string name="http_request_action_resp_body">响应体</string>
+    <string name="http_request_action_ignore_ssl">忽略 SSL 校验</string>
+    <string name="http_request_action_follow_redirect">跟随重定向</string>
+    <string name="http_request_action_files">上传文件（字段名-路径）</string>
+    <string name="http_request_action_save_path">保存响应到文件（留空按文本读出）</string>
+    <string name="http_request_action_saved_file">已保存文件</string>
+    <string name="http_request_action_file_missing">上传文件不存在，请检查「上传文件」配置的路径</string>
+    <string name="http_request_action_error">请求失败：%1$s</string>
+
+    <!-- WebSocket 节点 -->
+    <string name="ws_connect_action">WebSocket 连接</string>
+    <string name="ws_connect_action_desc">连接 WebSocket 服务，同名连接在本次运行内共用，任务结束时自动释放</string>
+    <string name="ws_send_action">WebSocket 发送</string>
+    <string name="ws_send_action_desc">向已建立的连接发送一条文本或二进制消息</string>
+    <string name="ws_receive_action">WebSocket 接收</string>
+    <string name="ws_receive_action_desc">等待并取出一条消息，超时走「未达成」</string>
+    <string name="ws_close_action">WebSocket 关闭</string>
+    <string name="ws_close_action_desc">主动关闭指定连接</string>
+    <string name="ws_action_name">连接名</string>
+    <string name="ws_action_url">连接地址（ws:// 或 wss://）</string>
+    <string name="ws_action_header">请求头</string>
+    <string name="ws_action_timeout">超时（秒）</string>
+    <string name="ws_action_retry">断线重连次数</string>
+    <string name="ws_action_text">发送内容</string>
+    <string name="ws_action_binary">按 Base64 发送二进制</string>
+    <string name="ws_action_message">收到的消息</string>
+    <string name="ws_action_binary_result">是二进制消息</string>
+    <string name="ws_action_success">连接成功</string>
+    <string name="ws_action_close_code">关闭码</string>
+    <string name="ws_action_close_reason">关闭原因</string>
+    <string name="ws_action_url_invalid">连接地址必须以 ws:// 或 wss:// 开头</string>
+    <string name="ws_action_error">WebSocket 失败：%1$s</string>
+
+    <!-- OCR 检测参数 -->
+    <string name="ocr_params_title">OCR 检测参数</string>
+    <string name="ocr_params_det_threshold">二值化阈值（默认 0.1）</string>
+    <string name="ocr_params_box_score">框置信度（默认 0.3）</string>
+    <string name="ocr_params_unclip">文本外扩比例（默认 1.5）</string>
+    <string name="ocr_params_invalid">请输入大于 0 且不超过 %1$s 的数值</string>
+    <string name="ocr_params_saved">OCR 参数已保存</string>
+
+    <!-- MCP 端点 -->
+    <string name="mcp_endpoint_summary">/mcp 已就绪，可调用 %1$d 个手动任务</string>
+
+    <!-- 桌面快捷方式 -->
+    <string name="make_shortcut">创建桌面快捷方式</string>
+    <string name="make_shortcut_tips">已请求创建快捷方式，请在桌面确认</string>
+    <string name="make_shortcut_failed">创建快捷方式失败</string>
+    <string name="shortcut_task_missing">任务已不存在，请重新创建快捷方式</string>
+    <string name="shortcut_service_missing">无障碍服务未开启，任务无法执行</string>
+    <string name="shortcut_no_task">没有可手动执行的任务</string>
+
+    <!-- Tasker 插件 -->
+    <string name="tasker_plugin_name">点击助手任务</string>
+    <string name="tasker_plugin_no_task">未选择任务</string>
+
+    <!-- 加密任务包 -->
+    <string name="task_export_encrypt">加密导出</string>
+    <string name="task_export_encrypt_password">输入导出密码</string>
+    <string name="task_install_password">输入任务包密码</string>
+    <string name="task_export_encrypt_failed">加密任务包导出失败</string>
+    <string name="task_password_error">密码错误或任务包已损坏</string>
+
+    <!-- UDP 收发节点 -->
+    <string name="udp_send_action">UDP 发送</string>
+    <string name="udp_send_action_desc">向指定地址和端口发送一个 UDP 报文</string>
+    <string name="udp_send_action_address">目标地址</string>
+    <string name="udp_send_action_port">目标端口</string>
+    <string name="udp_send_action_content">发送内容</string>
+    <string name="udp_send_action_success">UDP 已发送</string>
+    <string name="udp_send_action_error">UDP 发送失败：%1$s</string>
+
+    <string name="udp_receive_start_action">UDP 接收</string>
+    <string name="udp_receive_start_action_desc">指定端口收到 UDP 报文时开始执行</string>
+    <string name="udp_receive_start_action_port">监听端口</string>
+    <string name="udp_receive_start_action_prefix">内容前缀过滤</string>
+    <string name="udp_receive_start_action_address">远端地址</string>
+    <string name="udp_receive_start_action_content">接收内容</string>
+
+    <!-- 本地 HTTP 服务器 -->
+    <string name="http_server_start_action">本地 HTTP 服务器</string>
+    <string name="http_server_start_action_desc">监听指定端口，收到匹配路径的 HTTP 请求后开始执行</string>
+    <string name="http_server_start_action_port">监听端口</string>
+    <string name="http_server_start_action_prefix">路径前缀</string>
+    <string name="http_server_start_action_token">鉴权 token</string>
+    <string name="http_server_start_action_method">请求方法</string>
+    <string name="http_server_start_action_path">请求路径</string>
+    <string name="http_server_start_action_header">请求头</string>
+    <string name="http_server_start_action_body">请求体</string>
+
+    <string name="http_server_response_action">服务器响应</string>
+    <string name="http_server_response_action_desc">对当前待响应的 HTTP 请求写入状态码、Content-Type 与响应体</string>
+    <string name="http_server_response_action_code">状态码</string>
+    <string name="http_server_response_action_content_type">Content-Type</string>
+    <string name="http_server_response_action_body">响应体</string>
+    <string name="http_server_response_action_no_request">没有待响应的请求</string>
+
+    <!-- 倒计时与日出日落开始动作 -->
+    <string name="countdown_start_action">倒计时</string>
+    <string name="countdown_start_action_desc">从当前时刻起倒计时，到点后执行一次</string>
+    <string name="countdown_start_action_time">倒计时时长</string>
+    <string name="countdown_start_action_set_tips">倒计时已设置：%1$s 后执行</string>
+
+    <string name="sunrise_sunset_start_action">日出日落</string>
+    <string name="sunrise_sunset_start_action_desc">按当前粗略位置计算下一次日出或日落时刻，到点执行并自动排下一轮</string>
+    <string name="sunrise_sunset_start_action_type">类型</string>
+    <string name="sunrise_sunset_start_action_offset">偏移（分钟）</string>
+    <string name="sunrise_sunset_start_action_no_location">无法获取位置，日出日落未设置</string>
+    <string name="sunrise_sunset_start_action_set_tips">日出日落已设置：%1$s 执行</string>
+
+    <!-- 传感器/媒体/电源类开始动作 -->
+    <string name="sensor_start_action">传感器</string>
+    <string name="sensor_start_action_desc">摇一摇、翻转、接近或光线强度满足条件时开始执行</string>
+    <string name="sensor_start_action_type">传感器类型</string>
+    <string name="sensor_start_action_direction">翻转方向</string>
+    <string name="sensor_start_action_threshold">阈值</string>
+    <!-- 阈值针脚标题：按传感器类型带出默认值与生效下限（低于下限的抖动会被服务端丢弃，不会上报） -->
+    <string name="sensor_start_action_threshold_shake">阈值（默认 20，最低 8）</string>
+    <string name="sensor_start_action_threshold_proximity">阈值（默认 1，距离 0~5）</string>
+    <string name="sensor_start_action_threshold_light">阈值（默认 100，最低 1）</string>
+    <string name="sensor_start_action_threshold_flip">阈值（翻转不校验）</string>
+    <string name="sensor_start_action_value">传感器值</string>
+    <string name="sensor_start_action_scope">仅桌面与锁屏</string>
+    <string name="sensor_start_action_help">类型决定判定方式：摇一摇按加速度模长（阈值默认 20 m/s²）、接近按测到的距离（阈值默认 1 cm，越近越小）、光线按照度（阈值默认 100 lux）、翻转按方向过滤且不受阈值影响。阈值留空（0）时使用各类型的默认值。服务端只挡掉明显无意义的抖动，阈值可以往低调。勾选「仅桌面与锁屏」后只在桌面和锁屏触发，避免应用内误触。</string>
+
+    <string name="volume_key_start_action">音量键</string>
+    <string name="volume_key_start_action_desc">长按音量键时开始执行（经无障碍按键事件兜底；音量减与「音量按键关闭任务」设置互斥）</string>
+    <string name="volume_key_start_action_key">按键</string>
+
+    <string name="media_button_start_action">媒体键</string>
+    <string name="media_button_start_action_desc">按下耳机/蓝牙媒体键（播放暂停/上下曲）时开始执行</string>
+    <string name="media_button_start_action_key">按键</string>
+
+    <string name="application_installed_start_action">应用安装卸载</string>
+    <string name="application_installed_start_action_desc">有应用被安装或卸载时开始执行</string>
+    <string name="application_installed_start_action_type">事件类型</string>
+    <string name="application_installed_start_action_package">应用包名</string>
+
+    <!-- Logcat 开始动作 -->
+    <string name="logcat_start_action">Logcat 日志</string>
+    <string name="logcat_start_action_desc">系统日志出现包含关键字的新行时开始执行（需要 root/Shizuku）</string>
+    <string name="logcat_start_action_keyword">日志关键字</string>
+    <string name="logcat_start_action_line">日志行</string>
+    <string name="logcat_start_action_check">需要 root/Shizuku 才能读取系统日志</string>
+
+    <!-- 通知交互动作 -->
+    <string name="notification_reply_action">通知回复</string>
+    <string name="notification_reply_action_desc">对指定应用当前第一条可回复通知发送回复文本</string>
+    <string name="notification_button_action">通知按钮</string>
+    <string name="notification_button_action_desc">点击指定应用当前第一条通知上的第 N 个按钮</string>
+    <string name="notification_clear_action">清除通知</string>
+    <string name="notification_clear_action_desc">清除指定应用的通知（包名为空清除全部）</string>
+    <string name="notification_action_package">应用包名</string>
+    <string name="notification_action_content">回复内容</string>
+    <string name="notification_action_index">按钮序号</string>
+    <string name="notification_action_no_listener">通知使用权未开启</string>
+    <string name="notification_action_done">通知操作完成</string>
+    <string name="notification_action_fail">通知操作失败：%1$s</string>
+
+    <!-- 云端 LLM 节点 -->
+    <string name="llm_query_action">云端 LLM</string>
+    <string name="llm_query_action_desc">按 OpenAI 兼容协议向大模型提问（问答/总结/润色/翻译等场景，baseUrl/model/apiKey 在设置页配置）</string>
+    <string name="llm_query_action_prompt">提示词</string>
+    <string name="llm_query_action_system">系统提示词</string>
+    <string name="llm_query_action_result">输出文本</string>
+    <string name="llm_query_action_fail">LLM 请求失败：%1$s</string>
+
+    <!-- 云端 LLM 配置 -->
+    <string name="llm_config_title">云端 LLM</string>
+    <string name="llm_config_unconfigured">未配置，点此选择服务商并填写 API Key</string>
+    <string name="llm_config_summary">%1$s · %2$s · %3$s</string>
+    <string name="llm_config_no_model">未选择模型</string>
+    <string name="llm_config_key_configured">Key 已配置</string>
+    <string name="llm_config_key_unconfigured">未配置 Key</string>
+    <string name="llm_config_profile">当前配置</string>
+    <string name="llm_config_profile_name">配置名称（可选）</string>
+    <string name="llm_config_provider_label">服务商</string>
+    <string name="llm_config_new">新建</string>
+    <string name="llm_config_duplicate">复制</string>
+    <string name="llm_config_delete">删除</string>
+    <string name="llm_config_base_url">接口地址</string>
+    <string name="llm_config_base_url_helper">通常以 /v1 结尾，程序会自动拼接 /chat/completions</string>
+    <string name="llm_config_model">模型</string>
+    <string name="llm_config_model_helper">可选择预设模型，或输入控制台里的模型 ID</string>
+    <string name="llm_config_api_key">API Key</string>
+    <string name="llm_config_api_key_helper">仅保存在本机，不会写入任务或导出</string>
+    <string name="llm_config_paste">粘贴</string>
+    <string name="llm_config_test">测试连接</string>
+    <string name="llm_config_save">保存并启用</string>
+    <string name="llm_config_close">关闭</string>
+    <string name="llm_config_testing">正在测试连接…</string>
+    <string name="llm_config_test_success">连接成功，模型可用（%1$d ms）</string>
+    <string name="llm_config_test_invalid_key">API Key 无效或已过期</string>
+    <string name="llm_config_test_not_found">接口地址或模型不存在</string>
+    <string name="llm_config_test_quota">额度不足或请求过快</string>
+    <string name="llm_config_test_server">服务商暂时不可用</string>
+    <string name="llm_config_test_network">网络错误或超时，请检查网络与地址</string>
+    <string name="llm_config_test_model_missing">接口可用，但模型 %1$s 不在模型列表中</string>
+    <string name="llm_config_error_base_empty">接口地址不能为空</string>
+    <string name="llm_config_error_base_invalid">接口地址格式不正确</string>
+    <string name="llm_config_error_model_empty">请选择或输入模型</string>
+    <string name="llm_config_error_model_invalid">模型 ID 不能包含换行</string>
+    <string name="llm_config_error_key_empty">API Key 不能为空</string>
+    <string name="llm_config_error_key_space">Key 中含空格或换行，请重新粘贴</string>
+    <string name="llm_config_hint_scheme_added">已自动补全 https://</string>
+    <string name="llm_config_hint_chat_suffix_removed">已移除 /chat/completions</string>
+    <string name="llm_config_hint_slash_removed">已自动去掉末尾的 /</string>
+    <string name="llm_config_hint_bearer">程序会自动添加 Bearer，无需手填</string>
+    <string name="llm_config_hint_http">明文 HTTP，建议使用 HTTPS</string>
+    <string name="llm_config_hint_model_space">模型 ID 通常不含空格，请确认</string>
+    <string name="llm_config_hint_key_short">Key 较短，请确认是否完整</string>
+    <string name="llm_config_saved">已保存并启用：%1$s · %2$s</string>
+    <string name="llm_config_key_encrypt_failed">无法安全保存 API Key，请稍后重试</string>
+    <string name="llm_config_key_missing">当前配置没有 API Key，请重新填写</string>
+    <string name="llm_config_provider_switch">已填入 %1$s 默认地址与模型，可修改</string>
+    <string name="llm_config_provider_key_warn">服务商已切换，请确认 API Key 属于新服务商</string>
+    <string name="llm_config_switch_title">切换配置</string>
+    <string name="llm_config_switch_message">当前修改尚未保存，切换后会丢失。</string>
+    <string name="llm_config_discard_title">放弃修改</string>
+    <string name="llm_config_discard_message">当前修改尚未保存，关闭后会丢失。</string>
+    <string name="llm_config_discard">放弃修改</string>
+    <string name="llm_config_delete_title">删除配置</string>
+    <string name="llm_config_delete_message">确定删除“%1$s”？此操作不可撤销。</string>
+    <string name="llm_config_default_profile">默认</string>
+    <string name="llm_config_default_name">%1$s · %2$s</string>
+    <string name="llm_config_new_name">新配置 %1$d</string>
+    <string name="llm_config_copy_name">%1$s 副本</string>
+    <string name="llm_config_provider_openai">OpenAI</string>
+    <string name="llm_config_provider_deepseek">DeepSeek</string>
+    <string name="llm_config_provider_qwen">通义千问</string>
+    <string name="llm_config_provider_siliconflow">硅基流动</string>
+    <string name="llm_config_provider_openrouter">OpenRouter</string>
+    <string name="llm_config_provider_ollama">本地 Ollama</string>
+    <string name="llm_config_provider_custom">自定义</string>
+    <string name="llm_config_ollama_hint">本地模型可填任意占位值，如 ollama</string>
+
+    <string name="pin_string_variable">变量</string>
+
+    <!-- 任务小部件 -->
+    <string name="task_widget">任务小部件</string>
+    <string name="task_widget_desc">点击运行快捷任务（与任务磁贴共享任务配置）</string>
+    <string name="task_widget_default">执行任务</string>
+
+    <!-- 系统设置动作 -->
+    <string name="system_setting_action">系统设置</string>
+    <string name="system_setting_action_desc">写一个系统设置项（亮度、超时、动画缩放、勿扰等），通道可选自动/API/Shell</string>
+    <string name="system_setting_action_item">设置项</string>
+    <string name="system_setting_action_value">设置值</string>
+    <string name="system_setting_action_channel">写入通道</string>
+    <string name="system_setting_action_success">已写入 %1$s = %2$s</string>
+    <string name="system_setting_action_fail">写入失败：%1$s</string>
+    <string name="system_setting_action_api_no_permission">无系统设置写入权限（WRITE_SETTINGS / ADB 授权），可改用 Shell 通道</string>
+    <string name="system_setting_action_shell_invalid">Shell 通道不可用（root/Shizuku 未就绪）</string>
+    <string name="system_setting_action_items_mismatch">设置项数组与映射表不同步，请检查 R.array.system_setting_items</string>
+
+    <!-- 任务磁贴 -->
+    <string name="task_tile_service">任务磁贴</string>
+
+    <!-- 变量变化开始动作 -->
+    <string name="variable_change_start_action">变量变化</string>
+    <string name="variable_change_start_action_desc">指定变量（或任意变量）被运行中的任务赋值后开始执行</string>
+    <string name="variable_change_start_action_var">监听变量</string>
+    <string name="variable_change_start_action_value">新值</string>
+
+    <!-- 阻塞式选择对话框节点 -->
+    <string name="selection_dialog_action">阻塞式选择</string>
+    <string name="selection_dialog_action_desc">弹出选项悬浮窗并阻塞等待用户选择，输出选择结果与序号；超时走「否则」</string>
+    <string name="selection_dialog_action_title">标题</string>
+    <string name="selection_dialog_action_options">选项列表</string>
+    <string name="selection_dialog_action_timeout">超时（秒）</string>
+    <string name="selection_dialog_action_result">选择结果</string>
+    <string name="selection_dialog_action_index">选择序号</string>
+    <string name="selection_dialog_action_else">超时</string>
+
+    <!-- 手势节点 -->
+    <string name="gesture_action">手势滑动</string>
+    <string name="gesture_action_desc">按录制的路径执行单指或多指滑动，支持时长倍率与随机偏移</string>
+    <string name="gesture_action_path">滑动路径</string>
+    <string name="gesture_action_time">时长倍率</string>
+    <string name="gesture_action_offset">随机偏移</string>
+    <string name="gesture_action_trace">显示轨迹</string>
+
+    <string name="multi_touch_gesture_action">双指手势</string>
+    <string name="multi_touch_gesture_action_desc">按两指起点与参数执行捏合缩放或双指旋转</string>
+    <string name="multi_touch_gesture_action_type">手势类型</string>
+    <string name="multi_touch_gesture_finger1_start">一指起点</string>
+    <string name="multi_touch_gesture_finger2_start">二指起点</string>
+    <string name="multi_touch_gesture_finger1_end">一指终点</string>
+    <string name="multi_touch_gesture_finger2_end">二指终点</string>
+    <string name="multi_touch_gesture_action_zoom">缩放方向</string>
+    <string name="multi_touch_gesture_action_percent">缩放比例（%）</string>
+    <string name="multi_touch_gesture_action_angle">旋转角度（度）</string>
+    <string name="multi_touch_gesture_action_time">手势时长（毫秒）</string>
+    <string name="multi_touch_gesture_action_trace">显示轨迹</string>
+
+    <string name="node_touch_action_long_time">长按时长（毫秒）</string>
+    <string name="touch_point_action_long_time">长按时长（毫秒）</string>
+    <string name="touch_image_action_long_time">长按时长（毫秒）</string>
+    <string name="touch_color_action_long_time">长按时长（毫秒）</string>
+
+    <!-- 文本/ViewId 定位点击 -->
+    <string name="touch_node_find_action">查找并点击</string>
+    <string name="touch_node_find_action_desc">按文本、ViewId、当前焦点或坐标定位控件并点击，失败走「否则」</string>
+    <string name="touch_node_find_action_type">定位方式</string>
+    <string name="touch_node_find_action_text">查找文本</string>
+    <string name="touch_node_find_action_id">ViewId</string>
+    <string name="touch_node_find_action_point">坐标</string>
+    <string name="touch_node_find_action_long">长按</string>
+    <string name="touch_node_find_action_fail">未找到匹配控件</string>
+
+    <!-- 屏幕内容读取 -->
+    <string name="read_screen_text_action">读取屏幕文本</string>
+    <string name="read_screen_text_action_desc">读取当前界面全部文本；读不到时回退屏幕截图 OCR</string>
+    <string name="read_screen_text_action_text">屏幕文本</string>
+    <string name="get_view_text_action">按 ViewId 取文本</string>
+    <string name="get_view_text_action_desc">在界面控件树中按 ViewId 查找控件并输出其文本</string>
+    <string name="get_view_text_action_id">ViewId</string>
+    <string name="get_view_text_action_text">控件文本</string>
+    <string name="export_ui_tree_action">导出 UI 树</string>
+    <string name="export_ui_tree_action_desc">把当前界面的无障碍控件树导出为 XML 文本</string>
+    <string name="export_ui_tree_action_xml">UI 树 XML</string>
+
+    <!-- 手柄输入（GAMEPAD_START） -->
+    <string name="gamepad_start_action">手柄输入</string>
+    <string name="gamepad_start_action_desc">实体手柄的按键、扳机或摇杆动作触发任务；可在卡片上录入按键并测试</string>
+    <string name="gamepad_start_action_button">按键配置</string>
+    <string name="gamepad_start_action_trigger">触发方式配置</string>
+    <string name="gamepad_start_action_threshold">长按阈值配置</string>
+    <string name="gamepad_start_action_device_mode">设备范围配置</string>
+    <string name="gamepad_start_action_device">指定手柄标识</string>
+    <string name="gamepad_start_action_device_name">指定手柄名称</string>
+    <string name="gamepad_start_action_button_out">按键</string>
+    <string name="gamepad_start_action_trigger_out">触发方式</string>
+    <string name="gamepad_start_action_device_out">设备名称</string>
+    <string name="gamepad_start_action_code_out">按键代码</string>
+    <string name="gamepad_start_action_unset">请选择按键</string>
+    <string name="gamepad_start_action_config">配置手柄</string>
+    <string name="gamepad_start_action_any_device">任意手柄</string>
+    <string name="gamepad_start_action_device_unbound">未绑定</string>
+    <string name="gamepad_start_action_check_disconnected">指定的手柄未连接，请重新绑定</string>
+    <string name="gamepad_start_action_long_press_format">长按 %1$d ms</string>
+
+    <!-- 手柄输入配置弹窗 -->
+    <string name="gamepad_dialog_title">配置手柄</string>
+    <string name="gamepad_dialog_device_section">手柄</string>
+    <string name="gamepad_dialog_device_pick">选择手柄</string>
+    <string name="gamepad_dialog_mode_any">任意手柄</string>
+    <string name="gamepad_dialog_mode_specific">指定手柄</string>
+    <string name="gamepad_dialog_device_none">没有检测到手柄，请先连接蓝牙或 USB 手柄</string>
+    <string name="gamepad_dialog_device_missing">上次绑定的手柄不在线，请重新绑定</string>
+    <string name="gamepad_dialog_device_required">请先选择手柄，或改用任意手柄</string>
+    <string name="gamepad_dialog_key_section">按键</string>
+    <string name="gamepad_dialog_record">录入按键</string>
+    <string name="gamepad_dialog_recording">请按下手柄按键</string>
+    <string name="gamepad_dialog_record_cancel">取消录入</string>
+    <string name="gamepad_dialog_record_timeout">没有收到手柄按键，请确认手柄已连接后重试</string>
+    <string name="gamepad_dialog_recorded">已录入：%1$s · %2$s</string>
+    <string name="gamepad_dialog_button_required">请先选择一个按键，或点「录入按键」按一下手柄</string>
+    <string name="gamepad_device_unknown">未知手柄</string>
+    <string name="gamepad_dialog_test">测试输入</string>
+    <string name="gamepad_dialog_test_stop">停止测试</string>
+    <string name="gamepad_dialog_test_hint">测试只显示命中的手柄、按键与事件，不会触发任务</string>
+    <string name="gamepad_dialog_test_hit">%1$s · %2$s · %3$s</string>
+    <string name="gamepad_dialog_test_analog">%1$s · %2$s %3$.2f</string>
+    <string name="gamepad_dialog_trigger_section">触发方式</string>
+    <string name="gamepad_trigger_press">按下</string>
+    <string name="gamepad_trigger_release">松开</string>
+    <string name="gamepad_trigger_long_press">长按</string>
+    <string name="gamepad_dialog_threshold">长按阈值（毫秒）</string>
+    <string name="gamepad_dialog_threshold_invalid">请输入 100–5000 之间的整数</string>
+    <string name="gamepad_dialog_axis_note">摇杆与扳机的轴值只在前台录入与测试中可用；后台只识别数字按键</string>
+    <string name="gamepad_dialog_key_group_face">面键</string>
+    <string name="gamepad_dialog_key_group_dpad">方向键</string>
+    <string name="gamepad_dialog_key_group_shoulder">肩键与扳机</string>
+    <string name="gamepad_dialog_key_group_stick">摇杆</string>
+    <string name="gamepad_dialog_key_group_system">系统键</string>
+    <string name="gamepad_dialog_key_unavailable">不在线</string>
+    <string name="gamepad_dialog_cancel">取消</string>
+    <string name="gamepad_dialog_save">保存</string>
+
+    <!-- 手柄按键目录：逻辑键按物理位置命名，提示中列出常见手柄的印刷标签 -->
+    <string name="gamepad_key_south_label">A（下方）</string>
+    <string name="gamepad_key_south_hint">Xbox A · PlayStation × · Switch B</string>
+    <string name="gamepad_key_east_label">B（右侧）</string>
+    <string name="gamepad_key_east_hint">Xbox B · PlayStation ○ · Switch A</string>
+    <string name="gamepad_key_west_label">X（左侧）</string>
+    <string name="gamepad_key_west_hint">Xbox X · PlayStation □ · Switch Y</string>
+    <string name="gamepad_key_north_label">Y（上方）</string>
+    <string name="gamepad_key_north_hint">Xbox Y · PlayStation △ · Switch X</string>
+    <string name="gamepad_key_dpad_up_label">十字键上</string>
+    <string name="gamepad_key_dpad_up_hint">D-pad ↑</string>
+    <string name="gamepad_key_dpad_down_label">十字键下</string>
+    <string name="gamepad_key_dpad_down_hint">D-pad ↓</string>
+    <string name="gamepad_key_dpad_left_label">十字键左</string>
+    <string name="gamepad_key_dpad_left_hint">D-pad ←</string>
+    <string name="gamepad_key_dpad_right_label">十字键右</string>
+    <string name="gamepad_key_dpad_right_hint">D-pad →</string>
+    <string name="gamepad_key_shoulder_left_label">LB（左肩）</string>
+    <string name="gamepad_key_shoulder_left_hint">Xbox LB · PlayStation L1 · Switch L</string>
+    <string name="gamepad_key_shoulder_right_label">RB（右肩）</string>
+    <string name="gamepad_key_shoulder_right_hint">Xbox RB · PlayStation R1 · Switch R</string>
+    <string name="gamepad_key_trigger_left_label">LT（左扳机）</string>
+    <string name="gamepad_key_trigger_left_hint">Xbox LT · PlayStation L2 · Switch ZL；数字键与轴值合并为一个逻辑扳机</string>
+    <string name="gamepad_key_trigger_right_label">RT（右扳机）</string>
+    <string name="gamepad_key_trigger_right_hint">Xbox RT · PlayStation R2 · Switch ZR；数字键与轴值合并为一个逻辑扳机</string>
+    <string name="gamepad_key_stick_left_label">LS（左摇杆按下）</string>
+    <string name="gamepad_key_stick_left_hint">Xbox LS · PlayStation L3</string>
+    <string name="gamepad_key_stick_right_label">RS（右摇杆按下）</string>
+    <string name="gamepad_key_stick_right_hint">Xbox RS · PlayStation R3</string>
+    <string name="gamepad_key_start_label">开始</string>
+    <string name="gamepad_key_start_hint">Xbox Menu · PlayStation Options · Switch +</string>
+    <string name="gamepad_key_select_label">选择</string>
+    <string name="gamepad_key_select_hint">Xbox View · PlayStation Create · Switch −</string>
+    <string name="gamepad_key_stick_left_up_label">左摇杆上</string>
+    <string name="gamepad_key_stick_left_down_label">左摇杆下</string>
+    <string name="gamepad_key_stick_left_left_label">左摇杆左</string>
+    <string name="gamepad_key_stick_left_right_label">左摇杆右</string>
+    <string name="gamepad_key_stick_left_up_hint">左摇杆越过方向阈值向上偏转</string>
+    <string name="gamepad_key_stick_left_down_hint">左摇杆越过方向阈值向下偏转</string>
+    <string name="gamepad_key_stick_left_left_hint">左摇杆越过方向阈值向左偏转</string>
+    <string name="gamepad_key_stick_left_right_hint">左摇杆越过方向阈值向右偏转</string>
+    <string name="gamepad_key_stick_right_up_label">右摇杆上</string>
+    <string name="gamepad_key_stick_right_down_label">右摇杆下</string>
+    <string name="gamepad_key_stick_right_left_label">右摇杆左</string>
+    <string name="gamepad_key_stick_right_right_label">右摇杆右</string>
+    <string name="gamepad_key_stick_right_up_hint">右摇杆越过方向阈值向上偏转</string>
+    <string name="gamepad_key_stick_right_down_hint">右摇杆越过方向阈值向下偏转</string>
+    <string name="gamepad_key_stick_right_left_hint">右摇杆越过方向阈值向左偏转</string>
+    <string name="gamepad_key_stick_right_right_hint">右摇杆越过方向阈值向右偏转</string>
+    <!-- 发送手柄输入（SEND_GAMEPAD_INPUT） -->
+    <string name="gamepad_send_action">发送手柄输入</string>
+    <string name="gamepad_send_action_desc">把按键或摇杆输入发送到当前虚拟屏；优先注册可枚举的虚拟手柄，事件注入作为兼容通道</string>
+    <string name="gamepad_send_action_mode">操作</string>
+    <string name="gamepad_send_action_button">按键</string>
+    <string name="gamepad_send_action_x">X 轴</string>
+    <string name="gamepad_send_action_y">Y 轴</string>
+    <string name="gamepad_send_action_duration">持续时间（毫秒）</string>
+    <string name="gamepad_send_action_channel">通道</string>
+    <string name="gamepad_send_action_success">成功</string>
+    <string name="gamepad_send_action_fail">失败</string>
+    <string name="gamepad_send_action_reason">失败原因</string>
+    <string name="gamepad_send_action_fail_out">失败</string>
+    <string name="gamepad_send_action_no_display">任务未运行在虚拟屏，无法发送手柄输入</string>
+    <string name="gamepad_send_action_no_channel">当前没有可用的手柄输出通道，请启用 Root 或 Shizuku 并确认系统版本</string>
+    <string name="gamepad_send_action_uhid_failed">注册虚拟手柄失败：%1$s</string>
+    <string name="gamepad_send_action_send_failed">虚拟手柄报告发送失败</string>
+    <string name="gamepad_send_action_inject_failed">手柄事件注入失败</string>
+    <string name="gamepad_send_action_inject_stick">事件注入通道暂不支持摇杆，请改用虚拟手柄设备</string>
+    <string name="gamepad_send_action_stopped">任务已停止，已释放按键并让摇杆回中</string>
+    <string name="gamepad_send_action_stick_hint">摇杆值范围 -1 到 1；持续时间结束后自动回中</string>
+    <string name="gamepad_send_button_south">A（下方）</string>
+    <string name="gamepad_send_button_east">B（右侧）</string>
+    <string name="gamepad_send_button_west">X（左侧）</string>
+    <string name="gamepad_send_button_north">Y（上方）</string>
+    <string name="gamepad_send_button_dpad_up">十字键上</string>
+    <string name="gamepad_send_button_dpad_down">十字键下</string>
+    <string name="gamepad_send_button_dpad_left">十字键左</string>
+    <string name="gamepad_send_button_dpad_right">十字键右</string>
+    <string name="gamepad_send_button_l1">L1（左肩）</string>
+    <string name="gamepad_send_button_r1">R1（右肩）</string>
+    <string name="gamepad_send_button_l2">L2（左扳机）</string>
+    <string name="gamepad_send_button_r2">R2（右扳机）</string>
+    <string name="gamepad_send_button_l3">L3（左摇杆按下）</string>
+    <string name="gamepad_send_button_r3">R3（右摇杆按下）</string>
+    <string name="gamepad_send_button_start">Start</string>
+    <string name="gamepad_send_button_select">Select</string>
 </resources>

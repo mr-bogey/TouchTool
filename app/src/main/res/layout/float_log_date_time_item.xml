@@ -15,7 +15,7 @@
         android:id="@+id/title"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:alpha="0.75"
+        android:textColor="?attr/colorOnSurfaceVariant"
         android:textAppearance="@style/TextAppearance.Material3.BodySmall" />
 
     <com.google.android.material.divider.MaterialDivider
