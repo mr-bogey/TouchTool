@@ -1,0 +1,479 @@
+﻿{
+  "tasks": [
+    {
+      "actionManager": {
+        "actions": [
+          {
+            "expandType": "FULL",
+            "locked": false,
+            "pins": [
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": false,
+                "value": {
+                  "value": true,
+                  "subType": "NORMAL",
+                  "type": "BOOLEAN"
+                },
+                "id": "10a67a54-b892-4173-a3c0-e7b8d5528c8f",
+                "uid": "29c57171-dbff-4dec-9a33-73a78e45383a"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": false,
+                "value": {
+                  "options": [
+                    "重新执行",
+                    "放弃执行",
+                    "并行执行"
+                  ],
+                  "subType": "SINGLE_SELECT",
+                  "type": "STRING"
+                },
+                "id": "1a626fcb-9679-4d3e-a4b3-a9f5ce37271c",
+                "uid": "ec5a2a3a-6dc4-46b3-ba76-482249076afe"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": false,
+                "value": {
+                  "value": false,
+                  "subType": "NORMAL",
+                  "type": "BOOLEAN"
+                },
+                "id": "23cb42b7-48bc-4ec9-948a-607f48341f70",
+                "uid": "e50f726c-8f74-4fe3-9a19-1fde85f70683"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": false,
+                "value": {
+                  "value": false,
+                  "subType": "NORMAL",
+                  "type": "BOOLEAN"
+                },
+                "id": "a4342cb3-654c-4352-ab27-c37050be63b4",
+                "uid": "3bae5cb0-ff48-41ba-b3ea-aec93ffac19e"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {
+                  "daed4b5a-d87e-41ab-a916-62cd619186e5": "0e37b43a-0cd8-4755-9b28-66b306124d16"
+                },
+                "out": true,
+                "value": {
+                  "subType": "NORMAL",
+                  "type": "EXECUTE"
+                },
+                "id": "6c4d2fd5-9359-4c42-a588-6d069f6548bf",
+                "uid": "6e4a4402-3def-4053-9bd7-21735695aba6"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": true,
+                "value": {
+                  "subType": "NORMAL",
+                  "type": "STRING"
+                },
+                "id": "1a5c8e31-e222-497f-9893-8eb4660f23bd",
+                "uid": "7f4b4ab4-439c-44e5-affd-d0bf9b0e8444"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": true,
+                "value": {
+                  "value": false,
+                  "subType": "NORMAL",
+                  "type": "BOOLEAN"
+                },
+                "id": "8a05def8-587c-4896-b84a-c78dfd72c082",
+                "uid": "9946fa60-caa7-4833-bd40-239086a95f9e"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": false,
+                "value": {
+                  "value": "BT_DEVICE_HERE",
+                  "subType": "NORMAL",
+                  "type": "STRING"
+                },
+                "id": "e3610978-fc26-44fc-825e-2162bfd73d01",
+                "uid": "bc342205-80bc-400d-91ca-07eeabfeb2d7"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": false,
+                "value": {
+                  "value": true,
+                  "subType": "NORMAL",
+                  "type": "BOOLEAN"
+                },
+                "id": "30b4a85c-0f02-4be7-85dc-073754f6707f",
+                "uid": "6de54f7a-c301-42cf-b126-5ac6843a30c4"
+              }
+            ],
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "type": "BLUETOOTH_START",
+            "id": "0357bb8b-bf31-4481-8e7f-1d973fadf70a",
+            "uid": "779ebb42-ea00-44e9-a766-296601c92d84"
+          },
+          {
+            "expandType": "FULL",
+            "locked": false,
+            "pins": [
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {
+                  "6c4d2fd5-9359-4c42-a588-6d069f6548bf": "0357bb8b-bf31-4481-8e7f-1d973fadf70a"
+                },
+                "out": false,
+                "value": {
+                  "subType": "NORMAL",
+                  "type": "EXECUTE"
+                },
+                "id": "daed4b5a-d87e-41ab-a916-62cd619186e5",
+                "uid": "1efb302f-524b-43d9-855e-394ad9083fc9"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": true,
+                "value": {
+                  "subType": "NORMAL",
+                  "type": "EXECUTE"
+                },
+                "id": "2020111d-7f1b-4ffd-8862-36caf2607705",
+                "uid": "d96cd07a-8ff8-4ac9-8757-78014e5f3644"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": false,
+                "value": {
+                  "value": "WIFI_SSID_HERE",
+                  "subType": "NORMAL",
+                  "type": "STRING"
+                },
+                "id": "a698a3f2-9e53-4e30-a9da-2fcc4e181777",
+                "uid": "4b89beb6-6796-4066-b23e-7540849b8a47"
+              },
+              {
+                "dynamic": false,
+                "hide": true,
+                "links": {},
+                "out": false,
+                "value": {
+                  "subType": "NORMAL",
+                  "type": "STRING"
+                },
+                "id": "a894d628-4d12-4a56-8dce-cc4fde129fc5",
+                "uid": "671992c6-e14c-4f3e-a28a-fc182761a908"
+              },
+              {
+                "dynamic": false,
+                "hide": true,
+                "links": {},
+                "out": false,
+                "value": {
+                  "options": [
+                    "开放",
+                    "WPA2",
+                    "WPA3",
+                    "WEP"
+                  ],
+                  "value": "WPA2",
+                  "subType": "SINGLE_SELECT",
+                  "type": "STRING"
+                },
+                "id": "5c8b40f2-0ddd-4ec0-afae-0ea4a583b147",
+                "uid": "35e72fbe-9c1f-406a-963d-0ff5298a56cb"
+              },
+              {
+                "dynamic": false,
+                "hide": true,
+                "links": {},
+                "out": false,
+                "value": {
+                  "value": 20,
+                  "subType": "INTEGER",
+                  "type": "NUMBER"
+                },
+                "id": "de7cda1e-8c14-491e-9818-1c8bf4da489c",
+                "uid": "72892746-3828-4af5-bc8e-af6a072e7ef0"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": true,
+                "value": {
+                  "subType": "NORMAL",
+                  "type": "EXECUTE"
+                },
+                "id": "4fc92f39-aaed-4598-9924-8ce15f9cdd37",
+                "uid": "86824c05-3894-4dc9-9f52-7e7e71a0a6d6"
+              }
+            ],
+            "pos": {
+              "x": 0,
+              "y": 760
+            },
+            "type": "CONNECT_WIFI",
+            "id": "0e37b43a-0cd8-4755-9b28-66b306124d16",
+            "uid": "11ace2d7-8883-44e8-ad6e-5a1a8e86e1be"
+          }
+        ]
+      },
+      "createTime": 1796306017109,
+      "flag": 0,
+      "tagManager": {
+        "tags": []
+      },
+      "taskManager": {
+        "tasks": []
+      },
+      "variableManager": {
+        "vars": []
+      },
+      "description": "把「指定设备」和「连接 WiFi」里的占位符换成实际设备名/SSID；仅尝试一次，需要 Root 或 Shizuku。",
+      "id": "2f9f7e66-2377-432b-8ad6-e4ba18505f2d",
+      "title": "蓝牙连上后连 WiFi",
+      "uid": "5b0c0f68-ef50-4940-9e46-59a5741fcbe8"
+    },
+    {
+      "actionManager": {
+        "actions": [
+          {
+            "expandType": "FULL",
+            "locked": false,
+            "pins": [
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": false,
+                "value": {
+                  "value": true,
+                  "subType": "NORMAL",
+                  "type": "BOOLEAN"
+                },
+                "id": "082dcef4-9a65-4fd7-9084-aff98a8de28a",
+                "uid": "42cd7b47-e4ec-44ce-8681-fbedec4b560d"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": false,
+                "value": {
+                  "options": [
+                    "重新执行",
+                    "放弃执行",
+                    "并行执行"
+                  ],
+                  "subType": "SINGLE_SELECT",
+                  "type": "STRING"
+                },
+                "id": "454e3d0c-27ba-4800-8130-f86d5214c5fe",
+                "uid": "1ea47855-39cf-48a7-9fa0-656f637ec218"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": false,
+                "value": {
+                  "value": false,
+                  "subType": "NORMAL",
+                  "type": "BOOLEAN"
+                },
+                "id": "e369d403-77e9-445b-86b1-f68ceaa8fa8e",
+                "uid": "4644e24d-477d-4fe4-9ca6-1cd0122453d1"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": false,
+                "value": {
+                  "value": false,
+                  "subType": "NORMAL",
+                  "type": "BOOLEAN"
+                },
+                "id": "0f75dde9-67cd-4dc6-be6b-99b762965297",
+                "uid": "af65b1e5-2c73-4344-a012-f5bdbe943430"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {
+                  "a1fe9ea7-3b67-4447-96bf-505b0d7c6fb5": "b1dcab96-886b-4968-8b4d-3375e9615a91"
+                },
+                "out": true,
+                "value": {
+                  "subType": "NORMAL",
+                  "type": "EXECUTE"
+                },
+                "id": "1e06afd7-829e-4446-aeda-3c1c53ea1f8d",
+                "uid": "c6f297d5-635c-43d8-adee-0507ce674bb3"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": true,
+                "value": {
+                  "type": "LIST",
+                  "subType": "NORMAL",
+                  "valueType": {
+                    "subType": "NORMAL",
+                    "type": "STRING"
+                  },
+                  "values": []
+                },
+                "id": "3323dc65-80da-4267-93cc-5286fef6eda2",
+                "uid": "841744fd-61dc-46c3-ab29-3fea6f03417b"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": false,
+                "value": {
+                  "value": "WIFI_SSID_HERE",
+                  "subType": "NORMAL",
+                  "type": "STRING"
+                },
+                "id": "b3d93b5b-2239-4c1d-bde0-0f70bd8af37d",
+                "uid": "8c57b68f-f440-446b-97dc-39a93440e44a"
+              }
+            ],
+            "pos": {
+              "x": 0,
+              "y": 0
+            },
+            "type": "NETWORK_START",
+            "id": "dbc12d31-e510-455c-9329-b5f808219b0a",
+            "uid": "e3d8b30d-b86a-4c21-8818-f6be84aa4aea"
+          },
+          {
+            "expandType": "FULL",
+            "locked": false,
+            "pins": [
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {
+                  "1e06afd7-829e-4446-aeda-3c1c53ea1f8d": "dbc12d31-e510-455c-9329-b5f808219b0a"
+                },
+                "out": false,
+                "value": {
+                  "subType": "NORMAL",
+                  "type": "EXECUTE"
+                },
+                "id": "a1fe9ea7-3b67-4447-96bf-505b0d7c6fb5",
+                "uid": "1297a81d-cbe1-408e-898c-f89a44d0ef5a"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": true,
+                "value": {
+                  "subType": "NORMAL",
+                  "type": "EXECUTE"
+                },
+                "id": "a07ca740-2685-4ba9-802b-310c7829558b",
+                "uid": "592be610-c5e4-4727-876d-f5a9286b112a"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": false,
+                "value": {
+                  "value": "BT_DEVICE_HERE",
+                  "subType": "NORMAL",
+                  "type": "STRING"
+                },
+                "id": "c6ae8944-c4ff-4899-99c6-1b64dac49b26",
+                "uid": "ff9f8bfe-fd1b-4f2c-b969-b263ef0d64a2"
+              },
+              {
+                "dynamic": false,
+                "hide": true,
+                "links": {},
+                "out": false,
+                "value": {
+                  "value": 15,
+                  "subType": "INTEGER",
+                  "type": "NUMBER"
+                },
+                "id": "3e42b935-b870-4919-b386-685c79ac6b0f",
+                "uid": "26ee723e-9200-40c1-b525-6c6da38e51bb"
+              },
+              {
+                "dynamic": false,
+                "hide": false,
+                "links": {},
+                "out": true,
+                "value": {
+                  "subType": "NORMAL",
+                  "type": "EXECUTE"
+                },
+                "id": "9e3cadd6-12d2-4705-9781-f80b98eff783",
+                "uid": "2319ccd9-941a-42af-bbd7-87de299485bf"
+              }
+            ],
+            "pos": {
+              "x": 0,
+              "y": 620
+            },
+            "type": "CONNECT_BLUETOOTH",
+            "id": "b1dcab96-886b-4968-8b4d-3375e9615a91",
+            "uid": "3e54a70e-efdf-4853-80b8-ad30bf38e858"
+          }
+        ]
+      },
+      "createTime": 1796306017109,
+      "flag": 0,
+      "tagManager": {
+        "tags": []
+      },
+      "taskManager": {
+        "tasks": []
+      },
+      "variableManager": {
+        "vars": []
+      },
+      "description": "把「指定WiFi」和「连接蓝牙设备」里的占位符换成实际 SSID/设备名；仅尝试一次，需要 Root 或 Shizuku。",
+      "id": "61ff1f7b-b147-4685-9f02-df8713328695",
+      "title": "WiFi 连上后连蓝牙",
+      "uid": "62a9ecf5-261e-417e-8f97-5c5fd096166f"
+    }
+  ],
+  "variables": []
+}
